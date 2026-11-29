@@ -242,11 +242,14 @@ export const createLeave = (kind: 'outside' | 'lesson', starts: string, ends: st
 export const createLeaveFor = (student: string, kind: 'outside' | 'lesson', starts: string, ends: string, category: string, reason: string, teacher?: string) =>
   rpc<string>('create_leave_for', { p_student: student, p_kind: kind, p_starts: starts, p_ends: ends, p_category: category, p_reason: reason, p_teacher: teacher ?? null })
 /** School leave rules, set by deputies. */
-export type LeaveSettings = { out_from: string | null; out_to: string | null; ct_minutes: number; week_limit: number | null; rules: string | null; updated_at?: string }
+/** Who gives an outside leave: the class teacher alone, the class teacher then the duty deputy, or the duty deputy. */
+export type LeaveApproval = 'class_teacher' | 'both' | 'deputy'
+export type LeaveSettings = { out_from: string | null; out_to: string | null; ct_minutes: number; week_limit: number | null; rules: string | null; approval?: LeaveApproval; updated_at?: string }
 export const getLeaveSettings = async () =>
-  ((await ok(supabase.from('leave_settings').select('out_from, out_to, ct_minutes, week_limit, rules, updated_at').maybeSingle())) as LeaveSettings | null)
+  ((await ok(supabase.from('leave_settings').select('out_from, out_to, ct_minutes, week_limit, rules, approval, updated_at').maybeSingle())) as LeaveSettings | null)
 export const setLeaveSettings = (s: { from: string; to: string; minutes: number; limit: number | null; rules: string }) =>
   rpc('set_leave_settings', { p_from: s.from || null, p_to: s.to || null, p_minutes: s.minutes, p_limit: s.limit, p_rules: s.rules })
+export const setLeaveApproval = (mode: LeaveApproval) => rpc('set_leave_approval', { p_mode: mode })
 export const decideLeave = (id: string, approve: boolean, note?: string) => rpc<LeaveStatus>('decide_leave', { p_id: id, p_approve: approve, p_note: note ?? null })
 export const cancelLeave = (id: string) => rpc('cancel_leave', { p_id: id })
 export const verifyCode = (code: string) => rpc<Record<string, string | boolean> | null>('verify_code', { p_code: code })
