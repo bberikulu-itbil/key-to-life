@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.1 — 2026-11-30
+
+- Opened over http, the app moves itself to https as soon as https answers on that host: the browser gives the camera only to https pages, so QR scanning failed with «no mediaDevices».
+
 ## 1.22.0 — 2026-11-30
 
 - «Жарыстар» is its own section, apart from Бастамалар. It uses the same contest tables as ClassFlow's catalog, so a contest added in either app shows in both.

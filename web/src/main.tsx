@@ -5,6 +5,12 @@ import { initTelegram } from './lib/telegram'
 import { loadLang } from './lib/i18n'
 
 initTelegram()
+// Opened over http (e.g. app.qostbil.edu.kz typed without https): browsers give no camera there, so QR scanning fails.
+// Move to https, but only once https answers on this host, so a domain whose certificate is not issued yet keeps working.
+if (location.protocol === 'http:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+  const https = location.href.replace(/^http:/, 'https:')
+  fetch(`https://${location.host}/?probe=${Date.now()}`, { mode: 'no-cors', cache: 'no-store' }).then(() => location.replace(https), () => {})
+}
 // iOS Safari ignores user-scalable=no: stop the pinch here
 addEventListener('gesturestart', (e) => e.preventDefault())
 
