@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createLeave, createLeaveFor, errText, getLeaveSettings, listPeople, listStaff } from '../lib/api'
+import { createLeave, createLeavesFor, errText, getLeaveSettings, listPeople, listStaff } from '../lib/api'
 import { iso } from '../lib/time'
 import { useMe } from '../App'
 import AbsenceForm from './AbsenceForm'
@@ -24,7 +24,7 @@ export default function LeaveForm() {
   // a teacher asks on a student's behalf: pick the student first
   const people = useLoad(() => (isStaff ? listPeople() : Promise.resolve([])), [isStaff])
   const rules = useLoad(getLeaveSettings, [])
-  const [student, setStudent] = useState('')
+  const [picked, setPicked] = useState<string[]>([])
   const [q, setQ] = useState('')
   const now = new Date(); now.setMinutes(Math.ceil(now.getMinutes() / 5) * 5, 0, 0)
   const [kind, setKind] = useState<Kind>('outside')
@@ -38,8 +38,11 @@ export default function LeaveForm() {
   const [code, setCode] = useState('')
 
   const students = (people.data ?? []).filter((p) => p.role === 'student')
-  const picked = students.find((p) => p.id === student)
-  const found = q.trim().length >= 2 ? students.filter((p) => p.full_name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : []
+  const chosen = students.filter((p) => picked.includes(p.id))
+  // search by name or by class («7B» lists the whole class)
+  const needle = q.trim().toLowerCase()
+  const found = needle.length >= 2 ? students.filter((p) => !picked.includes(p.id) && (p.full_name.toLowerCase().includes(needle) || (p.class?.name ?? '').toLowerCase() === needle)) : []
+  const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
   const kinds = isStaff ? KINDS.filter(([k]) => k !== 'activity') : KINDS
   const st = rules.data
   const hm = (t: string | null) => (t ? t.slice(0, 5) : '')
@@ -47,13 +50,13 @@ export default function LeaveForm() {
   async function submit() {
     const s = new Date(from), e = new Date(to)
     if (!(e > s)) return setErr(tx('Қайту уақыты шығу уақытынан кейін болуы керек'))
-    if (isStaff && !student) return setErr(tx('Оқушыны таңдаңыз'))
+    if (isStaff && !picked.length) return setErr(tx('Оқушыны таңдаңыз'))
     if (kind === 'lesson' && !teacher) return setErr(tx('Пән мұғалімін таңдаңыз'))
     if (reason.trim().length < 5) return setErr(tx('Себебін қысқаша жазыңыз'))
     setBusy(true); setErr('')
     try {
       setCode(isStaff
-        ? await createLeaveFor(student, kind as 'outside' | 'lesson', s.toISOString(), e.toISOString(), cat, reason, kind === 'lesson' ? teacher : undefined)
+        ? String(await createLeavesFor(picked, kind as 'outside' | 'lesson', s.toISOString(), e.toISOString(), cat, reason, kind === 'lesson' ? teacher : undefined))
         : await createLeave(kind as 'outside' | 'lesson', s.toISOString(), e.toISOString(), cat, reason, kind === 'lesson' ? teacher : undefined))
     }
     catch (x) { setErr(errText(x)) } finally { setBusy(false) }
@@ -64,17 +67,23 @@ export default function LeaveForm() {
       <PageHead title={isStaff ? tx('Оқушы атынан рұқсат') : tx('Рұқсат сұрау')} back />
       {isStaff && (
         <Card className="grid gap-2">
-          <p className="text-sm text-muted">{tx('Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі сұраса, рұқсат бірден беріледі. Басқа мұғалімнің сұрауы сынып жетекшісіне барады.')}</p>
-          {picked ? (
-            <div className="flex items-center gap-2 rounded-md bg-accent-soft px-3 py-2">
-              <span className="flex-1 font-semibold">{picked.full_name} <span className="text-sm text-muted">{picked.class?.name}</span></span>
-              <button type="button" onClick={() => { setStudent(''); setQ('') }} className="text-sm font-semibold text-accent">{tx('Өзгерту')}</button>
+          <p className="text-sm text-muted">{tx('Бір немесе бірнеше оқушыны таңдаңыз — мысалы, жарысқа баратын команда. Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі сұраса, рұқсат бірден беріледі. Басқа мұғалімнің сұрауы әр оқушының сынып жетекшісіне барады.')}</p>
+          {chosen.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {chosen.map((p) => (
+                <button key={p.id} type="button" onClick={() => toggle(p.id)} aria-label={tx('Алып тастау: {0}', p.full_name)}
+                  className="h-9 pl-3 pr-2 rounded-full bg-accent-soft text-accent text-sm font-semibold inline-flex items-center gap-1.5">
+                  {p.full_name} <span className="text-xs text-muted">{p.class?.name}</span><Icon n="x" size={14} />
+                </button>
+              ))}
             </div>
-          ) : (
-            <Field label={tx('Оқушы')}>{(id) => <input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Аты-жөнін жазыңыз')} className={inputCls} autoComplete="off" />}</Field>
           )}
-          {!picked && found.map((p) => (
-            <button key={p.id} type="button" onClick={() => setStudent(p.id)} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm">{p.full_name} <span className="text-muted">{p.class?.name}</span></button>
+          <Field label={chosen.length ? tx('Тағы оқушы қосу ({0} таңдалды)', chosen.length) : tx('Оқушылар')}>{(id) => <input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Аты-жөні немесе сынып (мысалы, 7B)')} className={inputCls} autoComplete="off" />}</Field>
+          {found.length > 1 && (
+            <button type="button" onClick={() => { setPicked([...picked, ...found.map((p) => p.id)]); setQ('') }} className="text-left text-sm font-semibold text-accent px-3">{tx('Барлығын қосу ({0})', found.length)}</button>
+          )}
+          {found.slice(0, 12).map((p) => (
+            <button key={p.id} type="button" onClick={() => toggle(p.id)} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm flex items-center gap-2"><Icon n="plus" size={14} className="text-accent" />{p.full_name} <span className="text-muted">{p.class?.name}</span></button>
           ))}
         </Card>
       )}
@@ -113,7 +122,7 @@ export default function LeaveForm() {
         <Sheet title={isStaff ? tx('Сақталды') : tx('Өтініш жіберілді')} onClose={() => go('/leaves')}>
           <div className="grid gap-3 justify-items-center text-center">
             <span className="size-14 rounded-full bg-accent-soft text-accent grid place-items-center"><Icon n="clock" size={28} /></span>
-            <p className="text-sm text-muted max-w-[36ch]">{isStaff ? tx('Рұқсат берілсе, оқушыға хабарлама барады, QR коды оның «Рұқсаттарым» бөлімінде шығады. Код: {0}', code) : tx('Рұқсат берілгенде QR коды «Рұқсаттарым» бөлімінде шығады. Шешім хабарламаға келеді.')}</p>
+            <p className="text-sm text-muted max-w-[36ch]">{isStaff ? tx('{0} оқушыға өтініш жасалды. Рұқсат берілсе, әр оқушыға хабарлама барады, QR коды оның «Рұқсаттарым» бөлімінде шығады.', code) : tx('Рұқсат берілгенде QR коды «Рұқсаттарым» бөлімінде шығады. Шешім хабарламаға келеді.')}</p>
             <Button kind="secondary" onClick={() => go('/leaves')}>{isStaff ? tx('Рұқсаттар') : tx('Рұқсаттарым')}</Button>
           </div>
         </Sheet>

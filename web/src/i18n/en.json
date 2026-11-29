@@ -3053,5 +3053,12 @@
   "Рұқсат сұрауы · сынып жетекшісі уақытында жауап бермеді": "Leave request · the class teacher did not answer in time",
   "Уақыт өтті — өтініш орынбасарға жіберілді": "Time is up — the request was sent to the deputy",
   "Мұғалім оқушы атынан берді": "Given by a teacher on the student's behalf",
-  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "If the class teacher does not answer in the set time, the request to go out goes to this person"
+  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "If the class teacher does not answer in the set time, the request to go out goes to this person",
+  "Алып тастау: {0}": "Remove: {0}",
+  "Тағы оқушы қосу ({0} таңдалды)": "Add more students ({0} chosen)",
+  "Аты-жөні немесе сынып (мысалы, 7B)": "Name or class (e.g. 7B)",
+  "Барлығын қосу ({0})": "Add all ({0})",
+  "{0} оқушыға өтініш жасалды. Рұқсат берілсе, әр оқушыға хабарлама барады, QR коды оның «Рұқсаттарым» бөлімінде шығады.": "Requests made for {0} students. Once granted, each student is notified and gets a QR code in «My leaves».",
+  "Бір немесе бірнеше оқушыны таңдаңыз — мысалы, жарысқа баратын команда. Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі сұраса, рұқсат бірден беріледі. Басқа мұғалімнің сұрауы әр оқушының сынып жетекшісіне барады.": "Choose one or several students — e.g. a team going to a competition. From the class teacher, tutor, deputy or dorm head the leave is granted at once; other teachers' requests go to each student's class teacher.",
+  "Бір өтініште 60 оқушыдан артық болмайды": "No more than 60 students in one request"
 }

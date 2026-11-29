@@ -3053,5 +3053,12 @@
   "Рұқсат сұрауы · сынып жетекшісі уақытында жауап бермеді": "İzin talebi · sınıf öğretmeni zamanında yanıt vermedi",
   "Уақыт өтті — өтініш орынбасарға жіберілді": "Süre doldu — talep müdür yardımcısına gönderildi",
   "Мұғалім оқушы атынан берді": "Öğretmen öğrenci adına verdi",
-  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "Sınıf öğretmeni belirlenen sürede yanıt vermezse, dışarı çıkış talebi bu kişiye gider"
+  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "Sınıf öğretmeni belirlenen sürede yanıt vermezse, dışarı çıkış talebi bu kişiye gider",
+  "Алып тастау: {0}": "Çıkar: {0}",
+  "Тағы оқушы қосу ({0} таңдалды)": "Öğrenci ekle ({0} seçildi)",
+  "Аты-жөні немесе сынып (мысалы, 7B)": "Ad veya sınıf (örn. 7B)",
+  "Барлығын қосу ({0})": "Hepsini ekle ({0})",
+  "{0} оқушыға өтініш жасалды. Рұқсат берілсе, әр оқушыға хабарлама барады, QR коды оның «Рұқсаттарым» бөлімінде шығады.": "{0} öğrenci için talep oluşturuldu. İzin verilince her öğrenciye bildirilir, QR kodu «İzinlerim» bölümünde çıkar.",
+  "Бір немесе бірнеше оқушыны таңдаңыз — мысалы, жарысқа баратын команда. Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі сұраса, рұқсат бірден беріледі. Басқа мұғалімнің сұрауы әр оқушының сынып жетекшісіне барады.": "Bir veya birkaç öğrenci seçin — örneğin yarışmaya giden takım. Sınıf öğretmeni, eğitmen, müdür yardımcısı veya yurt müdürü isterse izin hemen verilir; diğer öğretmenlerin talebi her öğrencinin sınıf öğretmenine gider.",
+  "Бір өтініште 60 оқушыдан артық болмайды": "Bir talepte en fazla 60 öğrenci"
 }

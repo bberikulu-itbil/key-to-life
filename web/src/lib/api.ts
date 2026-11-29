@@ -238,9 +238,10 @@ export const listLeaves = (filter: { student?: string; since?: string; until?: s
 }
 export const createLeave = (kind: 'outside' | 'lesson', starts: string, ends: string, category: string, reason: string, teacher?: string) =>
   rpc<string>('create_leave', { p_kind: kind, p_starts: starts, p_ends: ends, p_category: category, p_reason: reason, p_teacher: teacher ?? null })
-/** A teacher asks on a student's behalf; the class teacher, tutor, deputy or dorm head gives it at once. */
-export const createLeaveFor = (student: string, kind: 'outside' | 'lesson', starts: string, ends: string, category: string, reason: string, teacher?: string) =>
-  rpc<string>('create_leave_for', { p_student: student, p_kind: kind, p_starts: starts, p_ends: ends, p_category: category, p_reason: reason, p_teacher: teacher ?? null })
+/** A teacher asks on behalf of one or several students (a team to a competition, a group to olympiad prep).
+ *  From the class teacher, tutor, deputy or dorm head it is given at once. All or none; returns how many. */
+export const createLeavesFor = (students: string[], kind: 'outside' | 'lesson', starts: string, ends: string, category: string, reason: string, teacher?: string) =>
+  rpc<number>('create_leaves_for', { p_students: students, p_kind: kind, p_starts: starts, p_ends: ends, p_category: category, p_reason: reason, p_teacher: teacher ?? null })
 /** School leave rules, set by deputies. */
 export type LeaveSettings = { out_from: string | null; out_to: string | null; ct_minutes: number; week_limit: number | null; rules: string | null; updated_at?: string }
 export const getLeaveSettings = async () =>
