@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import {
-  addAbsence, answerSwap, cancelOverride, coverDuty, dutyName, errText, listAbsences, listOverrides, proposeSwap, removeAbsence, setDutyRotation,
+  answerSwap, cancelOverride, coverDuty, dutyName, errText, listAbsences, listOverrides, proposeSwap, removeAbsence, setDutyRotation,
   type DutyOverride, type Me, type TeacherDuty,
 } from '../lib/api'
 import { addDays, fmtDate, isoDow, today } from '../lib/time'
+import { AbsenceStatus, AwayForm } from './StaffLeave'
 import { tx } from '../lib/i18n'
-import { fallsOn, onDuty, dutyWeek } from '../lib/duty'
+import { absenceSpan, fallsOn, onDuty, dutyWeek } from '../lib/duty'
 import { Badge, Button, Card, Field, Icon, Sheet, inputCls, toast, useLoad } from './ui'
 
 /** Night duty on a 3-week rotation, hand-overs between colleagues, covers set by a deputy, and «I'll be away». */
@@ -127,7 +128,7 @@ export function Absences({ me, duties, start, canEdit, staff }: { me: Me; duties
   const ov = useLoad(() => listOverrides(t0, last), [t0, last])
   const [open, setOpen] = useState(false)
   const [cover, setCover] = useState<{ d: TeacherDuty; date: string } | null>(null)
-  const list = (abs.data ?? []).filter((a) => canEdit || a.user_id === me.id)
+  const list = (abs.data ?? []).filter((a) => a.status !== 'declined' && (canEdit || a.user_id === me.id))
   const remove = async (id: string) => { try { await removeAbsence(id); abs.reload() } catch (e) { toast(errText(e)) } }
 
   return (
@@ -141,9 +142,10 @@ export function Absences({ me, duties, start, canEdit, staff }: { me: Me; duties
           <Card key={a.id} className="grid gap-2 border-l-4 border-l-warning">
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
-                <p className="font-semibold">{a.user?.full_name} · {fmtDate(a.from_date)}{a.to_date !== a.from_date ? `–${fmtDate(a.to_date)}` : ''}</p>
+                <p className="font-semibold">{a.user?.full_name} · {absenceSpan(a)}</p>
                 {a.reason && <p className="text-sm text-muted">{a.reason}</p>}
               </div>
+              <AbsenceStatus a={a} />
               {(a.user_id === me.id || canEdit) && <button type="button" onClick={() => remove(a.id)} aria-label={tx('Өшіру')} className="size-9 grid place-items-center text-muted"><Icon n="x" size={16} /></button>}
             </div>
             {!hit.length ? <p className="text-sm text-muted">{tx('Бұл күндері кезекшілігі жоқ.')}</p> : hit.map(({ d, date }) => {
@@ -168,28 +170,5 @@ export function Absences({ me, duties, start, canEdit, staff }: { me: Me; duties
         <Assign mode="cover" d={cover.d} date={cover.date} staff={staff.filter((s) => s.id !== cover.d.user_id)} onDone={() => { setCover(null); ov.reload() }} />
       </Sheet>}
     </>
-  )
-}
-
-function AwayForm({ onDone }: { onDone: () => void }) {
-  const [from, setFrom] = useState(today())
-  const [to, setTo] = useState(today())
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
-  const save = async () => {
-    if (to < from) return toast(tx('Соңғы күн бірінші күннен кейін болуы керек'))
-    setBusy(true)
-    try { await addAbsence(from, to, reason); toast(tx('Орынбасарға хабарлама барды')); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) }
-  }
-  return (
-    <div className="grid gap-4">
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={tx('Қай күннен')}>{(id) => <input id={id} type="date" value={from} min={today()} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value) }} className={inputCls} />}</Field>
-        <Field label={tx('Қай күнге дейін')}>{(id) => <input id={id} type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={inputCls} />}</Field>
-      </div>
-      <Field label={tx('Себебі (міндетті емес)')}>{(id) => <input id={id} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} className={inputCls} placeholder={tx('Мысалы: семинар, ауырып қалдым')} />}</Field>
-      <p className="text-xs text-muted">{tx('Орынбасарға хабарлама барады: ол сол күндердегі кезекшілігіңізге басқа мұғалімді қояды.')}</p>
-      <Button block loading={busy} onClick={save}>{tx('Жіберу')}</Button>
-    </div>
   )
 }

@@ -1359,8 +1359,13 @@ export const proposeSwap = (duty: string, date: string, to: string) => rpc('prop
 export const answerSwap = (id: string, accept: boolean) => rpc('answer_duty_swap', { p_id: id, p_accept: accept })
 export const coverDuty = (duty: string, date: string, sub: string | null, name: string) => rpc('cover_duty', { p_duty: duty, p_date: date, p_sub: sub, p_name: name || null })
 export const cancelOverride = (id: string) => ok(supabase.from('duty_overrides').delete().eq('id', id))
-export type StaffAbsence = { id: string; user_id: string; from_date: string; to_date: string; reason: string | null; user: { full_name: string } | null }
+export type StaffAbsence = { id: string; user_id: string; from_date: string; to_date: string; from_time: string | null; to_time: string | null
+  reason: string | null; status: 'pending' | 'approved' | 'declined'; decision_note: string | null; created_at: string
+  user: { full_name: string } | null; decider: { full_name: string } | null }
+/** Teachers' own leave requests (also «Мен болмаймын» on the duty page). */
 export const listAbsences = (since: string) =>
-  ok(supabase.from('staff_absences').select('id, user_id, from_date, to_date, reason, user:profiles!user_id(full_name)').gte('to_date', since).order('from_date')) as unknown as Promise<StaffAbsence[]>
-export const addAbsence = (from: string, to: string, reason: string) => ok(supabase.from('staff_absences').insert({ from_date: from, to_date: to, reason: reason.trim() || null }))
+  ok(supabase.from('staff_absences').select('id, user_id, from_date, to_date, from_time, to_time, reason, status, decision_note, created_at, user:profiles!user_id(full_name), decider:profiles!decided_by(full_name)').gte('to_date', since).order('from_date')) as unknown as Promise<StaffAbsence[]>
+export const addAbsence = (from: string, to: string, reason: string, hours?: { from: string; to: string }) =>
+  ok(supabase.from('staff_absences').insert({ from_date: from, to_date: to, reason: reason.trim() || null, from_time: hours?.from ?? null, to_time: hours?.to ?? null }))
+export const decideStaffAbsence = (id: string, approve: boolean, note?: string) => rpc('decide_staff_absence', { p_id: id, p_approve: approve, p_note: note ?? null })
 export const removeAbsence = (id: string) => ok(supabase.from('staff_absences').delete().eq('id', id))

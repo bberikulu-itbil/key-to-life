@@ -7,7 +7,9 @@
 - Swaps: a teacher offers their night to a colleague; it moves once the colleague accepts. A deputy can put someone in instead on any night.
 - «Мен болмаймын»: a teacher who will be away for some days says so; deputies get a notice with the duties affected and put someone in.
 - Etude check: the night duty records, class by class, how many students are in and whether the tutor is there. If the tutor is missing, the class teacher is notified.
-- Migrations 0084_night_duty_etude, 0085_duty_rotation_swaps.
+- A teacher asks for leave for themselves («Рұқсаттар» → «Өзім үшін»): a whole day, several days or a few hours. Deputies get the request and approve or decline it; the teacher is notified. «Мен болмаймын» on the duty page is the same request and shows its status.
+- Leave on behalf of several students at once: pick students one by one or add a whole class. Each student gets their own pass; a student the rules stop (weekly limit, time window) is listed and the others are saved.
+- Migrations 0084_night_duty_etude, 0085_duty_rotation_swaps, 0086_staff_leave.
 
 ## 1.20.1 — 2026-11-29
 
