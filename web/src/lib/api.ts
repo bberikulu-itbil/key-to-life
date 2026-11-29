@@ -313,10 +313,14 @@ export const myProgress = async (me: string) => ((await ok(supabase.from('topic_
 export const setProgress = (topic: string, done: boolean) =>
   done ? ok(supabase.from('topic_progress').upsert({ topic_id: topic })) : ok(supabase.from('topic_progress').delete().eq('topic_id', topic))
 
-export type TeacherDuty = { id: string; weekday: number; user_id: string; post: string; user: { full_name: string } }
+export type DutyKind = 'day' | 'night'
+/** A duty post. A teacher without an account yet is just a name (person_name); it links to the account once it exists. */
+export type TeacherDuty = { id: string; weekday: number; user_id: string | null; person_name: string | null; post: string; kind: DutyKind; rotation: number | null; user: { full_name: string } | null }
+export const dutyName = (d: TeacherDuty) => d.user?.full_name ?? d.person_name ?? '—'
 export const listTeacherDuty = () =>
-  ok(supabase.from('teacher_duty').select('id, weekday, user_id, post, user:profiles!user_id(full_name)').order('weekday').order('post')) as unknown as Promise<TeacherDuty[]>
-export const addTeacherDuty = (weekday: number, user_id: string, post: string) => ok(supabase.from('teacher_duty').insert({ weekday, user_id, post }))
+  ok(supabase.from('teacher_duty').select('id, weekday, user_id, person_name, post, kind, rotation, user:profiles!user_id(full_name)').order('weekday').order('post')) as unknown as Promise<TeacherDuty[]>
+export const addTeacherDuty = (weekday: number, who: { user_id: string } | { person_name: string }, post: string, kind: DutyKind = 'day', rotation: number | null = null) =>
+  ok(supabase.from('teacher_duty').insert({ weekday, post, kind, rotation, ...who }))
 export const removeTeacherDuty = (id: string) => ok(supabase.from('teacher_duty').delete().eq('id', id))
 
 /* ---------- chats ---------- */
@@ -1334,3 +1338,34 @@ export const addConduct = (n: { student_id: string; category: ConductCategory; s
 export const resolveConduct = (id: string, note: string) =>
   ok(supabase.from('conduct_notes').update({ resolved_at: new Date().toISOString(), resolve_note: note.trim() || null }).eq('id', id))
 export const removeConduct = (id: string) => ok(supabase.from('conduct_notes').delete().eq('id', id))
+
+/* ---------- night duty: etude checks ---------- */
+export type EtudeCheck = { id: string; class_id: string; checked_by: string; checked_at: string; present: number; tutor_present: boolean; note: string | null; checker: { full_name: string } | null }
+export const listEtudeChecks = (since: string) =>
+  ok(supabase.from('etude_checks').select('id, class_id, checked_by, checked_at, present, tutor_present, note, checker:profiles!checked_by(full_name)').gte('checked_at', since).order('checked_at', { ascending: false })) as unknown as Promise<EtudeCheck[]>
+export const addEtudeCheck = (c: { class_id: string; present: number; tutor_present: boolean; note: string }) =>
+  ok(supabase.from('etude_checks').insert({ ...c, note: c.note.trim() || null }))
+export const removeEtudeCheck = (id: string) => ok(supabase.from('etude_checks').delete().eq('id', id))
+
+/* ---------- duty rotation, swaps, covers, absences ---------- */
+export const getDutyStart = async () => ((await ok(supabase.from('duty_settings').select('rotation_start').maybeSingle())) as { rotation_start: string } | null)?.rotation_start ?? '2026-11-23'
+export const setDutyRotation = (weekNow: number) => rpc('set_duty_rotation', { p_week_now: weekNow })
+export type DutyOverride = { id: string; duty_id: string; on_date: string; sub_user_id: string | null; sub_name: string | null; kind: 'swap' | 'cover'; status: 'pending' | 'active' | 'declined'; requested_by: string
+  sub: { full_name: string } | null; requester: { full_name: string } | null }
+export const listOverrides = (from: string, to: string) =>
+  ok(supabase.from('duty_overrides').select('id, duty_id, on_date, sub_user_id, sub_name, kind, status, requested_by, sub:profiles!sub_user_id(full_name), requester:profiles!requested_by(full_name)')
+    .gte('on_date', from).lte('on_date', to).neq('status', 'declined')) as unknown as Promise<DutyOverride[]>
+export const proposeSwap = (duty: string, date: string, to: string) => rpc('propose_duty_swap', { p_duty: duty, p_date: date, p_to: to })
+export const answerSwap = (id: string, accept: boolean) => rpc('answer_duty_swap', { p_id: id, p_accept: accept })
+export const coverDuty = (duty: string, date: string, sub: string | null, name: string) => rpc('cover_duty', { p_duty: duty, p_date: date, p_sub: sub, p_name: name || null })
+export const cancelOverride = (id: string) => ok(supabase.from('duty_overrides').delete().eq('id', id))
+export type StaffAbsence = { id: string; user_id: string; from_date: string; to_date: string; from_time: string | null; to_time: string | null
+  reason: string | null; status: 'pending' | 'approved' | 'declined'; decision_note: string | null; created_at: string
+  user: { full_name: string } | null; decider: { full_name: string } | null }
+/** Teachers' own leave requests (also «Мен болмаймын» on the duty page). */
+export const listAbsences = (since: string) =>
+  ok(supabase.from('staff_absences').select('id, user_id, from_date, to_date, from_time, to_time, reason, status, decision_note, created_at, user:profiles!user_id(full_name), decider:profiles!decided_by(full_name)').gte('to_date', since).order('from_date')) as unknown as Promise<StaffAbsence[]>
+export const addAbsence = (from: string, to: string, reason: string, hours?: { from: string; to: string }) =>
+  ok(supabase.from('staff_absences').insert({ from_date: from, to_date: to, reason: reason.trim() || null, from_time: hours?.from ?? null, to_time: hours?.to ?? null }))
+export const decideStaffAbsence = (id: string, approve: boolean, note?: string) => rpc('decide_staff_absence', { p_id: id, p_approve: approve, p_note: note ?? null })
+export const removeAbsence = (id: string) => ok(supabase.from('staff_absences').delete().eq('id', id))

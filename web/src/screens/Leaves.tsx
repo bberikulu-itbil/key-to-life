@@ -4,6 +4,7 @@ import { fmtDate, iso } from '../lib/time'
 import { useMe } from '../App'
 import { LEAVE_CATEGORY } from './LeaveForm'
 import LivePass from '../components/LivePass'
+import { StaffLeaveSection } from '../components/StaffLeave'
 import { Badge, Button, Card, Empty, ErrorBox, Field, PageHead, Sheet, Skeleton, go, inputCls, toast, useLoad, type Tone } from '../components/ui'
 import { tx } from '../lib/i18n'
 
@@ -83,6 +84,7 @@ function StaffLeaves() {
   const today = useLoad(() => listLeaves({ since: now.toISOString(), until: endOfDay.toISOString() }), [])
   const [deciding, setDeciding] = useState<{ l: Leave; ok: boolean } | null>(null)
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [asking, setAsking] = useState(false)
   const mine = (pending.data ?? []).filter((l) => waitsForMe(me, l))
   const granted = (today.data ?? []).filter((l) => l.status === 'approved')
 
@@ -90,9 +92,11 @@ function StaffLeaves() {
     <div className="grid gap-3 pb-6">
       <PageHead title={tx('Рұқсаттар')} back right={<Button kind="secondary" onClick={() => go('/v/')}>{tx('QR тексеру')}</Button>} />
       <div className="grid grid-cols-2 gap-2">
-        <Button onClick={() => go('/leave/new')}>{tx('Оқушы атынан')}</Button>
-        <Button kind="secondary" onClick={() => setRulesOpen(true)}>{tx('Ережелер')}</Button>
+        <Button onClick={() => go('/leave/new')}>{tx('Оқушылар атынан')}</Button>
+        <Button kind="secondary" onClick={() => setAsking(true)}>{tx('Өзім үшін')}</Button>
       </div>
+      <button type="button" onClick={() => setRulesOpen(true)} className="justify-self-start text-sm font-semibold text-accent -mt-1">{tx('Рұқсат ережелері')} →</button>
+      <StaffLeaveSection me={me} asking={asking} setAsking={setAsking} />
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{tx('Шешіміңізді күтуде · {0}', mine.length)}</h2>
       {pending.loading && !pending.data ? <Skeleton rows={2} /> : pending.error ? <ErrorBox text={pending.error} retry={pending.reload} />
         : !mine.length ? <Card><p className="text-sm text-muted">{tx('Күтіп тұрған өтініш жоқ.')}</p></Card>
