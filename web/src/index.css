@@ -8,3 +8,14 @@ main > .grid { grid-template-columns: minmax(0, 1fr); }
 
 /* no pinch or double-tap zoom: the app keeps one scale, like a native app */
 html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
+
+/* Live pass (1.20.1): moving parts show the pass is the live app, not a screenshot */
+@keyframes pass-sheen { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(320%) skewX(-20deg); } }
+@keyframes pass-spin { to { transform: rotate(360deg); } }
+@keyframes pass-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes pass-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, -10px); } }
+.pass-sheen { animation: pass-sheen 3.2s ease-in-out infinite; }
+.pass-spin { animation: pass-spin 4s linear infinite; }
+.pass-ping { animation: pass-ping 1.6s cubic-bezier(0, 0, .2, 1) infinite; }
+.pass-drift { animation: pass-drift 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pass-sheen, .pass-drift, .pass-ping { animation: none; } .pass-spin { animation-duration: 12s; } }

@@ -3053,5 +3053,17 @@
   "Рұқсат сұрауы · сынып жетекшісі уақытында жауап бермеді": "Leave request · the class teacher did not answer in time",
   "Уақыт өтті — өтініш орынбасарға жіберілді": "Time is up — the request was sent to the deputy",
   "Мұғалім оқушы атынан берді": "Given by a teacher on the student's behalf",
-  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "If the class teacher does not answer in the set time, the request to go out goes to this person"
+  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "If the class teacher does not answer in the set time, the request to go out goes to this person",
+  "{0} басталады": "Starts {0}",
+  "{0} сағ {1} мин": "{0} h {1} min",
+  "{0} сынып": "Class {0}",
+  "БІЛІМ-ИННОВАЦИЯ ЛИЦЕЙІ": "BILIM-INNOVATION LYCEUM",
+  "Жарамды · қайтуға {0} қалды": "Valid · {0} left",
+  "Кезекшіге көрсетіңіз. Сағат жүріп, жарық жолақ қозғалып тұрса — бұл нағыз рұқсат, скриншот емес.": "Show it to the duty teacher. A running clock and a moving light band mean it is the real pass, not a screenshot.",
+  "Мерзімі өтті": "Expired",
+  "Рұқсат берген: {0}": "Granted by {0}",
+  "Суреттегі бала алдыңыздағы оқушы екенін тексеріңіз.": "Check that the photo matches the student in front of you.",
+  "сол күні": "same day",
+  "Қайту": "Back",
+  "Рұқсат QR жаңа дизайнда: оқушының суреті, жүріп тұрған сағат пен қозғалатын анимация (скриншоттан ажырату үшін). QR тексергенде мұғалім оқушының суретін көреді.": "The leave QR has a new look: the student's photo, a running clock and moving animation (to tell it from a screenshot). When checking the QR, teachers see the student's photo."
 }
