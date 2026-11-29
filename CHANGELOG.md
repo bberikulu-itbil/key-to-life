@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.21.0 — 2026-11-29
+
+- Duty schedules («Кезекшілік»): two kinds, day (posts by weekday) and night (18:00 to 08:00 the next day). A duty can name a teacher who has no account yet; it links itself when the account is created.
+- Night duty is one person a night on a 3-week rotation. A deputy says which rotation week the current week is. The next 21 nights are listed with who is on duty.
+- Swaps: a teacher offers their night to a colleague; it moves once the colleague accepts. A deputy can put someone in instead on any night.
+- «Мен болмаймын»: a teacher who will be away for some days says so; deputies get a notice with the duties affected and put someone in.
+- Etude check: the night duty records, class by class, how many students are in and whether the tutor is there. If the tutor is missing, the class teacher is notified.
+- Migrations 0084_night_duty_etude, 0085_duty_rotation_swaps.
+
 ## 1.20.1 — 2026-11-29
 
 - Live leave pass: the student's QR opens as a full-screen pass with their photo, class, a seconds clock, a «valid · N min left» status with a pulse, a light band crossing the card and a turning ring round the photo and the QR. A screenshot stands still; an expired or not-yet-started pass is greyed. The screen stays on while it is open (where the browser allows).

@@ -228,3 +228,13 @@ import { groupSeries, pagesByDay } from './stars'
   assert.deepEqual(d, [{ day: '2026-11-15', pages: 3 }, { day: '2026-11-16', pages: 0 }, { day: '2026-11-17', pages: 15 }])
   console.log('series ok')
 }
+
+// night duty 3-week cycle (lib/duty.ts), week 1 starting Monday 2026-11-23 — same as SQL duty_week()
+import { dutyWeek } from './duty'
+assert.equal(dutyWeek('2026-11-23', '2026-11-23'), 1)
+assert.equal(dutyWeek('2026-11-29', '2026-11-23'), 1)
+assert.equal(dutyWeek('2026-11-30', '2026-11-23'), 2)
+assert.equal(dutyWeek('2026-12-07', '2026-11-23'), 3)
+assert.equal(dutyWeek('2026-12-14', '2026-11-23'), 1)
+assert.equal(dutyWeek('2026-11-16', '2026-11-23'), 3)
+console.log('duty ok')
