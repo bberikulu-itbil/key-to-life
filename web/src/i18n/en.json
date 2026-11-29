@@ -3052,5 +3052,6 @@
   "Оқушыңызға рұқсат берілді (хабарлама)": "Your student was given a leave (for information)",
   "Рұқсат сұрауы · сынып жетекшісі уақытында жауап бермеді": "Leave request · the class teacher did not answer in time",
   "Уақыт өтті — өтініш орынбасарға жіберілді": "Time is up — the request was sent to the deputy",
-  "Мұғалім оқушы атынан берді": "Given by a teacher on the student's behalf"
+  "Мұғалім оқушы атынан берді": "Given by a teacher on the student's behalf",
+  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "If the class teacher does not answer in the set time, the request to go out goes to this person"
 }
