@@ -3,6 +3,7 @@ import { createLeave, createLeaveFor, errText, getLeaveSettings, listPeople, lis
 import { iso } from '../lib/time'
 import { useMe } from '../App'
 import AbsenceForm from './AbsenceForm'
+import { APPROVAL } from '../lib/leave'
 import { Button, Card, Field, Icon, PageHead, Sheet, go, inputCls, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
 
@@ -75,7 +76,9 @@ export default function LeaveForm() {
       <PageHead title={isStaff ? tx('Оқушылар атынан рұқсат') : tx('Рұқсат сұрау')} back />
       {isStaff && (
         <Card className="grid gap-2">
-          <p className="text-sm text-muted">{tx('Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі сұраса, рұқсат бірден беріледі. Басқа мұғалімнің сұрауы сынып жетекшісіне барады.')}</p>
+          <p className="text-sm text-muted">{kind === 'lesson' || st?.approval === 'class_teacher'
+            ? tx('Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі жазса, рұқсат бірден беріледі. Басқа мұғалімнің жазғаны ереже бойынша қаралады.')
+            : tx('Мұғалім жазғанда рұқсат тіркеледі. Ереже бойынша сыртқа шығуды кезекші орынбасар растайды (орынбасардың өзі жазса, бірден беріледі).')}</p>
           <p className="text-sm text-muted">{tx('Бір оқушыны немесе бірнешеуін таңдаңыз: жарысқа, дайындыққа, сыртқа бірге шығатындар.')}</p>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-end">
             <Field label={tx('Оқушы')}>{(id) => <input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Аты-жөнін жазыңыз')} className={inputCls} autoComplete="off" />}</Field>
@@ -116,7 +119,7 @@ export default function LeaveForm() {
         {kinds.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => { setKind(k); setErr('') }}
           className={`h-10 rounded-sm text-sm font-semibold ${kind === k ? 'bg-surface shadow-card' : 'text-muted'}`}>{l}</button>)}
       </div>
-      <p className="text-sm text-muted -mt-2">{KINDS.find((k) => k[0] === kind)![2]}</p>
+      <p className="text-sm text-muted -mt-2">{kind === 'outside' && st?.approval && st.approval !== 'both' ? APPROVAL.find((a) => a[0] === st.approval)![2] : KINDS.find((k) => k[0] === kind)![2]}</p>
 
       {kind === 'activity' ? <Card><AbsenceForm onDone={() => go('/leaves')} /></Card> : (
         <Card className="grid gap-4">

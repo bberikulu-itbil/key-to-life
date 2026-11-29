@@ -116,8 +116,10 @@ export default function ActivityForm({ id, copyOf }: { id?: string; copyOf?: str
             const type = e.target.value as ActivityType
             setF(id ? { ...f, type } : { ...f, type, hasPlace: !LOOSE.includes(type), hasTime: !LOOSE.includes(type) })
           }} className={inputCls}>
-            {TYPE_GROUPS.map(([g, types]) => <optgroup key={g} label={g}>{types.map((k) => <option key={k} value={k}>{TYPE_LABEL[k]}</option>)}</optgroup>)}</select>}
+            {/* contests live in «Жарыстар» now; the old kinds stay only for initiatives that already have one */}
+            {TYPE_GROUPS.filter(([, types]) => !types.includes('competition') || types.includes(f.type)).map(([g, types]) => <optgroup key={g} label={g}>{types.map((k) => <option key={k} value={k}>{TYPE_LABEL[k]}</option>)}</optgroup>)}</select>}
         </Field>
+        {me.role !== 'student' && !id && <a href="#/contest/new" className="text-sm font-semibold text-accent -mt-2">{tx('Жарыс не олимпиада қосу керек пе? «Жарыстар» бөліміне')} →</a>}
         <p className="text-sm text-muted -mt-2">{TYPE_HINT[f.type]}</p>
         <Field label={tx('Атауы')} error={errors.title}>
           {(fid, d) => <input id={fid} aria-describedby={d} aria-invalid={!!errors.title} maxLength={120} value={f.title} onChange={(e) => set('title', e.target.value)} className={inputCls} placeholder={tx('Мысалы: 3D модельдеу үйірмесі')} />}

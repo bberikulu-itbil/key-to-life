@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.0 — 2026-11-30
+
+- «Жарыстар» is its own section, apart from Бастамалар. It uses the same contest tables as ClassFlow's catalog, so a contest added in either app shows in both.
+- Students see open contests as stories (on the home feed and on the Жарыстар page): full-screen cover, dates, the current stage, the registration deadline, and «Қатысамын».
+- Adding a contest is a light step-by-step form: first «Бар жарысты қосу» or «Жарыс ұйымдастыру», then basics with a cover photo and field, stages (one tap per level), categories and rules, and registration with responsible teachers. Save as a draft or publish.
+- Contest page: cover, facts, stages timeline, categories with their rules, applying (category, teacher, «I have read the rules») and, for teachers, approving applications.
+- New initiatives no longer offer the contest kinds; existing ones keep theirs.
+
 ## 1.21.0 — 2026-11-29
 
 - Duty schedules («Кезекшілік»): two kinds, day (posts by weekday) and night (18:00 to 08:00 the next day). A duty can name a teacher who has no account yet; it links itself when the account is created.
@@ -8,8 +16,10 @@
 - «Мен болмаймын»: a teacher who will be away for some days says so; deputies get a notice with the duties affected and put someone in.
 - Etude check: the night duty records, class by class, how many students are in and whether the tutor is there. If the tutor is missing, the class teacher is notified.
 - A teacher asks for leave for themselves («Рұқсаттар» → «Өзім үшін»): a whole day, several days or a few hours. Deputies get the request and approve or decline it; the teacher is notified. «Мен болмаймын» on the duty page is the same request and shows its status.
-- Leave on behalf of several students at once: pick students one by one or add a whole class. Each student gets their own pass; a student the rules stop (weekly limit, time window) is listed and the others are saved.
-- Migrations 0084_night_duty_etude, 0085_duty_rotation_swaps, 0086_staff_leave.
+- Leave on behalf of several students at once: pick students one by one or add a whole class. Each student gets their own pass; a student whose request fails is listed and the others are saved.
+- Leave rules: deputies choose who gives an outside leave — the class teacher alone, the class teacher then the duty deputy, or the duty deputy. A leave a teacher writes on a student's behalf is registered: from the class teacher (tutor, dorm head) it is granted at once when the class teacher's word is enough, otherwise it waits for the duty deputy with the class teacher's «yes» on it. Any deputy can still decide at any step.
+- QR check: when the page is opened over http (no camera there), a button opens it over https; a «take a photo of the QR» button reads the code from a photo when the live camera cannot start.
+- Migrations 0084_night_duty_etude, 0085_duty_rotation_swaps, 0086_staff_leave, 0087_leave_approval.
 
 ## 1.20.1 — 2026-11-29
 

@@ -40,7 +40,9 @@ export default function Scanner({ onText, full }: { onText: (text: string) => vo
       }
       timer = window.setTimeout(tick, 250)
     }
-    if (!navigator.mediaDevices) { setErr(tx('Бұл браузерде камера жоқ. Кодты қолмен жазыңыз.')); setWhy('no mediaDevices'); return }
+    // browsers give the camera only to https pages: an http link (e.g. before the domain's certificate) has no mediaDevices
+    if (!window.isSecureContext) { setErr(tx('Сайт http арқылы ашылған: браузер камераны тек https беттерге береді. Төмендегі батырмамен https арқылы ашыңыз немесе QR-ды суретке түсіріңіз.')); setWhy('insecure context ' + location.protocol); return }
+    if (!navigator.mediaDevices) { setErr(tx('Бұл браузерде камера жоқ. QR-ды суретке түсіріңіз немесе кодты қолмен жазыңыз.')); setWhy('no mediaDevices'); return }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then((s) => {
       stream = s
       if (stop) return s.getTracks().forEach((t) => t.stop())
@@ -63,10 +65,29 @@ export default function Scanner({ onText, full }: { onText: (text: string) => vo
   const report = async () => {
     try { await sendAppFeedback(`QR: ${tx('камера қосылмады')} · ${why} · ${location.hash} · ${navigator.userAgent}`.slice(0, 1000)); setSent(true); toast(tx('Хабарланды, рахмет!')) } catch (e) { toast(errText(e)) }
   }
+  // works without a live camera: the phone's camera app takes a photo, jsQR reads it
+  const fromPhoto = async (f: File | undefined) => {
+    if (!f) return
+    try {
+      const bmp = await createImageBitmap(f)
+      const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height))
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k)
+      const g = c.getContext('2d')!; g.drawImage(bmp, 0, 0, c.width, c.height)
+      const img = g.getImageData(0, 0, c.width, c.height)
+      const text = (await import('jsqr')).default(img.data, img.width, img.height)?.data
+      if (text) onText(text); else toast(tx('Суреттен QR табылмады. Жақынырақ, анығырақ түсіріңіз.'))
+    } catch (e) { toast(errText(e)) }
+  }
+  const https = !window.isSecureContext && location.protocol === 'http:' ? location.href.replace(/^http:/, 'https:') : null
   if (err) return (
     <div role="alert" className={`grid gap-3 content-center justify-items-center text-center p-6 ${full ? 'size-full text-white' : 'rounded-lg bg-danger-soft text-danger'}`}>
       <Icon n="x" size={36} />
       <p className="text-sm max-w-[34ch]">{err}</p>
+      {https && <a href={https} className="h-11 px-4 rounded-md font-semibold grid place-items-center bg-accent text-on-accent">{tx('https арқылы ашу')}</a>}
+      <label className={`h-11 px-4 rounded-md font-semibold inline-flex items-center gap-2 cursor-pointer ${full ? 'bg-white text-hero' : 'bg-accent text-on-accent'}`}>
+        <Icon n="qr" size={18} />{tx('QR-ды суретке түсіру')}
+        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { fromPhoto(e.target.files?.[0]); e.target.value = '' }} />
+      </label>
       <button type="button" disabled={sent} onClick={report} className={`h-11 px-4 rounded-md font-semibold disabled:opacity-50 ${full ? 'bg-white/15' : 'bg-surface'}`}>{sent ? tx('Хабарланды') : tx('Қате туралы хабарлау')}</button>
     </div>
   )

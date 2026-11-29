@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react'
+import { useMe } from '../App'
+import { ContestCover } from '../components/ContestStories'
+import { applyContest, currentStage, decideContestApp, fieldOf, levelName, loadContests, regOpen, spanOf, type Contest, type ContestData } from '../lib/contests'
+import { errText } from '../lib/api'
+import { fmtDate, today } from '../lib/time'
+import { Badge, Button, Card, ErrorBox, Field, Icon, PageHead, Sheet, Skeleton, inputCls, toast, useLoad } from '../components/ui'
+import { tx } from '../lib/i18n'
+
+const APP: Record<string, [string, 'warn' | 'ok' | 'bad']> = { pending: [tx('Күтуде'), 'warn'], approved: [tx('Расталды'), 'ok'], rejected: [tx('Бас тартылды'), 'bad'] }
+
+export default function ContestDetail({ id, apply }: { id: string; apply?: boolean }) {
+  const { me } = useMe()
+  const q = useLoad(loadContests, [id])
+  const [asking, setAsking] = useState(false)
+  useEffect(() => { if (apply) setAsking(true) }, [apply])
+  const d = q.data
+  const c = d?.contests.find((x) => x.id === id)
+  if (q.loading && !d) return <><PageHead title={tx('Жарыс')} back /><Skeleton rows={5} /></>
+  if (q.error || !d || !c) return <><PageHead title={tx('Жарыс')} back /><ErrorBox text={q.error ?? tx('Табылмады')} retry={q.reload} /></>
+
+  const st = d.stages.filter((s) => s.contest_id === id)
+  const cats = d.categories.filter((x) => x.contest_id === id)
+  const teachers = d.teachers.filter((t) => t.contest_id === id).map((t) => d.people[t.teacher_id]).filter(Boolean)
+  const [from, to] = spanOf(c, st)
+  const [, field, emoji] = fieldOf(c.field)
+  const now = currentStage(st)
+  const canEdit = me.role !== 'student' && (c.author_id === me.id || me.role === 'deputy' || me.role === 'admin')
+  const myApp = d.apps.find((a) => a.contest_id === id && a.student_id === me.id)
+  const apps = me.role === 'student' ? [] : d.apps.filter((a) => a.contest_id === id)
+  const facts: [string, string][] = [
+    ['calendar', from ? (from === to || !to ? fmtDate(from) : `${fmtDate(from)} – ${fmtDate(to)}`) : ''],
+    ['pin', c.is_online ? tx('Онлайн') : c.location ?? ''],
+    ['users', c.team_size ? tx('Командада {0}', c.team_size) : ''],
+    ['user', c.grades.length ? tx('{0} сыныптар', c.grades.join(', ')) : ''],
+    ['wallet', c.fee_text ?? ''],
+  ]
+
+  return (
+    <div className="grid gap-4 pb-8">
+      <div className="relative -mx-4 -mt-4 @lg:mx-0 @lg:mt-0 @lg:rounded-lg overflow-hidden h-60 text-white">
+        <ContestCover c={c} big className="absolute inset-0 size-full" />
+        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0)_35%,rgba(0,0,0,.8))]" />
+        <button type="button" onClick={() => history.back()} aria-label={tx('Артқа')} className="absolute left-2 top-[max(8px,env(safe-area-inset-top))] size-11 grid place-items-center"><Icon n="back" size={24} /></button>
+        {canEdit && <a href={`#/contest/${c.id}/edit`} className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] h-9 px-3 rounded-full bg-black/40 backdrop-blur text-sm font-semibold inline-flex items-center gap-1"><Icon n="edit" size={16} />{tx('Өзгерту')}</a>}
+        <div className="absolute inset-x-4 bottom-4 grid gap-1">
+          <p className="text-sm font-semibold opacity-90">{emoji} {field}{levelName(c.level) && ` · ${levelName(c.level)}`}{c.status !== 'published' && ` · ${tx('Жоба')}`}</p>
+          <h1 className="text-[26px] font-bold leading-tight text-balance">{c.title}</h1>
+          {c.organizer && <p className="text-sm opacity-85">{c.organizer}</p>}
+        </div>
+      </div>
+
+      {me.role === 'student' && (myApp
+        ? <Card className="flex items-center gap-3"><span className="flex-1 font-semibold">{tx('Өтініміңіз')}</span><Badge tone={APP[myApp.status][1]}>{APP[myApp.status][0]}</Badge></Card>
+        : regOpen(c) ? <Button block onClick={() => setAsking(true)}>{tx('Қатысамын')}{c.reg_deadline ? ` · ${tx('{0} дейін', fmtDate(c.reg_deadline))}` : ''}</Button>
+        : <p className="text-sm text-muted text-center">{tx('Тіркеу жабық')}</p>)}
+
+      <Card className="grid gap-2">
+        {facts.filter((f) => f[1]).map(([icon, text]) => <p key={icon} className="flex gap-2.5 items-center"><Icon n={icon} size={18} className="text-muted shrink-0" />{text}</p>)}
+        {c.url && <a href={c.url} target="_blank" rel="noopener" className="flex gap-2.5 items-center text-accent font-semibold"><Icon n="link" size={18} className="shrink-0" />{tx('Ресми сайт')}</a>}
+        {c.description && <p className="text-muted whitespace-pre-line mt-1">{c.description}</p>}
+      </Card>
+
+      {st.length > 0 && (
+        <section className="grid gap-2">
+          <h2 className="font-semibold">{tx('Кезеңдер')}</h2>
+          <ol className="grid">
+            {st.map((s, i) => {
+              const past = !!s.on_date && s.on_date < today(), cur = s === now
+              return (
+                <li key={s.id ?? i} className="grid grid-cols-[20px_1fr] gap-3">
+                  <span className="grid justify-items-center">
+                    <span className={`size-3.5 rounded-full mt-1.5 border-2 ${cur ? 'bg-accent border-accent' : past ? 'bg-muted border-muted' : 'border-accent bg-surface'}`} />
+                    {i < st.length - 1 && <span className="w-0.5 flex-1 bg-line" />}
+                  </span>
+                  <span className={`pb-4 ${past ? 'text-muted' : ''}`}>
+                    <span className="font-semibold">{s.name}</span>{cur && <span className="ml-2"><Badge tone="accent">{tx('Қазір')}</Badge></span>}
+                    <span className="block text-sm text-muted tabular-nums">{[s.on_date && fmtDate(s.on_date), levelName(s.level), s.format, s.location].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      )}
+
+      {(cats.length > 0 || c.rules_text) && (
+        <section className="grid gap-2">
+          <h2 className="font-semibold">{cats.length ? tx('Санаттар мен ережелер') : tx('Ережелер')}</h2>
+          {cats.map((x) => (
+            <details key={x.id} className="rounded-lg bg-surface shadow-card p-4 group">
+              <summary className="font-semibold cursor-pointer list-none flex items-center gap-2"><span className="flex-1">{x.name}</span><Icon n="chev" size={18} className="text-muted group-open:rotate-90 transition-transform" /></summary>
+              {x.rules_text && <p className="whitespace-pre-line text-sm mt-2">{x.rules_text}</p>}
+              {x.rules_url && <a href={x.rules_url} target="_blank" rel="noopener" className="text-sm text-accent font-semibold mt-2 inline-block">{tx('Ереже файлы')} →</a>}
+            </details>
+          ))}
+          {c.rules_text && <details className="rounded-lg bg-surface shadow-card p-4 group" open={!cats.length}>
+            <summary className="font-semibold cursor-pointer list-none flex items-center gap-2"><span className="flex-1">{tx('Жалпы ережелер')}</span><Icon n="chev" size={18} className="text-muted group-open:rotate-90 transition-transform" /></summary>
+            <p className="whitespace-pre-line text-sm mt-2">{c.rules_text}</p></details>}
+        </section>
+      )}
+
+      {teachers.length > 0 && <p className="text-sm text-muted">{tx('Жауапты мұғалімдер')}: {teachers.map((t) => t.full_name).join(', ')}</p>}
+
+      {apps.length > 0 && <Apps d={d} apps={apps} reload={q.reload} />}
+      {asking && me.role === 'student' && !myApp && regOpen(c) && <Sheet title={tx('Қатысуға өтінім')} onClose={() => setAsking(false)}><ApplyForm c={c} d={d} onDone={() => { setAsking(false); q.reload() }} /></Sheet>}
+    </div>
+  )
+}
+
+function ApplyForm({ c, d, onDone }: { c: Contest; d: ContestData; onDone: () => void }) {
+  const teachers = d.teachers.filter((t) => t.contest_id === c.id).map((t) => d.people[t.teacher_id]).filter(Boolean)
+  const cats = d.categories.filter((x) => x.contest_id === c.id)
+  const [teacher, setTeacher] = useState(teachers.length === 1 ? teachers[0].id : '')
+  const [cat, setCat] = useState(cats.length === 1 ? cats[0].id ?? '' : '')
+  const [msg, setMsg] = useState('')
+  const [agree, setAgree] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const rules = !!c.rules_text || cats.some((x) => x.rules_text || x.rules_url)
+  const send = async () => {
+    if (cats.length && !cat) return toast(tx('Санатты таңдаңыз'))
+    if (!teacher) return toast(tx('Мұғалімді таңдаңыз'))
+    if (rules && !agree) return toast(tx('Ережемен танысқаныңызды белгілеңіз'))
+    setBusy(true)
+    try { await applyContest(c, teacher, msg, cat || null); toast(c.needs_approval ? tx('Өтінім жіберілді') : tx('Тіркелдіңіз')); onDone() }
+    catch (e) { toast(errText(e)) } finally { setBusy(false) }
+  }
+  const pick = (v: string, cur: string, set: (v: string) => void, label: string) => (
+    <button key={v} type="button" role="radio" aria-checked={cur === v} onClick={() => set(v)}
+      className={`min-h-11 px-4 rounded-full border-2 text-sm font-semibold ${cur === v ? 'border-accent bg-accent-soft text-accent' : 'border-line'}`}>{label}</button>)
+  return (
+    <div className="grid gap-4">
+      {cats.length > 0 && <div className="grid gap-2"><p className="text-sm font-semibold">{tx('Санат')}</p>
+        <div role="radiogroup" className="flex flex-wrap gap-2">{cats.map((x) => pick(x.id!, cat, setCat, x.name))}</div></div>}
+      <div className="grid gap-2"><p className="text-sm font-semibold">{tx('Қай мұғалімге')}</p>
+        <div role="radiogroup" className="flex flex-wrap gap-2">{teachers.map((t) => pick(t.id, teacher, setTeacher, t.full_name))}</div></div>
+      <Field label={tx('Хабарлама (міндетті емес)')}>{(i) => <textarea id={i} value={msg} maxLength={500} onChange={(e) => setMsg(e.target.value)} className={`${inputCls} h-24 py-2`} placeholder={tx('Мысалы: былтыр да қатыстым')} />}</Field>
+      {rules && <label className="flex items-center gap-3 min-h-11"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="size-5 accent-[var(--accent)]" />{tx('Ережемен таныстым')}</label>}
+      <Button block loading={busy} onClick={send}>{tx('Жіберу')}</Button>
+    </div>
+  )
+}
+
+function Apps({ d, apps, reload }: { d: ContestData; apps: ContestData['apps']; reload: () => void }) {
+  const decide = async (id: string, s: 'approved' | 'rejected') => { try { await decideContestApp(id, s); reload() } catch (e) { toast(errText(e)) } }
+  return (
+    <section className="grid gap-2">
+      <h2 className="font-semibold">{tx('Өтінімдер · {0}', apps.length)}</h2>
+      <Card className="p-0 divide-y divide-line">
+        {apps.map((a) => {
+          const p = d.people[a.student_id], cat = d.categories.find((x) => x.id === a.category_id)
+          return (
+            <div key={a.id} className="px-4 py-3 grid gap-1">
+              <div className="flex items-center gap-2"><span className="flex-1 font-semibold">{p?.full_name ?? '—'} <span className="text-sm text-muted font-normal">{p?.class_name}</span></span><Badge tone={APP[a.status][1]}>{APP[a.status][0]}</Badge></div>
+              {(cat || a.message) && <p className="text-sm text-muted">{[cat?.name, a.message].filter(Boolean).join(' · ')}</p>}
+              {a.status === 'pending' && <div className="flex gap-2 mt-1"><Button onClick={() => decide(a.id, 'approved')}>{tx('Растау')}</Button><Button kind="danger" onClick={() => decide(a.id, 'rejected')}>{tx('Бас тарту')}</Button></div>}
+            </div>
+          )
+        })}
+      </Card>
+    </section>
+  )
+}
