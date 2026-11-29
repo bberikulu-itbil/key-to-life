@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.0 — 2026-11-30
+
+- «Жарыстар» is its own section, apart from Бастамалар. It uses the same contest tables as ClassFlow's catalog, so a contest added in either app shows in both.
+- Students see open contests as stories (on the home feed and on the Жарыстар page): full-screen cover, dates, the current stage, the registration deadline, and «Қатысамын».
+- Adding a contest is a light step-by-step form: first «Бар жарысты қосу» or «Жарыс ұйымдастыру», then basics with a cover photo and field, stages (one tap per level), categories and rules, and registration with responsible teachers. Save as a draft or publish.
+- Contest page: cover, facts, stages timeline, categories with their rules, applying (category, teacher, «I have read the rules») and, for teachers, approving applications.
+- New initiatives no longer offer the contest kinds; existing ones keep theirs.
+
 ## 1.21.0 — 2026-11-29
 
 - Duty schedules («Кезекшілік»): two kinds, day (posts by weekday) and night (18:00 to 08:00 the next day). A duty can name a teacher who has no account yet; it links itself when the account is created.

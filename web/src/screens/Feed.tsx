@@ -4,6 +4,8 @@ import { createFeedPost, createPost, createProposal, errText, getPost, hidePost,
 import { chatTime, fmtDate } from '../lib/time'
 import { useMe } from '../App'
 import Stories, { storyCandidates } from '../components/Stories'
+import ContestStories from '../components/ContestStories'
+import { contestStories, loadContests } from '../lib/contests'
 import Activities from './Activities'
 import { VoiceTabs } from './Surveys'
 import { AsWho, Comments, FeedCard, Original, RepostForm, asParams, canWriteFeed, defaultAs, ledActivities } from '../components/FeedCard'
@@ -40,6 +42,7 @@ export default function Feed({ query, page }: { query: string; page?: Page }) {
   const tab: Tab = TABS.some(([k]) => k === q) ? (q as Tab) : 'all'
   const posts = useLoad(listPosts, [])
   const acts = useLoad(listActivities, [])
+  const contests = useLoad(() => loadContests().catch(() => null), [])
   const [open, setOpen] = useState<Open>(null)
   // «+» → «Лента жазу» lands here with ?new=1: open the writer, keep the plain feed address
   useEffect(() => { if (new URLSearchParams(query).get('new')) { setOpen({ kind: 'new', what: null }); location.replace('#/') } }, [query])
@@ -89,21 +92,28 @@ export default function Feed({ query, page }: { query: string; page?: Page }) {
         <a href="#/search" aria-label={tx('Іздеу')} className="size-11 rounded-full bg-accent text-on-accent grid place-items-center"><Icon n="search" /></a>
       </header>
 
-      {/* open competitions, clubs and olympiads to join — above the feed */}
+      {/* contests as stories, then open clubs and olympiads to join — above the feed */}
+      {contests.data && contestStories(me, contests.data).length > 0 && (
+        <>
+          <a href="#/contests" className="flex items-center text-sm font-semibold text-muted -mb-1"><span className="flex-1">{tx('Жарыстар')}</span><span className="text-accent">{tx('Барлығы')} →</span></a>
+          <ContestStories me={me} d={contests.data} items={contestStories(me, contests.data)} />
+        </>
+      )}
       {acts.data && storyCandidates(me, acts.data).length > 0 && (
         // the page grid is grid-cols-1 (minmax 0): with an auto column this edge-to-edge row (-mx-4) widened the whole page
         <>
-          <h2 className="text-sm font-semibold text-muted -mb-1">{tx('Ашық жарыстар, үйірмелер, олимпиадалар')}</h2>
+          <h2 className="text-sm font-semibold text-muted -mb-1">{tx('Ашық үйірмелер, олимпиадалар')}</h2>
           <Stories me={me} items={storyCandidates(me, acts.data)} onJoined={acts.reload} />
         </>
       )}
 
       <nav aria-label={tx('Бөлімдер')} className="grid grid-cols-6 gap-2.5">
-        <Tile href="#/events" art="idea" className={`col-span-4 h-36 ${TILE.idea}`} title={tx('Бастамалар')} text={tx('Жарыс, олимпиада, үйірме, клуб')} />
-        <Tile href="#/menu" art="food" size="mid" className={`col-span-2 h-36 ${TILE.food}`} title={tx('Асхана')} />
+        <Tile href="#/events" art="idea" className={`col-span-4 h-36 ${TILE.idea}`} title={tx('Бастамалар')} text={tx('Олимпиада, үйірме, клуб, команда')} />
+        <Tile href="#/contests" art="cert" size="mid" className={`col-span-2 h-36 ${TILE.cert}`} title={tx('Жарыстар')} />
+        <Tile href="#/menu" art="food" size="mid" className={`col-span-2 h-28 ${TILE.food}`} title={tx('Асхана')} />
         <Tile href="#/lost" art="lost" size="mid" className={`col-span-2 h-28 ${TILE.lost}`} title={tx('Lost & Found')} />
         <Tile href="#/book" art="place" size="mid" className={`col-span-2 h-28 ${TILE.book}`} title={tx('Places')} />
-        <Tile href="#/surveys" art="poll" size="mid" className={`col-span-2 h-28 ${TILE.poll}`} title={tx('Сауалнама')} />
+        <Tile href="#/surveys" art="poll" size="mid" className={`col-span-6 h-20 ${TILE.poll}`} title={tx('Сауалнама')} />
       </nav>
 
       <div className="flex items-end gap-2 border-b border-line">

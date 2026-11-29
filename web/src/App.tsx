@@ -45,6 +45,9 @@ import { MenuCard } from './components/HomeWidgets'
 import { GoalForm, HabitForm } from './components/Goals'
 import { TILE, Tile } from './components/MenuArt'
 import { tx } from './lib/i18n'
+import Contests from './screens/Contests'
+import ContestDetail from './screens/ContestDetail'
+import ContestForm from './screens/ContestForm'
 
 // the canteen's Google Form for feedback
 const CANTEEN_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc4BWrq8LtQ3axHfn2gw2xrMQqmjfVLRgIlzYW6Uc9zVzFqxQ/viewform'
@@ -131,6 +134,10 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'a' && path.endsWith('/edit')) screen = <ActivityForm id={id} />
   else if (seg === 'a' && id) screen = <ActivityDetail id={id} />
   else if (seg === 'activities' && (id === 'mine' || id === 'review' || id === 'archive')) screen = <Activities tab={id} />
+  else if (seg === 'contests') screen = <Contests />
+  else if (seg === 'contest' && id === 'new') screen = <ContestForm key="new" />
+  else if (seg === 'contest' && path.split('?')[0].endsWith('/edit')) screen = <ContestForm key={path} id={id} />
+  else if (seg === 'contest' && id) screen = <ContestDetail key={id} id={id} apply={path.includes('apply=1')} />
   else if (seg === 'book') screen = <Book key={path} resource={id || undefined} />
   else if (seg === 'search') screen = <Search />
   else if (seg === 'bookings') screen = <Bookings tab={(id as 'mine' | 'review' | 'places') || 'mine'} />
@@ -207,7 +214,8 @@ function Shell({ me }: { me: Me }) {
             <Tile art="pass" className={`col-span-3 h-36 ${TILE.pass}`} title={tx('Рұқсат сұрау')} text={me.role === 'student' ? tx('Сыртқа шығу, сабақтан') : tx('Өтініштер, бүгінгілер')} onClick={() => { setSheet(null); go(me.role === 'student' ? '/leave/new' : '/leaves') }} />
             <Tile art="book" className={`col-span-3 h-36 ${TILE.book}`} title={tx('Броньдау')} text={tx('Кабинет, спортзал, шай бөлмесі')} onClick={() => { setSheet(null); go('/book') }} />
             {voice.data && <Tile art="feed" className={`col-span-3 h-36 ${TILE.feed}`} title={tx('Лента жазу')} text={tx('Жаңалық, хабарландыру')} onClick={() => { setSheet(null); go('/?new=1') }} />}
-            <Tile art="idea" className={`${voice.data ? 'col-span-3 h-36' : 'col-span-6 h-28'} ${TILE.idea}`} title={tx('Бастама ұсыну')} text={tx('Жарыс, үйірме, клуб, команда')} onClick={() => { setSheet(null); go('/a/new') }} />
+            <Tile art="idea" className={`${voice.data ? 'col-span-3 h-36' : 'col-span-6 h-28'} ${TILE.idea}`} title={tx('Бастама ұсыну')} text={tx('Үйірме, клуб, команда')} onClick={() => { setSheet(null); go('/a/new') }} />
+            {me.role !== 'student' && <Tile art="cert" className={`col-span-6 h-28 ${TILE.cert}`} title={tx('Жарыс қосу')} text={tx('Бар жарыс не өз жарысыңыз: мұқаба, кезеңдер, ереже')} onClick={() => { setSheet(null); go('/contest/new') }} />}
             {(() => {
               const span = me.role === 'student' || me.role === 'admin' ? 'col-span-3' : 'col-span-2'   // 2, 4 or 3 small tiles
               return <>
