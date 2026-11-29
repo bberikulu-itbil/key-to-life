@@ -19,6 +19,7 @@ export default function Book({ resource }: { resource?: string }) {
   const [taken, setTaken] = useState<Booking[] | null>(null)
   const [sel, setSel] = useState<[number, number] | null>(null)
   const [purpose, setPurpose] = useState('')
+  const [agree, setAgree] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [done, setDone] = useState<{ code: string; pending: boolean } | null>(null)
@@ -33,7 +34,7 @@ export default function Book({ resource }: { resource?: string }) {
   const blind = !!r && r.hide_slots && !boss   // others' bookings are hidden: send a request for the wanted time
 
   const reload = () => { if (r) { setTaken(null); bookingsFor(r.id, date).then(setTaken, (e) => setErr(errText(e))) } }
-  useEffect(() => { setSel(null); reload() }, [r?.id, date])   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setSel(null); setAgree(false); reload() }, [r?.id, date])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const nowHm = new Date().toTimeString().slice(0, 5)
   const slots = useMemo(() => (r && taken ? daySlots(r, taken, date === t, nowHm) : []), [r, taken, date, t, nowHm])
@@ -42,6 +43,7 @@ export default function Book({ resource }: { resource?: string }) {
   async function submit() {
     if (!r || !sel) return
     if (purpose.trim().length < 3) return setErr(tx('Мақсатын жазыңыз'))
+    if (r.rules && !boss && !agree) return setErr(tx('Кабинет ережесімен келісіңіз'))
     setBusy(true); setErr('')
     try {
       const code = await createBooking(r.id, date, slots[sel[0]].start, slots[sel[1]].end, purpose)
@@ -91,6 +93,8 @@ export default function Book({ resource }: { resource?: string }) {
             <h2 className="text-sm font-semibold">{tx('Уақыт · {0}', fmtDate(date))}</h2>
             <span className="text-xs text-muted">{tx('Бастауын, сосын соңын басыңыз')}</span>
           </div>
+          {r.rules && <p className="text-sm rounded-md bg-surface-2 px-3 py-2 whitespace-pre-line"><b>{tx('Кабинет ережесі')}:</b> {r.rules}</p>}
+          {(r.max_per_day || r.max_minutes) && !boss ? <p className="text-xs text-muted">{[r.max_per_day && tx('бір адамға күніне {0} рет', r.max_per_day), r.max_minutes && tx('бір рет {0} минутқа дейін', r.max_minutes)].filter(Boolean).join(' · ')}</p> : null}
           {blind && <p className="text-sm rounded-md bg-accent-soft text-accent px-3 py-2">{tx('Бұл кабинеттің кестесі жасырын. Қалаған уақытыңызды таңдап өтініш жіберіңіз, жауапты мұғалім шешеді.')}</p>}
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
             {LEGEND.map(([c, l]) => <span key={l} className="flex items-center gap-1.5"><span className={`size-3 rounded-sm ${c}`} />{l}</span>)}
@@ -116,6 +120,12 @@ export default function Book({ resource }: { resource?: string }) {
           {sel && (
             <Card className="grid gap-3 sticky bottom-[calc(72px+env(safe-area-inset-bottom))] shadow-pop">
               <p className="font-semibold tabular-nums">{r.name} · {fmtDate(date)} · {slots[sel[0]].start}–{slots[sel[1]].end}</p>
+              {r.rules && !boss && (
+                <label className="flex items-start gap-3 rounded-md bg-accent-soft/60 px-3 py-2 text-sm">
+                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="size-5 mt-0.5 accent-[var(--accent)] shrink-0" />
+                  <span><b>{tx('Кабинет ережесі')}:</b> <span className="whitespace-pre-line">{r.rules}</span><span className="block text-xs text-muted mt-1">{tx('Ережемен келісемін')}</span></span>
+                </label>
+              )}
               <Field label={tx('Мақсаты')}>{(id) => <input id={id} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} className={inputCls} placeholder={tx('Волейбол жаттығуы, жоба кездесуі…')} />}</Field>
               {err && <p role="alert" className="text-sm text-danger">{err}</p>}
               <Button block loading={busy} onClick={submit}>{tx('Броньдау')}</Button>

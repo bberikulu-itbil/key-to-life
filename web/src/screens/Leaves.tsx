@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { cancelLeave, decideLeave, errText, listLeaves, type Leave, type LeaveStatus, type Me } from '../lib/api'
+import { cancelLeave, decideLeave, errText, getLeaveSettings, listLeaves, setLeaveSettings, type Leave, type LeaveSettings, type LeaveStatus, type Me } from '../lib/api'
 import { fmtDate, iso } from '../lib/time'
 import { useMe } from '../App'
 import { LEAVE_CATEGORY } from './LeaveForm'
@@ -40,7 +40,8 @@ function LeaveCard({ l, children, showStudent }: { l: Leave; children?: React.Re
         <Badge tone={LEAVE_STATUS[l.status][1]}>{LEAVE_STATUS[l.status][0]}</Badge>
       </div>
       <p className="text-sm break-words"><b>{LEAVE_CATEGORY[l.category]}:</b> {l.reason}</p>
-      {l.escalated && <p className="text-sm text-warning">{tx('Сынып жетекшісі 20 минутта жауап бермеді — орынбасарға өтті.')}</p>}
+      {l.created_by && l.created_by !== l.student_id && l.creator && <p className="text-sm text-muted">{tx('Оқушы атынан сұраған: {0}', l.creator.full_name)}</p>}
+      {l.escalated && <p className="text-sm text-warning">{tx('Сынып жетекшісі уақытында жауап бермеді — орынбасарға өтті.')}</p>}
       {l.ct_opinion !== null && <p className="text-sm">{tx('Сынып жетекшісі:')}{' '}<b>{l.ct_opinion ? tx('келіседі') : tx('келіспейді')}</b>{l.ct_note && ` · «${l.ct_note}»`}</p>}
       {l.decision_note && <p className="text-sm text-muted">{l.decider?.full_name}: «{l.decision_note}»</p>}
       {children}
@@ -82,12 +83,17 @@ function StaffLeaves() {
   const pending = useLoad(() => listLeaves({ pending: true }), [])
   const today = useLoad(() => listLeaves({ since: now.toISOString(), until: endOfDay.toISOString() }), [])
   const [deciding, setDeciding] = useState<{ l: Leave; ok: boolean } | null>(null)
+  const [rulesOpen, setRulesOpen] = useState(false)
   const mine = (pending.data ?? []).filter((l) => waitsForMe(me, l))
   const granted = (today.data ?? []).filter((l) => l.status === 'approved')
 
   return (
     <div className="grid gap-3 pb-6">
       <PageHead title={tx('Рұқсаттар')} back right={<Button kind="secondary" onClick={() => go('/v/')}>{tx('QR тексеру')}</Button>} />
+      <div className="grid grid-cols-2 gap-2">
+        <Button onClick={() => go('/leave/new')}>{tx('Оқушы атынан')}</Button>
+        <Button kind="secondary" onClick={() => setRulesOpen(true)}>{tx('Ережелер')}</Button>
+      </div>
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{tx('Шешіміңізді күтуде · {0}', mine.length)}</h2>
       {pending.loading && !pending.data ? <Skeleton rows={2} /> : pending.error ? <ErrorBox text={pending.error} retry={pending.reload} />
         : !mine.length ? <Card><p className="text-sm text-muted">{tx('Күтіп тұрған өтініш жоқ.')}</p></Card>
@@ -124,6 +130,7 @@ function StaffLeaves() {
         </Card>
       )}
 
+      {rulesOpen && <Sheet title={tx('Рұқсат ережелері')} onClose={() => setRulesOpen(false)}><Rules canEdit={me.role === 'deputy' || me.role === 'admin'} onDone={() => setRulesOpen(false)} /></Sheet>}
       {deciding && (
         <Sheet title={deciding.ok ? tx('Рұқсат беру') : tx('Бас тарту')} onClose={() => setDeciding(null)}>
           <Decide l={deciding.l} ok={deciding.ok} onDone={() => { setDeciding(null); pending.reload(); today.reload(); refreshBadge() }} />
@@ -150,6 +157,48 @@ function Decide({ l, ok, onDone }: { l: Leave; ok: boolean; onDone: () => void }
       <p>{l.student.full_name} · <span className="tabular-nums">{when(l)}</span></p>
       <Field label={ok ? tx('Түсініктеме (міндетті емес)') : tx('Себебі')}>{(id) => <textarea id={id} value={note} onChange={(e) => setNote(e.target.value)} className={`${inputCls} h-24 py-2`} />}</Field>
       <Button block kind={ok ? 'primary' : 'danger'} loading={busy} onClick={go_}>{ok ? tx('Растау') : tx('Бас тарту')}</Button>
+    </div>
+  )
+}
+
+/** Deputies set the school's leave rules; everyone else reads them. */
+function Rules({ canEdit, onDone }: { canEdit: boolean; onDone: () => void }) {
+  const cur = useLoad(getLeaveSettings, [])
+  const v: LeaveSettings = cur.data ?? { out_from: null, out_to: null, ct_minutes: 20, week_limit: null, rules: null }
+  const [f, setF] = useState<{ from: string; to: string; minutes: string; limit: string; rules: string } | null>(null)
+  const form = f ?? { from: v.out_from?.slice(0, 5) ?? '', to: v.out_to?.slice(0, 5) ?? '', minutes: String(v.ct_minutes), limit: v.week_limit ? String(v.week_limit) : '', rules: v.rules ?? '' }
+  const set = (p: Partial<typeof form>) => setF({ ...form, ...p })
+  const [busy, setBusy] = useState(false)
+  if (cur.loading && !cur.data) return <Skeleton rows={3} />
+  if (!canEdit) return (
+    <div className="grid gap-2 text-sm">
+      <p>{tx('Сыртқа шығу уақыты')}: <b>{v.out_from || v.out_to ? `${v.out_from?.slice(0, 5) ?? '…'}–${v.out_to?.slice(0, 5) ?? '…'}` : tx('шектелмеген')}</b></p>
+      <p>{tx('Сынып жетекшісі жауап беретін уақыт')}: <b>{tx('{0} минут', v.ct_minutes)}</b></p>
+      <p>{tx('Аптасына шектеу')}: <b>{v.week_limit ?? tx('жоқ')}</b></p>
+      {v.rules && <p className="whitespace-pre-line text-muted">{v.rules}</p>}
+      <p className="text-xs text-muted">{tx('Ережені директор орынбасарлары өзгертеді.')}</p>
+    </div>
+  )
+  const save = async () => {
+    const minutes = Number(form.minutes)
+    if (!(minutes >= 5 && minutes <= 240)) return toast(tx('Жауап уақыты 5–240 минут болуы керек'))
+    setBusy(true)
+    try { await setLeaveSettings({ from: form.from, to: form.to, minutes, limit: form.limit ? Number(form.limit) : null, rules: form.rules }); toast(tx('Сақталды')); onDone() }
+    catch (e) { toast(errText(e)) } finally { setBusy(false) }
+  }
+  return (
+    <div className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={tx('Сыртқа шығу: бастап')}>{(id) => <input id={id} type="time" value={form.from} onChange={(e) => set({ from: e.target.value })} className={inputCls} />}</Field>
+        <Field label={tx('Қайту: дейін')}>{(id) => <input id={id} type="time" value={form.to} onChange={(e) => set({ to: e.target.value })} className={inputCls} />}</Field>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={tx('Жетекші жауабы, минут')}>{(id) => <input id={id} type="number" min={5} max={240} value={form.minutes} onChange={(e) => set({ minutes: e.target.value })} className={inputCls} />}</Field>
+        <Field label={tx('Аптасына шектеу')}>{(id) => <input id={id} type="number" min={1} max={21} value={form.limit} placeholder={tx('жоқ')} onChange={(e) => set({ limit: e.target.value })} className={inputCls} />}</Field>
+      </div>
+      <Field label={tx('Ереже мәтіні (оқушы өтініш алдында оқиды)')}>{(id) => <textarea id={id} value={form.rules} maxLength={3000} onChange={(e) => set({ rules: e.target.value })} className={`${inputCls} h-28 py-2`} />}</Field>
+      <p className="text-xs text-muted">{tx('Уақытты бос қалдырсаңыз, шектелмейді. Ереже тек оқушының өз өтінішіне қолданылады; мұғалім оқушы атынан сұрағанда шектелмейді.')}</p>
+      <Button block loading={busy} onClick={save}>{tx('Сақтау')}</Button>
     </div>
   )
 }

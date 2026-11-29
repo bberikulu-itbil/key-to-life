@@ -148,12 +148,15 @@ function Settings({ r, onDone }: { r: Resource; onDone: () => void }) {
   const staff = useLoad(listStaff, [])
   const [f, setF] = useState({ title: r.title ?? '', capacity: r.capacity ? String(r.capacity) : '', slot: r.slot_minutes, from: hm(r.open_from), to: hm(r.open_to),
     active: r.active, mode: r.mode, audience: r.audience, hide_slots: r.hide_slots,
-    managers: r.managers.length ? r.managers : [r.manager_id], viewers: r.viewers })
+    managers: r.managers.length ? r.managers : [r.manager_id], viewers: r.viewers,
+    rules: r.rules ?? '', max_per_day: r.max_per_day ? String(r.max_per_day) : '', max_minutes: r.max_minutes ? String(r.max_minutes) : '' })
   const [busy, setBusy] = useState(false)
   const toggle = (k: 'managers' | 'viewers', id: string) => setF({ ...f, [k]: f[k].includes(id) ? f[k].filter((x) => x !== id) : [...f[k], id] })
   const save = async () => {
     if (f.to <= f.from) return toast(tx('Жабылу уақыты ашылудан кейін болуы керек'))
     if (!f.managers.length) return toast(tx('Кемінде бір жауапты керек'))
+    if (f.max_per_day && (+f.max_per_day < 1 || +f.max_per_day > 20)) return toast(tx('Күніне 1–20 рет болуы керек'))
+    if (f.max_minutes && (+f.max_minutes < 10 || +f.max_minutes > 720)) return toast(tx('Ұзақтығы 10–720 минут болуы керек'))
     setBusy(true)
     try { await updateRoom(r.id, f); toast(tx('Сақталды')); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) }
   }
@@ -186,6 +189,12 @@ function Settings({ r, onDone }: { r: Resource; onDone: () => void }) {
         <Field label={tx('Ашылады')}>{(id) => <input id={id} type="time" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} className={inputCls} />}</Field>
         <Field label={tx('Жабылады')}>{(id) => <input id={id} type="time" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} className={inputCls} />}</Field>
       </div>
+      <Field label={tx('Кабинет ережесі')}>{(id) => <textarea id={id} value={f.rules} maxLength={2000} onChange={(e) => setF({ ...f, rules: e.target.value })} className={`${inputCls} h-24 py-2`} placeholder={tx('Мысалы: тамақ ішпеу, кеткенде жарықты өшіру, орындықтарды орнына қою')} />}</Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={tx('Бір адамға күніне')}>{(id) => <input id={id} inputMode="numeric" value={f.max_per_day} placeholder={tx('шексіз')} onChange={(e) => setF({ ...f, max_per_day: e.target.value.replace(/\D/g, '') })} className={inputCls} />}</Field>
+        <Field label={tx('Бір броньның ең ұзағы, мин')}>{(id) => <input id={id} inputMode="numeric" value={f.max_minutes} placeholder={tx('шексіз')} onChange={(e) => setF({ ...f, max_minutes: e.target.value.replace(/\D/g, '') })} className={inputCls} />}</Field>
+      </div>
+      <p className="text-xs text-muted -mt-2">{tx('Ереже бронь жасар алдында көрсетіледі. Шектеу жауаптыларға қолданылмайды.')}</p>
       <div className="grid gap-1.5"><p className="text-sm font-semibold">{tx('Жауаптылар')}</p><p className="text-xs text-muted">{tx('Өтініштер бәріне барады, кез келгені растай алады.')}</p>{staff.loading ? <Skeleton rows={1} /> : people('managers')}</div>
       <Button block loading={busy} onClick={save}>{tx('Сақтау')}</Button>
     </div>

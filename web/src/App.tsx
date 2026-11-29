@@ -33,6 +33,7 @@ import MyClass from './screens/MyClass'
 import MyActivities from './screens/MyActivities'
 import Dorm from './screens/Dorm'
 import Council from './screens/Council'
+import Conduct from './screens/Conduct'
 import Mentor from './screens/Mentor'
 import Journal from './screens/Journal'
 import Resources from './screens/Resources'
@@ -144,6 +145,7 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'resources') screen = <Resources key={path} classId={id} />
   else if (seg === 'journal') screen = <Journal key={path} classId={id} />
   else if (seg === 'council') screen = <Council key={path} classId={id} />
+  else if (seg === 'conduct') screen = <Conduct key={path} openNew={path.includes('new=1')} />
   else if (seg === 'dorm') screen = <Dorm key={path} sub={id} arg={path.split('?')[0].split('/')[3]} />
   else if (seg === 'my') screen = <MyActivities kind={id} />
   else if (seg === 'chats' && id === 'system') screen = <Notifications key={path} group={new URLSearchParams(path.split('?')[1] ?? '').get('g') ?? undefined} />
@@ -207,11 +209,12 @@ function Shell({ me }: { me: Me }) {
             {voice.data && <Tile art="feed" className={`col-span-3 h-36 ${TILE.feed}`} title={tx('Лента жазу')} text={tx('Жаңалық, хабарландыру')} onClick={() => { setSheet(null); go('/?new=1') }} />}
             <Tile art="idea" className={`${voice.data ? 'col-span-3 h-36' : 'col-span-6 h-28'} ${TILE.idea}`} title={tx('Бастама ұсыну')} text={tx('Жарыс, үйірме, клуб, команда')} onClick={() => { setSheet(null); go('/a/new') }} />
             {(() => {
-              const span = me.role === 'admin' ? 'col-span-2' : 'col-span-3'
+              const span = me.role === 'student' || me.role === 'admin' ? 'col-span-3' : 'col-span-2'   // 2, 4 or 3 small tiles
               return <>
                 <Tile art="plan" size="small" className={`${span} ${TILE.plan}`} title={tx('Жаңа жоспар')} beta onClick={() => setSheet('goal')} />
                 <Tile art="habit" size="small" className={`${span} ${TILE.habit}`} title={tx('Жаңа әдет')} beta onClick={() => setSheet('habit')} />
                 {me.role === 'admin' && <Tile art="user" size="small" className={`${span} ${TILE.user}`} title={tx('Пайдаланушы қосу')} onClick={() => setSheet('adduser')} />}
+                {me.role !== 'student' && <Tile art="pass" size="small" className={`${span} ${TILE.pass}`} title={tx('Ескертпе жазу')} onClick={() => { setSheet(null); go('/conduct?new=1') }} />}
               </>
             })()}
           </div>
@@ -371,6 +374,7 @@ function SideNav({
           {link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}
           {link('/mentor', 'file', tx('Анкета'), seg === 'mentor')}
           {link('/council', 'lock', tx('Сынып кеңесі'), seg === 'council')}
+          {link('/conduct', 'flag', tx('Тәртіп ескертпелері'), seg === 'conduct')}
         </>
       )}
     </aside>

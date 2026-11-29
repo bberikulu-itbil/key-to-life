@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createLeave, errText, listStaff } from '../lib/api'
+import { createLeave, createLeaveFor, errText, getLeaveSettings, listPeople, listStaff } from '../lib/api'
 import { iso } from '../lib/time'
 import { useMe } from '../App'
 import AbsenceForm from './AbsenceForm'
@@ -20,6 +20,12 @@ const localDT = (d: Date) => `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes(
 export default function LeaveForm() {
   const { me } = useMe()
   const staff = useLoad(listStaff, [])
+  const isStaff = me.role !== 'student'
+  // a teacher asks on a student's behalf: pick the student first
+  const people = useLoad(() => (isStaff ? listPeople() : Promise.resolve([])), [isStaff])
+  const rules = useLoad(getLeaveSettings, [])
+  const [student, setStudent] = useState('')
+  const [q, setQ] = useState('')
   const now = new Date(); now.setMinutes(Math.ceil(now.getMinutes() / 5) * 5, 0, 0)
   const [kind, setKind] = useState<Kind>('outside')
   const [from, setFrom] = useState(localDT(now))
@@ -31,23 +37,57 @@ export default function LeaveForm() {
   const [err, setErr] = useState('')
   const [code, setCode] = useState('')
 
-  if (me.role !== 'student') return <><PageHead title={tx('Рұқсат сұрау')} back /><Card><p className="text-muted">{tx('Рұқсатты оқушылар сұрайды. Келген сұрауларды «Рұқсаттар» бөлімінен көресіз.')}</p></Card></>
+  const students = (people.data ?? []).filter((p) => p.role === 'student')
+  const picked = students.find((p) => p.id === student)
+  const found = q.trim().length >= 2 ? students.filter((p) => p.full_name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : []
+  const kinds = isStaff ? KINDS.filter(([k]) => k !== 'activity') : KINDS
+  const st = rules.data
+  const hm = (t: string | null) => (t ? t.slice(0, 5) : '')
 
   async function submit() {
     const s = new Date(from), e = new Date(to)
     if (!(e > s)) return setErr(tx('Қайту уақыты шығу уақытынан кейін болуы керек'))
+    if (isStaff && !student) return setErr(tx('Оқушыны таңдаңыз'))
     if (kind === 'lesson' && !teacher) return setErr(tx('Пән мұғалімін таңдаңыз'))
     if (reason.trim().length < 5) return setErr(tx('Себебін қысқаша жазыңыз'))
     setBusy(true); setErr('')
-    try { setCode(await createLeave(kind as 'outside' | 'lesson', s.toISOString(), e.toISOString(), cat, reason, kind === 'lesson' ? teacher : undefined)) }
+    try {
+      setCode(isStaff
+        ? await createLeaveFor(student, kind as 'outside' | 'lesson', s.toISOString(), e.toISOString(), cat, reason, kind === 'lesson' ? teacher : undefined)
+        : await createLeave(kind as 'outside' | 'lesson', s.toISOString(), e.toISOString(), cat, reason, kind === 'lesson' ? teacher : undefined))
+    }
     catch (x) { setErr(errText(x)) } finally { setBusy(false) }
   }
 
   return (
     <div className="grid gap-4 pb-6">
-      <PageHead title={tx('Рұқсат сұрау')} back />
-      <div role="radiogroup" aria-label={tx('Түрі')} className="grid grid-cols-3 gap-1 bg-surface-2 rounded-md p-1">
-        {KINDS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => { setKind(k); setErr('') }}
+      <PageHead title={isStaff ? tx('Оқушы атынан рұқсат') : tx('Рұқсат сұрау')} back />
+      {isStaff && (
+        <Card className="grid gap-2">
+          <p className="text-sm text-muted">{tx('Сынып жетекшісі, тәрбиеші, орынбасар немесе жатақхана меңгерушісі сұраса, рұқсат бірден беріледі. Басқа мұғалімнің сұрауы сынып жетекшісіне барады.')}</p>
+          {picked ? (
+            <div className="flex items-center gap-2 rounded-md bg-accent-soft px-3 py-2">
+              <span className="flex-1 font-semibold">{picked.full_name} <span className="text-sm text-muted">{picked.class?.name}</span></span>
+              <button type="button" onClick={() => { setStudent(''); setQ('') }} className="text-sm font-semibold text-accent">{tx('Өзгерту')}</button>
+            </div>
+          ) : (
+            <Field label={tx('Оқушы')}>{(id) => <input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Аты-жөнін жазыңыз')} className={inputCls} autoComplete="off" />}</Field>
+          )}
+          {!picked && found.map((p) => (
+            <button key={p.id} type="button" onClick={() => setStudent(p.id)} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm">{p.full_name} <span className="text-muted">{p.class?.name}</span></button>
+          ))}
+        </Card>
+      )}
+      {!isStaff && st && (st.rules || st.out_from || st.out_to || st.week_limit) && (
+        <Card className="grid gap-1.5 bg-accent-soft/50">
+          <p className="font-semibold flex items-center gap-2"><Icon n="flag" size={16} className="text-accent" />{tx('Мектеп ережесі')}</p>
+          {(st.out_from || st.out_to) && <p className="text-sm">{tx('Сыртқа шығу уақыты: {0}–{1}', hm(st.out_from) || '…', hm(st.out_to) || '…')}</p>}
+          {st.week_limit && <p className="text-sm">{tx('Аптасына {0} реттен артық емес', st.week_limit)}</p>}
+          {st.rules && <p className="text-sm whitespace-pre-line text-muted">{st.rules}</p>}
+        </Card>
+      )}
+      <div role="radiogroup" aria-label={tx('Түрі')} className={`grid ${isStaff ? 'grid-cols-2' : 'grid-cols-3'} gap-1 bg-surface-2 rounded-md p-1`}>
+        {kinds.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => { setKind(k); setErr('') }}
           className={`h-10 rounded-sm text-sm font-semibold ${kind === k ? 'bg-surface shadow-card' : 'text-muted'}`}>{l}</button>)}
       </div>
       <p className="text-sm text-muted -mt-2">{KINDS.find((k) => k[0] === kind)![2]}</p>
@@ -70,11 +110,11 @@ export default function LeaveForm() {
       )}
 
       {code && (
-        <Sheet title={tx('Өтініш жіберілді')} onClose={() => go('/leaves')}>
+        <Sheet title={isStaff ? tx('Сақталды') : tx('Өтініш жіберілді')} onClose={() => go('/leaves')}>
           <div className="grid gap-3 justify-items-center text-center">
             <span className="size-14 rounded-full bg-accent-soft text-accent grid place-items-center"><Icon n="clock" size={28} /></span>
-            <p className="text-sm text-muted max-w-[36ch]">{tx('Рұқсат берілгенде QR коды «Рұқсаттарым» бөлімінде шығады. Шешім хабарламаға келеді.')}</p>
-            <Button kind="secondary" onClick={() => go('/leaves')}>{tx('Рұқсаттарым')}</Button>
+            <p className="text-sm text-muted max-w-[36ch]">{isStaff ? tx('Рұқсат берілсе, оқушыға хабарлама барады, QR коды оның «Рұқсаттарым» бөлімінде шығады. Код: {0}', code) : tx('Рұқсат берілгенде QR коды «Рұқсаттарым» бөлімінде шығады. Шешім хабарламаға келеді.')}</p>
+            <Button kind="secondary" onClick={() => go('/leaves')}>{isStaff ? tx('Рұқсаттар') : tx('Рұқсаттарым')}</Button>
           </div>
         </Sheet>
       )}
