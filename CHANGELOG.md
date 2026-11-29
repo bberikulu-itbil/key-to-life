@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0 — 2026-11-29
+
+- Leave rules: deputies set the outside-leave window, the class teacher's answer time (was fixed at 20 min), a weekly limit per student and a rules text. Students see the rules before asking; the database enforces them («Рұқсаттар» → «Ережелер»).
+- A teacher asks for a leave on a student's behalf («Рұқсаттар» → «Оқушы атынан»). From the class teacher, tutor, deputy, admin or dorm head it is granted at once and the student gets the QR; from any other teacher it goes the usual way. The card shows who asked.
+- Room rules: the responsible teacher writes the room's rules and limits (bookings a day per person, longest booking). The rules are shown before booking and must be agreed to; limits do not apply to the responsible teachers.
+- «Тәртіп ескертпелері» (/conduct): any teacher records a note (category, level, time, place). The class teacher and tutor are notified; serious notes also notify deputies. Students do not see notes; the class teacher closes them with what was done. The dossier shows the 30-day count to staff.
+- Migration 0081_rules_conduct.
+
 ## 1.19.1 — 2026-11-23
 
 - Dossier → Жоспар: a side column with «Осы апта» (habit week grid) and «Мерзімдер» (open tasks and goals by due date; overdue red, next 3 days amber).

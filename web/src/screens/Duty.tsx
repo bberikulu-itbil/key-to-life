@@ -46,7 +46,7 @@ export default function Duty() {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mt-1">{tx('Кезекші орынбасар · {0}', DAYS[wd - 1])}</h2>
           <Card>
             {canEdit ? (
-              <Field label={tx('Орынбасар')} hint={tx('Сынып жетекшісі 20 минутта жауап бермесе, сыртқа шығу өтініші осы кісіге барады')}>
+              <Field label={tx('Орынбасар')} hint={tx('Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады')}>
                 {(id, d) => <select id={id} aria-describedby={d} value={depId} onChange={(e) => saveDeputy(e.target.value)} className={inputCls}>
                   <option value="">{tx('Белгіленбеген (барлық орынбасарға)')}</option>{deputies.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select>}
               </Field>

@@ -189,7 +189,8 @@ export type RoomMode = 'open' | 'request' | 'closed'
 export type RoomAudience = 'all' | 'staff' | 'listed'
 export type Resource = { id: string; group_id: string; name: string; capacity: number | null; manager_id: string; slot_minutes: number
   open_from: string; open_to: string; active: boolean; manager: { full_name: string }
-  title: string | null; mode: RoomMode; audience: RoomAudience; hide_slots: boolean; managers: string[]; viewers: string[] }
+  title: string | null; mode: RoomMode; audience: RoomAudience; hide_slots: boolean; managers: string[]; viewers: string[]
+  rules?: string | null; max_per_day?: number | null; max_minutes?: number | null }
 /** A responsible teacher of the room, or a deputy. */
 export const managesRoom = (me: Me, r: Resource) => me.role === 'deputy' || me.role === 'admin' || r.manager_id === me.id || r.managers.includes(me.id)
 export type Group = { id: string; name: string; sort: number }
@@ -200,7 +201,7 @@ export type Booking = { id: string; code: string; resource_id: string; user_id: 
 
 export const listGroups = () => ok(supabase.from('resource_groups').select('id, name, sort').order('sort').order('name')) as Promise<Group[]>
 export const listResources = () =>
-  ok(supabase.from('resources').select('id, group_id, name, capacity, manager_id, slot_minutes, open_from, open_to, active, title, mode, audience, hide_slots, managers, viewers, manager:profiles!manager_id(full_name)').order('name')) as unknown as Promise<Resource[]>
+  ok(supabase.from('resources').select('id, group_id, name, capacity, manager_id, slot_minutes, open_from, open_to, active, title, mode, audience, hide_slots, managers, viewers, rules, max_per_day, max_minutes, manager:profiles!manager_id(full_name)').order('name')) as unknown as Promise<Resource[]>
 const BOOK = 'id, code, resource_id, user_id, on_date, start_time, end_time, purpose, status, note, created_at, user:profiles!user_id(full_name), resource:resources(name, manager_id, group:resource_groups(name))'
 export const bookingsFor = (resource: string, date: string) =>
   ok(supabase.from('bookings').select(BOOK).eq('resource_id', resource).eq('on_date', date).in('status', ['pending', 'approved'])) as unknown as Promise<Booking[]>
@@ -215,7 +216,7 @@ export const createBooking = (resource: string, date: string, start: string, end
 export const decideBooking = (id: string, approve: boolean, note?: string) => rpc('decide_booking', { p_id: id, p_approve: approve, p_note: note ?? null })
 export const cancelBooking = (id: string) => rpc('cancel_booking', { p_id: id })
 export const updateRoom = (id: string, p: { title: string; capacity: string; slot: number; from: string; to: string; active: boolean
-  mode: RoomMode; audience: RoomAudience; hide_slots: boolean; managers: string[]; viewers: string[] }) => rpc('update_room', { p_id: id, p })
+  mode: RoomMode; audience: RoomAudience; hide_slots: boolean; managers: string[]; viewers: string[]; rules?: string; max_per_day?: string; max_minutes?: string }) => rpc('update_room', { p_id: id, p })
 export const createResource = (group: string, name: string, manager: string, capacity: number | null) =>
   rpc<string>('create_resource', { p_group: group, p_name: name, p_manager: manager, p_capacity: capacity })
 
@@ -224,8 +225,9 @@ export type LeaveStatus = 'pending_class_teacher' | 'pending_deputy' | 'pending_
 export type Leave = { id: string; code: string; student_id: string; kind: 'outside' | 'lesson'; starts_at: string; ends_at: string; category: string
   reason: string; teacher_id: string | null; class_teacher_id: string | null; status: LeaveStatus; ct_opinion: boolean | null; ct_note: string | null
   escalated: boolean; assigned_deputy: string | null; deadline_at: string | null; decision_note: string | null; created_at: string
-  student: { full_name: string; class: { name: string } | null }; teacher: { full_name: string } | null; decider: { full_name: string } | null }
-const LEAVE = '*, student:profiles!student_id(full_name, class:classes!class_id(name)), teacher:profiles!teacher_id(full_name), decider:profiles!decided_by(full_name)'
+  student: { full_name: string; class: { name: string } | null }; teacher: { full_name: string } | null; decider: { full_name: string } | null
+  created_by?: string | null; creator?: { full_name: string } | null }
+const LEAVE = '*, student:profiles!student_id(full_name, class:classes!class_id(name)), teacher:profiles!teacher_id(full_name), decider:profiles!decided_by(full_name), creator:profiles!created_by(full_name)'
 export const listLeaves = (filter: { student?: string; since?: string; until?: string; pending?: boolean }) => {
   let q = supabase.from('leave_requests').select(LEAVE).order('created_at', { ascending: false }).limit(200)
   if (filter.student) q = q.eq('student_id', filter.student)
@@ -236,6 +238,15 @@ export const listLeaves = (filter: { student?: string; since?: string; until?: s
 }
 export const createLeave = (kind: 'outside' | 'lesson', starts: string, ends: string, category: string, reason: string, teacher?: string) =>
   rpc<string>('create_leave', { p_kind: kind, p_starts: starts, p_ends: ends, p_category: category, p_reason: reason, p_teacher: teacher ?? null })
+/** A teacher asks on a student's behalf; the class teacher, tutor, deputy or dorm head gives it at once. */
+export const createLeaveFor = (student: string, kind: 'outside' | 'lesson', starts: string, ends: string, category: string, reason: string, teacher?: string) =>
+  rpc<string>('create_leave_for', { p_student: student, p_kind: kind, p_starts: starts, p_ends: ends, p_category: category, p_reason: reason, p_teacher: teacher ?? null })
+/** School leave rules, set by deputies. */
+export type LeaveSettings = { out_from: string | null; out_to: string | null; ct_minutes: number; week_limit: number | null; rules: string | null; updated_at?: string }
+export const getLeaveSettings = async () =>
+  ((await ok(supabase.from('leave_settings').select('out_from, out_to, ct_minutes, week_limit, rules, updated_at').maybeSingle())) as LeaveSettings | null)
+export const setLeaveSettings = (s: { from: string; to: string; minutes: number; limit: number | null; rules: string }) =>
+  rpc('set_leave_settings', { p_from: s.from || null, p_to: s.to || null, p_minutes: s.minutes, p_limit: s.limit, p_rules: s.rules })
 export const decideLeave = (id: string, approve: boolean, note?: string) => rpc<LeaveStatus>('decide_leave', { p_id: id, p_approve: approve, p_note: note ?? null })
 export const cancelLeave = (id: string) => rpc('cancel_leave', { p_id: id })
 export const verifyCode = (code: string) => rpc<Record<string, string | boolean> | null>('verify_code', { p_code: code })
@@ -1304,3 +1315,22 @@ export const removeListItem = (id: string) => ok(supabase.from('class_list_items
 export const tickListItem = (id: string, done: boolean) => rpc('tick_list_item', { p_id: id, p_done: done })
 export const addFund = (row: { class_id: string; on_date: string; amount: number; note: string; planned: boolean; wallet_id: string | null }) => ok(supabase.from('class_fund').insert(row))
 export const removeFund = (id: string) => ok(supabase.from('class_fund').delete().eq('id', id))
+
+/* ---------- conduct notes («Тәртіп ескертпелері») ---------- */
+export type ConductCategory = 'late' | 'skip' | 'phone' | 'uniform' | 'behavior' | 'dorm' | 'damage' | 'other'
+export type ConductNote = { id: string; student_id: string; author_id: string; category: ConductCategory; severity: 1 | 2 | 3; place: string | null; note: string
+  happened_at: string; resolved_at: string | null; resolve_note: string | null; created_at: string
+  student: { full_name: string; class: { id: string; name: string } | null } | null; author: { full_name: string } | null }
+const CONDUCT = 'id, student_id, author_id, category, severity, place, note, happened_at, resolved_at, resolve_note, created_at, student:profiles!student_id(full_name, class:classes!class_id(id, name)), author:profiles!author_id(full_name)'
+export const listConduct = (f: { student?: string; since?: string; open?: boolean } = {}) => {
+  let q = supabase.from('conduct_notes').select(CONDUCT).order('happened_at', { ascending: false }).limit(300)
+  if (f.student) q = q.eq('student_id', f.student)
+  if (f.since) q = q.gte('happened_at', f.since)
+  if (f.open) q = q.is('resolved_at', null)
+  return ok(q) as unknown as Promise<ConductNote[]>
+}
+export const addConduct = (n: { student_id: string; category: ConductCategory; severity: number; place: string; note: string; happened_at: string }) =>
+  ok(supabase.from('conduct_notes').insert({ ...n, place: n.place.trim() || null, note: n.note.trim() }))
+export const resolveConduct = (id: string, note: string) =>
+  ok(supabase.from('conduct_notes').update({ resolved_at: new Date().toISOString(), resolve_note: note.trim() || null }).eq('id', id))
+export const removeConduct = (id: string) => ok(supabase.from('conduct_notes').delete().eq('id', id))

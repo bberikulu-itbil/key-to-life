@@ -1,4 +1,4 @@
-import { listClassResources, type Media, type MentorItem, type MentorMeeting } from '../lib/api'
+import { listClassResources, listConduct, type Media, type MentorItem, type MentorMeeting } from '../lib/api'
 import { calcGoalProgress, type StudentRoadmap } from '../lib/mentor'
 import { addDays, fmtDate, today } from '../lib/time'
 import { tx } from '../lib/i18n'
@@ -100,6 +100,7 @@ export default function DossierHome({
           {privateNote && <p className="text-sm whitespace-pre-line line-clamp-3"><span className="text-xs text-muted block">{fmtDate(privateNote.created_at.slice(0, 10))}</span>{privateNote.body}</p>}
           {lastClosed && <p className="text-sm whitespace-pre-line line-clamp-3"><span className="text-xs text-muted block">{tx('Кездесу')} · {fmtDate(lastClosed.starts_at.slice(0, 10))}</span>{lastClosed.notes}</p>}
           {!privateNote && !lastClosed && <p className="text-sm text-muted">{tx('Жабық жазба жоқ')}</p>}
+          <ConductLine studentId={studentId} />
           <p className="text-xs text-muted">{tx('Тек мұғалімге көрінеді. «Оқушымен бірге» қосылғанда жасырылады.')}</p>
         </section>
       )}
@@ -136,5 +137,18 @@ function Reading({ classId, studentId, onOpen }: { classId: string; studentId: s
         </div>
       ) : <p className="text-sm text-muted">{done ? tx('{0} кітап оқыды · қазір ештеңе оқымайды', done) : tx('Әзірге кітап жоқ')}</p>}
     </Card>
+  )
+}
+
+function ConductLine({ studentId }: { studentId: string }) {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString()
+  const data = useLoad(() => listConduct({ student: studentId, since }), [studentId])
+  const list = data.data ?? []
+  if (!list.length) return null
+  const open = list.filter((n) => !n.resolved_at).length
+  return (
+    <a href="#/conduct" className="text-sm font-semibold text-danger hover:underline">
+      {tx('Тәртіп ескертпелері: 30 күнде {0}', list.length)}{open ? ' · ' + tx('{0} шешілмеген', open) : ''}
+    </a>
   )
 }
