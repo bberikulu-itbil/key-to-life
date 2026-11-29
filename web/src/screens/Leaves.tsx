@@ -3,7 +3,7 @@ import { cancelLeave, decideLeave, errText, getLeaveSettings, listLeaves, setLea
 import { fmtDate, iso } from '../lib/time'
 import { useMe } from '../App'
 import { LEAVE_CATEGORY } from './LeaveForm'
-import Qr from '../components/Qr'
+import LivePass from '../components/LivePass'
 import { Badge, Button, Card, Empty, ErrorBox, Field, PageHead, Sheet, Skeleton, go, inputCls, toast, useLoad, type Tone } from '../components/ui'
 import { tx } from '../lib/i18n'
 
@@ -70,8 +70,7 @@ function StudentLeaves() {
             )}
           </LeaveCard>
         ))}
-      {qr && <Sheet title={tx('Рұқсат QR')} onClose={() => setQr(null)}><div className="grid justify-items-center gap-2 text-center"><Qr code={qr.code} label={tx('Рұқсат')} />
-        <p className="text-sm text-muted tabular-nums">{when(qr)}</p><p className="text-sm text-muted">{tx('Кезекші мұғалімге көрсетіңіз.')}</p></div></Sheet>}
+      {qr && <LivePass l={qr} me={me} onClose={() => setQr(null)} />}
     </div>
   )
 }

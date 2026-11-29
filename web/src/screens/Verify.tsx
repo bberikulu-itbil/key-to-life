@@ -8,6 +8,7 @@ import Scanner from '../components/Scanner'
 import { routeFrom } from '../lib/qr'
 import { canTgScan, goBack, tgScanQr } from '../lib/telegram'
 import { tx } from '../lib/i18n'
+import Avatar from '../components/Avatar'
 
 type R = Record<string, string | boolean>
 
@@ -69,7 +70,12 @@ export default function Verify({ code }: { code?: string }) {
           <div className="text-fg bg-surface rounded-md p-4 grid gap-1">
             {res.type === 'leave' ? (
               <>
-                <p className="text-lg font-semibold">{res.student as string} <span className="text-sm text-muted">{res.class as string}</span></p>
+                <div className="flex items-center gap-3">
+                  {/* staff see the photo: compare it with the face in front of you */}
+                  {res.photo ? <Avatar name={res.student as string} photo={res.photo as string} size={72} /> : null}
+                  <p className="text-lg font-semibold">{res.student as string} <span className="text-sm text-muted">{res.class as string}</span></p>
+                </div>
+                {res.photo ? <p className="text-xs text-muted">{tx('Суреттегі бала алдыңыздағы оқушы екенін тексеріңіз.')}</p> : null}
                 <p>{res.kind === 'outside' ? tx('Сыртқа шығу') : tx('Сабақтан сұрану')}{res.category ? ` · ${LEAVE_CATEGORY[res.category as string]}` : ''}</p>
                 <p className="tabular-nums">{when({ starts_at: res.starts_at as string, ends_at: res.ends_at as string })}</p>
                 <p className="text-sm text-muted">{LEAVE_STATUS[res.status as keyof typeof LEAVE_STATUS]?.[0]}{res.decided_by ? ` · ${res.decided_by}` : ''} · {res.code as string}</p>

@@ -3053,5 +3053,17 @@
   "Рұқсат сұрауы · сынып жетекшісі уақытында жауап бермеді": "İzin talebi · sınıf öğretmeni zamanında yanıt vermedi",
   "Уақыт өтті — өтініш орынбасарға жіберілді": "Süre doldu — talep müdür yardımcısına gönderildi",
   "Мұғалім оқушы атынан берді": "Öğretmen öğrenci adına verdi",
-  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "Sınıf öğretmeni belirlenen sürede yanıt vermezse, dışarı çıkış talebi bu kişiye gider"
+  "Сынып жетекшісі белгіленген уақытта жауап бермесе, сыртқа шығу өтініші осы кісіге барады": "Sınıf öğretmeni belirlenen sürede yanıt vermezse, dışarı çıkış talebi bu kişiye gider",
+  "{0} басталады": "{0} başlar",
+  "{0} сағ {1} мин": "{0} sa {1} dk",
+  "{0} сынып": "{0} sınıfı",
+  "БІЛІМ-ИННОВАЦИЯ ЛИЦЕЙІ": "BİLİM-İNOVASYON LİSESİ",
+  "Жарамды · қайтуға {0} қалды": "Geçerli · dönüşe {0}",
+  "Кезекшіге көрсетіңіз. Сағат жүріп, жарық жолақ қозғалып тұрса — бұл нағыз рұқсат, скриншот емес.": "Nöbetçi öğretmene gösterin. Saat işliyor ve ışık şeridi hareket ediyorsa bu gerçek izindir, ekran görüntüsü değil.",
+  "Мерзімі өтті": "Süresi doldu",
+  "Рұқсат берген: {0}": "İzni veren: {0}",
+  "Суреттегі бала алдыңыздағы оқушы екенін тексеріңіз.": "Fotoğraftaki öğrencinin karşınızdaki kişi olduğunu kontrol edin.",
+  "сол күні": "aynı gün",
+  "Қайту": "Dönüş",
+  "Рұқсат QR жаңа дизайнда: оқушының суреті, жүріп тұрған сағат пен қозғалатын анимация (скриншоттан ажырату үшін). QR тексергенде мұғалім оқушының суретін көреді.": "İzin QR'ı yeni tasarımda: öğrencinin fotoğrafı, işleyen saat ve hareketli animasyon (ekran görüntüsünden ayırmak için). QR kontrolünde öğretmen öğrencinin fotoğrafını görür."
 }

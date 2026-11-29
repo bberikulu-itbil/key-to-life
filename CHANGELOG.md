@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.1 — 2026-11-29
+
+- Live leave pass: the student's QR opens as a full-screen pass with their photo, class, a seconds clock, a «valid · N min left» status with a pulse, a light band crossing the card and a turning ring round the photo and the QR. A screenshot stands still; an expired or not-yet-started pass is greyed. The screen stays on while it is open (where the browser allows).
+- QR check: staff see the student's photo to compare with the face in front of them (migration 0083_verify_photo).
+
 ## 1.20.0 — 2026-11-29
 
 - Leave rules: deputies set the outside-leave window, the class teacher's answer time (was fixed at 20 min), a weekly limit per student and a rules text. Students see the rules before asking; the database enforces them («Рұқсаттар» → «Ережелер»).
