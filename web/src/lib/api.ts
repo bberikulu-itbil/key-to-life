@@ -12,7 +12,7 @@ export type ActivityStatus = 'pending_class_teacher' | 'pending_deputy' | 'appro
 export type Feature = 'chat' | 'syllabus' | 'schedule' | 'tasks' | 'attendance'
 export type Mark = 'present' | 'late' | 'excused' | 'absent'
 
-export type Me = { id: string; full_name: string; role: Role; title: string | null; subject?: string | null; staff_kind?: Staff['staff_kind']; dorm?: boolean; school_id: string; parliament: boolean; photo: string | null; lang: Lang | null
+export type Me = { id: string; full_name: string; role: Role; title: string | null; subject?: string | null; staff_kind?: Staff['staff_kind']; deputy_kind?: DeputyKind | null; dorm?: boolean; school_id: string; parliament: boolean; photo: string | null; lang: Lang | null
   class: { id: string; name: string; grade: number; teacher_id: string | null } | null; school: { name: string } }
 
 /** importance: 1 орташа, 2 маңызды, 3 өте маңызды */
@@ -95,7 +95,7 @@ export async function signOutAndSwitch(id: string) {
 }
 
 export const getMe = (id: string) =>
-  ok(supabase.from('profiles').select('id, full_name, role, title, subject, staff_kind, dorm, school_id, parliament, photo, lang, class:classes!class_id(id, name, grade, teacher_id), school:schools(name)')
+  ok(supabase.from('profiles').select('id, full_name, role, title, subject, staff_kind, deputy_kind, dorm, school_id, parliament, photo, lang, class:classes!class_id(id, name, grade, teacher_id), school:schools(name)')
     .eq('id', id).single()) as unknown as Promise<Me>
 
 const ACT = 'id, type, title, class_plan, photo, icon, color, no_time, resource_id, join_requests, description, place, status, audience_grades, capacity, schedule, on_date, weekdays, date_from, date_to, start_time, end_time, author_id, supervisor_id, curator_id, created_at, features, enrollment_open, archived_at, slots, default_type_id, tg_chat_title, extra:activity_sessions!activity_sessions_activity_id_fkey(id, on_date, start_time, end_time, note, type_id, series_id), types:activity_session_types!activity_session_types_activity_id_fkey(id, name, importance, category), author:profiles!author_id(full_name, class:classes!class_id(name, teacher_id)), supervisor:profiles!supervisor_id(full_name), curators:activity_curators(student_id, student:profiles!student_id(full_name, photo, class:classes!class_id(name))), enrollments(student_id, waitlisted)'
@@ -111,8 +111,8 @@ export const getActivity = (id: string) =>
     .eq('id', id).single()) as unknown as Promise<ActivityFull>
 
 export const listStaff = () =>
-  ok(supabase.from('profiles').select('id, full_name, title, role, staff_kind, subject').neq('role', 'student').is('removed_at', null).order('full_name')) as Promise<Staff[]>
-export type Staff = { id: string; full_name: string; title: string | null; role: Role; staff_kind: 'teacher' | 'tutor' | 'staff' | 'dorm_head' | null; subject: string | null }
+  ok(supabase.from('profiles').select('id, full_name, title, role, staff_kind, deputy_kind, subject').neq('role', 'student').is('removed_at', null).order('full_name')) as Promise<Staff[]>
+export type Staff = { id: string; full_name: string; title: string | null; role: Role; staff_kind: 'teacher' | 'tutor' | 'staff' | 'dorm_head' | null; deputy_kind?: DeputyKind | null; subject: string | null }
 export const setStaffInfo = (user: string, kind: Staff['staff_kind'], subject: string) => rpc('set_staff_info', { p_user: user, p_kind: kind, p_subject: subject })
 
 export const listClasses = () =>
@@ -175,7 +175,7 @@ export const myRegistration = (uid: string) => ok(supabase.from('registrations')
 export const listRegistrations = () => ok(supabase.from('registrations').select(REG).eq('status', 'pending').order('created_at')) as unknown as Promise<Registration[]>
 export const decideRegistration = (id: string, approve: boolean, note?: string) => rpc('decide_registration', { p_user: id, p_approve: approve, p_note: note ?? null })
 
-export async function addUser(body: { full_name: string; iin: string; role: Role; class_id?: string; title?: string }) {
+export async function addUser(body: { full_name: string; iin: string; role: Role; class_id?: string; title?: string; deputy_kind?: DeputyKind }) {
   const { data, error } = await supabase.functions.invoke('admin-users', { body: { action: 'create', ...body } })
   if (error) {
     const msg = await (error as { context?: Response }).context?.json?.().catch(() => null)
@@ -183,6 +183,13 @@ export async function addUser(body: { full_name: string; iin: string; role: Role
   }
   return data as { full_name: string; iin: string; password: string }
 }
+
+/** A new password for a student or a teacher (old ones are stored only as hashes and can't be shown). */
+export const resetPassword = (user_id: string) => adminUsers<{ full_name: string; iin: string; password: string }>({ action: 'reset_password', user_id })
+export type DeputyKind = 'academic' | 'upbringing'
+export const DEPUTY_LABEL: Record<DeputyKind, string> = { academic: tx('Оқу ісі жөніндегі орынбасар'), upbringing: tx('Тәрбие ісі жөніндегі орынбасар') }
+/** The admin makes a teacher a deputy of either kind, or a teacher again. */
+export const setStaffRole = (user: string, role: 'teacher' | 'deputy_academic' | 'deputy_upbringing') => rpc('set_staff_role', { p_user: user, p_role: role })
 
 /* ---------- booking ---------- */
 export type RoomMode = 'open' | 'request' | 'closed'

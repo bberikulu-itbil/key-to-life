@@ -3305,5 +3305,21 @@
   "Өтінімді жауапты мұғалім растайды": "Başvuruyu sorumlu öğretmen onaylar",
   "Өтініміңіз": "Başvurunuz",
   "«Жарыстар» — бөлек бөлім: оқушылар жарыстарды сторис түрінде көреді, мұғалім бар жарысты қосады не өз жарысын ұйымдастырады (мұқаба, кезеңдер, ереже, тіркеу).": "«Yarışmalar» ayrı bir bölüm: öğrenciler yarışmaları hikâye olarak görür; öğretmen mevcut yarışmayı ekler ya da kendi yarışmasını düzenler (kapak, aşamalar, kurallar, kayıt).",
-  "Тағы…": "Daha…"
+  "Тағы…": "Daha…",
+  "Ауыстыру": "Değiştir",
+  "Ескі құпия сөз бұдан былай жұмыс істемейді. Жаңасы бір рет көрсетіледі.": "Eski şifre artık çalışmaz. Yenisi bir kez gösterilir.",
+  "Жаңа құпия сөз беру": "Yeni şifre ver",
+  "Логин (ЖСН)": "Giriş (IIN)",
+  "Орынбасардың құқығы барлық орынбасар бөлімдерінде ашылады": "Müdür yardımcısı tüm müdür yardımcısı bölümlerine erişir",
+  "Оқу ісі жөніндегі орынбасар": "Eğitimden sorumlu müdür yardımcısı",
+  "Оқушыны сынып жетекшісі өз сыныбына қосады. Сізге сынып бекітілмеген: орынбасарға жазыңыз.": "Öğrenciyi sınıf öğretmeni kendi sınıfına ekler. Size sınıf atanmamış: müdür yardımcısına yazın.",
+  "Рөліңіз өзгерді": "Rolünüz değişti",
+  "Рөлді тек әкімші береді": "Rolleri yalnızca yönetici verir",
+  "Әкімшінің рөлін өзгертуге болмайды": "Yöneticinin rolü değiştirilemez",
+  "Құпия сөзіңіз жаңартылды": "Şifreniz değiştirildi",
+  "Бұл адамның құпия сөзін ауыстыруға құқығыңыз жоқ": "Bu kişinin şifresini değiştiremezsiniz",
+  "Өз құпия сөзіңізді Профильде ауыстырыңыз": "Kendi şifrenizi Profil'de değiştirin",
+  "Орынбасарды тек әкімші қосады": "Müdür yardımcısını yalnızca yönetici ekler",
+  "Орынбасардың түрін таңдаңыз": "Müdür yardımcısı türünü seçin",
+  "Әкімші оқу ісі және тәрбие ісі жөніндегі орынбасар рөлдерін береді. Сынып жетекшісі өз сыныбына оқушы қосады және оқушыға жаңа құпия сөз бере алады.": "Yönetici eğitim ve eğitim dışı işler müdür yardımcısı rollerini verir. Sınıf öğretmeni sınıfına öğrenci ekler ve öğrenciye yeni şifre verebilir."
 }

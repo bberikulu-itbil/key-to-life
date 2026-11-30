@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.0 — 2026-11-30
+
+- Two deputy roles: «Оқу ісі жөніндегі орынбасар» and «Тәрбие ісі жөніндегі орынбасар». Only the admin gives them (Мұғалімдер → a teacher → Рөлі) or adds a deputy; both keep every deputy right.
+- Class teachers add students to their own class (before, only deputies could, because class teachers have the teacher role) — «Оқушы қосу» on the class page.
+- «Жаңа құпия сөз беру»: a class teacher gives a student of their class a new password; a deputy does it for students and teachers, the admin for everyone but admins. Passwords are stored only as hashes, so an old password can't be shown — it is replaced, and the new one is shown once. The person gets a notice.
+- Migration 0088_deputy_kinds; admin-users function: `reset_password`, class teachers in `create`, deputies only by the admin.
+
 ## 1.22.1 — 2026-11-30
 
 - Opened over http, the app moves itself to https as soon as https answers on that host: the browser gives the camera only to https pages, so QR scanning failed with «no mediaDevices».

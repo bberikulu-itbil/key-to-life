@@ -3305,5 +3305,21 @@
   "Өтінімді жауапты мұғалім растайды": "A responsible teacher confirms applications",
   "Өтініміңіз": "Your application",
   "«Жарыстар» — бөлек бөлім: оқушылар жарыстарды сторис түрінде көреді, мұғалім бар жарысты қосады не өз жарысын ұйымдастырады (мұқаба, кезеңдер, ереже, тіркеу).": "«Contests» is its own section: students see contests as stories; a teacher adds an existing contest or organizes their own (cover, stages, rules, registration).",
-  "Тағы…": "More…"
+  "Тағы…": "More…",
+  "Ауыстыру": "Replace",
+  "Ескі құпия сөз бұдан былай жұмыс істемейді. Жаңасы бір рет көрсетіледі.": "The old password will stop working. The new one is shown once.",
+  "Жаңа құпия сөз беру": "Give a new password",
+  "Логин (ЖСН)": "Login (IIN)",
+  "Орынбасардың құқығы барлық орынбасар бөлімдерінде ашылады": "A deputy gets access to every deputy section",
+  "Оқу ісі жөніндегі орынбасар": "Deputy for academic affairs",
+  "Оқушыны сынып жетекшісі өз сыныбына қосады. Сізге сынып бекітілмеген: орынбасарға жазыңыз.": "Class teachers add students to their own class. You have no class assigned: write to a deputy.",
+  "Рөліңіз өзгерді": "Your role changed",
+  "Рөлді тек әкімші береді": "Only the admin gives roles",
+  "Әкімшінің рөлін өзгертуге болмайды": "The admin's role can't be changed",
+  "Құпия сөзіңіз жаңартылды": "Your password was changed",
+  "Бұл адамның құпия сөзін ауыстыруға құқығыңыз жоқ": "You can't change this person's password",
+  "Өз құпия сөзіңізді Профильде ауыстырыңыз": "Change your own password in Profile",
+  "Орынбасарды тек әкімші қосады": "Only the admin adds deputies",
+  "Орынбасардың түрін таңдаңыз": "Choose the deputy's kind",
+  "Әкімші оқу ісі және тәрбие ісі жөніндегі орынбасар рөлдерін береді. Сынып жетекшісі өз сыныбына оқушы қосады және оқушыға жаңа құпия сөз бере алады.": "The admin gives the academic and pastoral deputy roles. A class teacher adds students to their class and can give a student a new password."
 }

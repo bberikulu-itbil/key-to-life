@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { attendanceRate, errText, listActivities, listResources, uploadStudentPhoto, listClasses, addAccount, forgetAccount, savedAccounts, signOutAndSwitch, switchAccount, tgLinkUrl, tgStatus, tgUnlink } from '../lib/api'
+import { DEPUTY_LABEL, attendanceRate, errText, listActivities, listResources, uploadStudentPhoto, listClasses, addAccount, forgetAccount, savedAccounts, signOutAndSwitch, switchAccount, tgLinkUrl, tgStatus, tgUnlink } from '../lib/api'
 import { openTelegram } from '../lib/telegram'
 import { useMe, canAddUsers, isApprover } from '../App'
 import { Button, Card, Icon, PageHead, Sheet, toast, useLoad } from '../components/ui'
@@ -43,7 +43,7 @@ export default function Profile() {
     ...(me.role === 'admin' || me.role === 'deputy' ? [['#/class', 'users', tx('Сыныптар мен қызметкерлер'), tx('Мұғалімдер, тәрбиешілер, қызметкерлер'), 'plan'] as Link] : []),
     ...(isApprover(me) ? [['#/activities/review', 'check', tx('Растау күтуде'), tx('Оқушылардың бастама ұсыныстары'), 'idea'] as Link] : []),
     ...(me.role === 'admin' || myClass.data?.teacher_id === me.id ? [['#/registrations', 'userplus', tx('Тіркелу өтініштері'), tx('Растауды күтетін жаңа аккаунттар'), 'pass'] as Link] : []),
-    ...(canAddUsers(me) ? [['#/adduser', 'userplus', tx('Пайдаланушы қосу'), me.role === 'class_teacher' ? tx('Өз сыныбыңызға оқушы тіркеу') : tx('Оқушы немесе мұғалім тіркеу'), 'user'] as Link] : []),
+    ...(canAddUsers(me) ? [['#/adduser', 'userplus', tx('Пайдаланушы қосу'), me.role === 'deputy' || me.role === 'admin' ? tx('Оқушы немесе мұғалім тіркеу') : tx('Өз сыныбыңызға оқушы тіркеу'), 'user'] as Link] : []),
     ...(isApprover(me) ? [['#/chats/reports', 'flag', tx('Чат шағымдары'), undefined, 'food'] as Link] : []),
   ]
   const [photo, setPhoto] = useState(me.photo)
@@ -65,7 +65,7 @@ export default function Profile() {
           </label>
           <div className="min-w-0 flex-1">
             <p className="text-lg font-bold leading-snug break-words">{me.full_name}</p>
-            <p className="text-sm opacity-80">{me.title || ROLE[me.role]}{me.class ? ` · ${me.class.name}` : ''}</p>
+            <p className="text-sm opacity-80">{me.title || (me.role === 'deputy' && me.deputy_kind ? DEPUTY_LABEL[me.deputy_kind] : ROLE[me.role])}{me.class ? ` · ${me.class.name}` : ''}</p>
             <p className="text-sm opacity-80 truncate">{me.school.name}{me.parliament ? tx(' · парламент мүшесі') : ''}</p>
           </div>
         </div>

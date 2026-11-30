@@ -6,6 +6,7 @@ import { hm, lessonOn, rate, scheduleLabel, today } from '../lib/time'
 import { useMe } from '../App'
 import { Badge, Button, Card, Chips, Empty, ErrorBox, Field, Icon, PageHead, Sheet, Skeleton, go, inputCls, toast, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
+import { ResetPassword } from '../components/Credentials'
 
 export default function MyClass({ classId }: { classId?: string }) {
   const { me } = useMe()
@@ -102,6 +103,7 @@ function ClassPage({ classId, tabs }: { classId?: string; tabs: ReactNode }) {
           <dt className="text-muted">{tx('Сынып жетекшісі')}</dt><dd className="font-medium">{name(cls.teacher_id) ?? '—'}</dd>
           <dt className="text-muted">{tx('Тәрбиеші')}</dt><dd className="font-medium">{name(cls.tutor_id) ?? '—'}</dd>
         </dl>
+        {(deputy || cls.teacher_id === me.id) && <Button kind="secondary" onClick={() => go('/adduser')}><Icon n="userplus" size={18} />{tx('Оқушы қосу')}</Button>}
         {deputy && d && <Button kind="secondary" onClick={() => setStaffOpen(true)}><Icon n="settings" size={18} />{tx('Мұғалімдерді өзгерту')}</Button>}
       </Card>
 
@@ -211,6 +213,7 @@ function ClassPage({ classId, tabs }: { classId?: string; tabs: ReactNode }) {
             </div>
             {(deputy || cls.teacher_id === me.id || cls.tutor_id === me.id) && <Button kind="secondary" onClick={() => go(`/mentor/${open.id}`)}><Icon n="file" size={18} />{tx('Анкета')}</Button>}
             {(deputy || cls.teacher_id === me.id || cls.tutor_id === me.id) && <EditStudent key={open.id} s={open} onSaved={(v) => { setOpen({ ...open, ...v }); data.reload() }} />}
+            {(deputy || cls.teacher_id === me.id) && <ResetPassword key={`pw-${open.id}`} userId={open.id} />}
             {me.role === 'admin' && <RemoveStudent s={open} onDone={() => { setOpen(null); data.reload() }} />}
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
               <dt className="text-muted">{tx('Олимпиада')}</dt><dd>{open.olympiad ?? '—'}</dd>

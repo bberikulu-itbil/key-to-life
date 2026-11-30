@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { addUser, errText, listClasses, type Role } from '../lib/api'
+import { DEPUTY_LABEL, addUser, errText, listClasses, type DeputyKind, type Role } from '../lib/api'
+import { CredentialsCard } from '../components/Credentials'
 import { useMe } from '../App'
-import { Button, Card, Field, inputCls, toast, useLoad } from '../components/ui'
+import { Button, Card, Field, inputCls, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
 
-const ROLES: [Role, string][] = [['student', tx('Оқушы')], ['teacher', tx('Мұғалім')], ['class_teacher', tx('Сынып жетекшісі')], ['deputy', tx('Орынбасар')]]
+type Pick = 'student' | 'teacher' | 'deputy_academic' | 'deputy_upbringing'
+const ROLES: [Pick, string][] = [['student', tx('Оқушы')], ['teacher', tx('Мұғалім')], ['deputy_academic', DEPUTY_LABEL.academic], ['deputy_upbringing', DEPUTY_LABEL.upbringing]]
 
 export default function AddUser() {
   const { me } = useMe()
   const deputy = me.role === 'deputy' || me.role === 'admin'
   const classes = useLoad(listClasses, [])
   const myClasses = (classes.data ?? []).filter((c) => deputy || c.teacher_id === me.id)
-  const [f, setF] = useState({ full_name: '', iin: '', role: 'student' as Role, class_id: '', title: '' })
+  const [f, setF] = useState({ full_name: '', iin: '', role: 'student' as Pick, class_id: '', title: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [done, setDone] = useState<{ full_name: string; iin: string; password: string } | null>(null)
@@ -23,32 +25,25 @@ export default function AddUser() {
     const class_id = f.class_id || myClasses[0]?.id
     if (f.role === 'student' && !class_id) return setErr(tx('Сыныпты таңдаңыз'))
     setBusy(true); setErr('')
-    try { setDone(await addUser({ ...f, class_id })); setF({ ...f, full_name: '', iin: '' }) } catch (x) { setErr(errText(x)) } finally { setBusy(false) }
+    const deputyKind: DeputyKind | undefined = f.role === 'deputy_academic' ? 'academic' : f.role === 'deputy_upbringing' ? 'upbringing' : undefined
+    const role: Role = deputyKind ? 'deputy' : f.role as Role
+    try { setDone(await addUser({ ...f, role, deputy_kind: deputyKind, class_id })); setF({ ...f, full_name: '', iin: '' }) } catch (x) { setErr(errText(x)) } finally { setBusy(false) }
   }
-
-  const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => toast(tx('Көшірілді')), () => toast(tx('Көшіру мүмкін болмады — қолмен белгілеңіз')))
 
   if (done) return (
     <div className="grid gap-4">
-      <Card className="grid gap-2 bg-success-soft">
-        <p className="font-semibold">{tx('{0} тіркелді', done.full_name)}</p>
-        <p className="text-sm">{tx('Кіру деректерін иесіне жеке беріңіз. Құпия сөз қайта көрсетілмейді.')}</p>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 tabular-nums select-all">
-          <dt className="text-muted">{tx('ЖСН')}</dt><dd>{done.iin}</dd>
-          <dt className="text-muted">{tx('Құпия сөз')}</dt><dd className="font-semibold">{done.password}</dd>
-        </dl>
-        <div><Button kind="secondary" onClick={() => copy(tx('ЖСН: {0}\nҚұпия сөз: {1}', done.iin, done.password))}>{tx('Көшіру')}</Button></div>
-      </Card>
+      <CredentialsCard c={done} />
       <Button kind="ghost" onClick={() => setDone(null)}>{tx('Тағы біреуін қосу')}</Button>
     </div>
   )
+  if (!deputy && classes.data && !myClasses.length) return <Card><p className="text-sm">{tx('Оқушыны сынып жетекшісі өз сыныбына қосады. Сізге сынып бекітілмеген: орынбасарға жазыңыз.')}</p></Card>
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4">
       {deputy && (
         <Field label={tx('Рөлі')}>
-          {(id) => <select id={id} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })} className={inputCls}>
-            {ROLES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}
+          {(id) => <select id={id} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Pick })} className={inputCls}>
+            {ROLES.filter(([k]) => me.role === 'admin' || !k.startsWith('deputy')).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}
         </Field>
       )}
       <Field label={tx('Аты-жөні')}>{(id) => <input id={id} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} className={inputCls} placeholder={tx('Тегі Аты')} />}</Field>
