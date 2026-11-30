@@ -56,7 +56,8 @@ const Ctx = createContext<{ me: Me; refreshBadge: () => void }>(null!)
 export const useMe = () => useContext(Ctx)
 
 export const isApprover = (me: Me) => me.role === 'deputy' || me.role === 'admin' || me.role === 'class_teacher'
-export const canAddUsers = isApprover
+// class teachers add students to their own class (checked by the server); deputies add anyone
+export const canAddUsers = (me: Me) => me.role !== 'student'
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)

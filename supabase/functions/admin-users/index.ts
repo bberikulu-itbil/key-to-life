@@ -24,7 +24,7 @@ export const makePassword = () =>
 
 type Role = "student" | "teacher" | "class_teacher" | "deputy" | "admin";
 
-async function createAccount(o: { iin: string; full_name: string; role: Role; school_id: string; class_id?: string | null; title?: string }) {
+async function createAccount(o: { iin: string; full_name: string; role: Role; school_id: string; class_id?: string | null; title?: string; deputy_kind?: string | null }) {
   if (!/^\d{12}$/.test(o.iin)) throw new Error("ЖСН 12 саннан тұруы керек");
   const name = o.full_name.trim();
   if (name.length < 2 || name.length > 120) throw new Error("Аты-жөнін толық жазыңыз");
@@ -33,6 +33,7 @@ async function createAccount(o: { iin: string; full_name: string; role: Role; sc
   if (error) throw new Error(error.message.includes("already") ? "Бұл ЖСН-мен пайдаланушы бар" : error.message);
   const { error: pe } = await admin.from("profiles").insert({
     id: data.user.id, school_id: o.school_id, full_name: name, role: o.role, class_id: o.class_id ?? null, title: o.title ?? null,
+    deputy_kind: o.role === "deputy" ? (o.deputy_kind ?? null) : null,
   });
   if (pe) { await admin.auth.admin.deleteUser(data.user.id); throw new Error(pe.message); }
   return { id: data.user.id, full_name: name, role: o.role, iin: o.iin, password };
@@ -94,17 +95,27 @@ async function bootstrap() {
   return json({ school: school.name, accounts: people.map(({ full_name, role, iin, password }) => ({ full_name, role, iin, password })) });
 }
 
-async function createByStaff(req: Request, body: Record<string, string>) {
+async function caller(req: Request) {
   const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
   const { data: who } = await admin.auth.getUser(token);
-  if (!who.user) return json({ error: "Кіру қажет" }, 401);
-  const { data: me } = await admin.from("profiles").select("*").eq("id", who.user.id).single();
-  if (!me || me.role === "student" || me.role === "teacher") return json({ error: "Пайдаланушы қосуға құқығыңыз жоқ" }, 403);
+  if (!who.user) return null;
+  const { data: me } = await admin.from("profiles").select("*").eq("id", who.user.id).is("removed_at", null).maybeSingle();
+  return me;
+}
+
+// A deputy or the admin adds anyone (deputies only by the admin); a class teacher adds students to their own class.
+async function createByStaff(req: Request, body: Record<string, string>) {
+  const me = await caller(req);
+  if (!me) return json({ error: "Кіру қажет" }, 401);
+  if (me.role === "student") return json({ error: "Пайдаланушы қосуға құқығыңыз жоқ" }, 403);
 
   const role = (body.role ?? "student") as Role;
   if (!["student", "teacher", "class_teacher", "deputy"].includes(role)) return json({ error: "Рөл қате" }, 400);
   const isDeputy = me.role === "deputy" || me.role === "admin";
   if (role !== "student" && !isDeputy) return json({ error: "Мұғалімді тек орынбасар қоса алады" }, 403);
+  if (role === "deputy" && me.role !== "admin") return json({ error: "Орынбасарды тек әкімші қосады" }, 403);
+  const deputyKind = role === "deputy" ? (body.deputy_kind === "academic" || body.deputy_kind === "upbringing" ? body.deputy_kind : null) : null;
+  if (role === "deputy" && !deputyKind) return json({ error: "Орынбасардың түрін таңдаңыз" }, 400);
 
   let classId: string | null = body.class_id || null;
   if (role === "student") {
@@ -115,11 +126,37 @@ async function createByStaff(req: Request, body: Record<string, string>) {
 
   try {
     const acc = await createAccount({ iin: String(body.iin ?? ""), full_name: String(body.full_name ?? ""), role,
-      school_id: me.school_id, class_id: classId, title: body.title });
+      school_id: me.school_id, class_id: classId, title: body.title, deputy_kind: deputyKind });
     return json(acc);
   } catch (e) {
     return json({ error: (e as Error).message }, 400);
   }
+}
+
+// A new password for someone: passwords are stored only as hashes, so an old one can never be shown, only replaced.
+// The class teacher for students of their class; a deputy for students and teachers; the admin for everyone but admins.
+async function resetPassword(req: Request, body: Record<string, string>) {
+  const me = await caller(req);
+  if (!me) return json({ error: "Кіру қажет" }, 401);
+  const { data: t } = await admin.from("profiles").select("id, full_name, role, class_id, school_id")
+    .eq("id", String(body.user_id ?? "")).eq("school_id", me.school_id).is("removed_at", null).maybeSingle();
+  if (!t) return json({ error: "Пайдаланушы табылмады" }, 404);
+  if (t.id === me.id) return json({ error: "Өз құпия сөзіңізді Профильде ауыстырыңыз" }, 400);
+  let allowed = false;
+  if (me.role === "admin") allowed = t.role !== "admin";
+  else if (me.role === "deputy") allowed = t.role === "student" || t.role === "teacher" || t.role === "class_teacher";
+  else if (t.role === "student" && t.class_id) {
+    const { data: cls } = await admin.from("classes").select("teacher_id").eq("id", t.class_id).maybeSingle();
+    allowed = cls?.teacher_id === me.id;
+  }
+  if (!allowed) return json({ error: "Бұл адамның құпия сөзін ауыстыруға құқығыңыз жоқ" }, 403);
+
+  const password = makePassword();
+  const { data: u, error } = await admin.auth.admin.updateUserById(t.id, { password });
+  if (error) return json({ error: error.message }, 400);
+  const iin = (u.user.email ?? "").split("@")[0];
+  await admin.from("notifications").insert({ user_id: t.id, title: "Құпия сөзіңіз жаңартылды", body: `${me.full_name} жаңа құпия сөз берді`, link: "/me" });
+  return json({ full_name: t.full_name, iin, password });
 }
 
 // sign-up form choices: schools and their classes (names only)
@@ -161,6 +198,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "JSON қате" }, 400); }
   if (body.action === "bootstrap") return bootstrap();
   if (body.action === "create") return createByStaff(req, body);
+  if (body.action === "reset_password") return resetPassword(req, body);
   if (body.action === "schools") return schoolList();
   if (body.action === "register") return register(body);
   return json({ error: "Белгісіз әрекет" }, 400);
