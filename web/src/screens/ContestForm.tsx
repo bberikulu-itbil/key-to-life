@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMe } from '../App'
-import { ContestCover } from '../components/ContestStories'
-import { FIELDS, FORMATS, KNOWN_CATS, LEVELS, checkContest, emptyContest, formOf, loadContests, saveContest, type ContestForm as Form, type Stage } from '../lib/contests'
+import { ContestCover, FieldIcon } from '../components/ContestStories'
+import { FIELDS, FORMATS, KNOWN_CATS, LEVELS, checkContest, coverPrompt, emptyContest, formOf, loadContests, saveContest, type ContestForm as Form, type Stage } from '../lib/contests'
 import { errText, photoUrl, uploadPhoto } from '../lib/api'
 import { Button, ErrorBox, Field, Icon, PageHead, Skeleton, Switch, go, inputCls, toast, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
@@ -112,7 +112,7 @@ function Basics({ f, set, me }: { f: Form; set: (p: Partial<Form>) => void; me: 
       <Field label={tx('Атауы')}>{(i) => <input id={i} value={f.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} className={inputCls} placeholder={f.kind === 'own' ? tx('Мысалы: Python кубогы') : tx('Мысалы: FIRST LEGO League')} />}</Field>
       <fieldset className="grid gap-2"><legend className="text-sm font-semibold mb-2">{tx('Сала')}</legend>
         <div className="flex flex-wrap gap-1.5">
-          {shown.map(([v, l, e]) => <button key={v} type="button" aria-pressed={f.field === v && !other} onClick={() => { setOther(false); set({ field: v }) }} className={chip(f.field === v && !other)}>{e} {l}</button>)}
+          {shown.map(([v, l]) => <button key={v} type="button" aria-pressed={f.field === v && !other} onClick={() => { setOther(false); set({ field: v }) }} className={`${chip(f.field === v && !other)} inline-flex items-center gap-2 pl-1.5`}><FieldIcon field={v} size={26} />{l}</button>)}
           {!allFields && <button type="button" onClick={() => setAllFields(true)} className={chip(false)}>{tx('Тағы…')}</button>}
           <button type="button" aria-pressed={other} onClick={() => { setOther(true); set({ field: known ? '' : f.field }) }} className={chip(other)}>✏️ {tx('Басқа')}</button>
         </div>
@@ -207,6 +207,13 @@ function Registration({ f, set, people }: { f: Form; set: (p: Partial<Form>) => 
       <fieldset className="grid gap-2"><legend className="text-sm font-semibold mb-2">{tx('Қай сыныптарға (таңдамасаңыз, бәріне)')}</legend>
         <div className="flex flex-wrap gap-1.5">{GRADES.map((g) => { const on = f.grades.includes(g); return <button key={g} type="button" aria-pressed={on} onClick={() => set({ grades: on ? f.grades.filter((x) => x !== g) : [...f.grades, g].sort((a, b) => a - b) })} className={`${chip(on)} min-w-12`}>{g}</button> })}</div>
       </fieldset>
+      {f.kind === 'own' && <div className="grid gap-2">
+        <Switch label={tx('Міндетті: әр сынып команда шығарады')} hint={tx('Мысалы, сыныптар арасындағы хор. Сынып жетекшілеріне хабарлама барады, команданы олар тіркейді.')}
+          on={!!f.per_class} onChange={(v) => set({ per_class: v ? 1 : null, reg_open: v ? false : f.reg_open })} />
+        {f.per_class && <div className="flex items-center gap-2"><span className="text-sm">{tx('Әр сыныптан')}</span>
+          {[1, 2, 3].map((n) => <button key={n} type="button" aria-pressed={f.per_class === n} onClick={() => set({ per_class: n })} className={`${chip(f.per_class === n)} min-w-11`}>{n}</button>)}
+          <span className="text-sm">{tx('команда')}</span></div>}
+      </div>}
       <Switch label={tx('Тек мұғалімдерге')} hint={tx('Оқушылар көрмейді')} on={f.teacher_only} onChange={(v) => set({ teacher_only: v })} />
       {!f.teacher_only && <>
         <Switch label={tx('Тіркеу ашық')} on={f.reg_open} onChange={(v) => set({ reg_open: v })} />
@@ -228,6 +235,21 @@ function Registration({ f, set, people }: { f: Form; set: (p: Partial<Form>) => 
         {found.map((p) => <button key={p.id} type="button" onClick={() => { set({ teacher_ids: [...f.teacher_ids, p.id] }); setQ('') }} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm flex items-center gap-2"><Icon n="plus" size={14} className="text-accent" />{p.full_name}</button>)}
         <p className="text-xs text-muted">{tx('Оқушы өтінімді осы мұғалімдердің біріне жібереді.')}</p>
       </div>
+      <CoverPrompt f={f} />
+    </div>
+  )
+}
+
+/** The last step: a ready prompt for an image tool, to make a cover if there is none yet. */
+function CoverPrompt({ f }: { f: Form }) {
+  const text = coverPrompt(f)
+  const copy = () => navigator.clipboard?.writeText(text).then(() => toast(tx('Промпт көшірілді')), () => toast(tx('Көшіру мүмкін болмады — қолмен белгілеңіз')))
+  return (
+    <div className="rounded-lg border-2 border-dashed border-line p-4 grid gap-3">
+      <div className="flex items-center gap-3"><Icon n="image" size={22} className="text-accent" /><p className="font-semibold flex-1">{f.cover_url ? tx('Жаңа мұқаба керек пе?') : tx('Мұқаба жасау промпты')}</p></div>
+      <p className="text-sm text-muted">{tx('Көшіріп, ChatGPT, Gemini не Canva-ға қойыңыз. Шыққан суретті «Негізгі» қадамында мұқаба етіп жүктейсіз.')}</p>
+      <p className="text-sm rounded-md bg-surface-2 p-3 select-all">{text}</p>
+      <Button kind="secondary" onClick={copy}>{tx('Промптты көшіру')}</Button>
     </div>
   )
 }

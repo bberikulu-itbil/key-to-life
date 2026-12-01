@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMe } from '../App'
 import { ContestCover } from '../components/ContestStories'
-import { applyContest, currentStage, decideContestApp, fieldOf, levelName, loadContests, regOpen, spanOf, type Contest, type ContestData } from '../lib/contests'
+import { applyContest, classesFor, currentStage, decideContestApp, fieldOf, levelName, loadContests, regOpen, removeClassTeam, saveClassTeam, spanOf, type ClassRow, type ClassTeam, type Contest, type ContestData } from '../lib/contests'
 import { errText } from '../lib/api'
 import { fmtDate, today } from '../lib/time'
 import { Badge, Button, Card, ErrorBox, Field, Icon, PageHead, Sheet, Skeleton, inputCls, toast, useLoad } from '../components/ui'
@@ -50,7 +50,9 @@ export default function ContestDetail({ id, apply }: { id: string; apply?: boole
         </div>
       </div>
 
-      {me.role === 'student' && (myApp
+      {c.per_class && <ClassTeams c={c} d={d} reload={q.reload} />}
+
+      {me.role === 'student' && !c.per_class && (myApp
         ? <Card className="flex items-center gap-3"><span className="flex-1 font-semibold">{tx('Өтініміңіз')}</span><Badge tone={APP[myApp.status][1]}>{APP[myApp.status][0]}</Badge></Card>
         : regOpen(c) ? <Button block onClick={() => setAsking(true)}>{tx('Қатысамын')}{c.reg_deadline ? ` · ${tx('{0} дейін', fmtDate(c.reg_deadline))}` : ''}</Button>
         : <p className="text-sm text-muted text-center">{tx('Тіркеу жабық')}</p>)}
@@ -103,7 +105,7 @@ export default function ContestDetail({ id, apply }: { id: string; apply?: boole
       {teachers.length > 0 && <p className="text-sm text-muted">{tx('Жауапты мұғалімдер')}: {teachers.map((t) => t.full_name).join(', ')}</p>}
 
       {apps.length > 0 && <Apps d={d} apps={apps} reload={q.reload} />}
-      {asking && me.role === 'student' && !myApp && regOpen(c) && <Sheet title={tx('Қатысуға өтінім')} onClose={() => setAsking(false)}><ApplyForm c={c} d={d} onDone={() => { setAsking(false); q.reload() }} /></Sheet>}
+      {asking && me.role === 'student' && !c.per_class && !myApp && regOpen(c) && <Sheet title={tx('Қатысуға өтінім')} onClose={() => setAsking(false)}><ApplyForm c={c} d={d} onDone={() => { setAsking(false); q.reload() }} /></Sheet>}
     </div>
   )
 }
@@ -159,5 +161,74 @@ function Apps({ d, apps, reload }: { d: ContestData; apps: ContestData['apps']; 
         })}
       </Card>
     </section>
+  )
+}
+
+/** A mandatory class contest: each class of its grades fields a team. The class teacher, the tutor or a deputy registers it. */
+function ClassTeams({ c, d, reload }: { c: Contest; d: ContestData; reload: () => void }) {
+  const { me } = useMe()
+  const deputy = me.role === 'deputy' || me.role === 'admin'
+  const [edit, setEdit] = useState<ClassRow | null>(null)
+  const list = classesFor(c, d)
+  const teamOf = (k: ClassRow) => d.teams.find((t) => t.contest_id === c.id && t.class_id === k.id)
+  const done = list.filter(teamOf).length
+  const mineFirst = [...list].sort((a, b) => Number(b.teacher_id === me.id || b.tutor_id === me.id) - Number(a.teacher_id === me.id || a.tutor_id === me.id))
+  return (
+    <section className="grid gap-2">
+      <Card className="grid gap-1 border-l-4 border-l-[#f5b730]">
+        <p className="font-semibold">{tx('Мектепішілік міндетті жарыс')}</p>
+        <p className="text-sm text-muted">{tx('Әр сынып {0} команда шығарады. Команданы сынып жетекшісі тіркейді.', c.per_class!)}</p>
+        <div className="h-2 rounded-full bg-surface-2 overflow-hidden mt-2"><div className="h-full bg-success" style={{ width: `${list.length ? (done / list.length) * 100 : 0}%` }} /></div>
+        <p className="text-sm tabular-nums">{tx('Тіркелген сыныптар: {0} / {1}', done, list.length)}</p>
+      </Card>
+      <Card className="p-0 divide-y divide-line">
+        {mineFirst.map((k) => {
+          const t = teamOf(k), can = deputy || k.teacher_id === me.id || k.tutor_id === me.id
+          return (
+            <div key={k.id} className="flex items-center gap-3 px-4 py-2.5">
+              <span className="size-10 rounded-md bg-accent-soft text-accent font-bold grid place-items-center shrink-0 text-sm">{k.name}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-medium truncate">{t ? t.name || tx('Команда тіркелді') : tx('Тіркелмеген')}</span>
+                {t && <span className="block text-xs text-muted truncate">{tx('{0} оқушы', t.member_ids.length)}{t.note ? ` · ${t.note}` : ''}</span>}
+              </span>
+              {can ? <button type="button" onClick={() => setEdit(k)} className={`h-9 px-3 rounded-full text-sm font-semibold shrink-0 ${t ? 'border border-line' : 'bg-accent text-on-accent'}`}>{t ? tx('Өзгерту') : tx('Тіркеу')}</button>
+                : <Badge tone={t ? 'ok' : 'warn'}>{t ? tx('Дайын') : tx('Күтуде')}</Badge>}
+            </div>
+          )
+        })}
+      </Card>
+      {edit && <Sheet title={tx('{0} сыныбының командасы', edit.name)} onClose={() => setEdit(null)}><TeamForm c={c} k={edit} d={d} team={teamOf(edit)} onDone={() => { setEdit(null); reload() }} /></Sheet>}
+    </section>
+  )
+}
+
+function TeamForm({ c, k, d, team, onDone }: { c: Contest; k: ClassRow; d: ContestData; team?: ClassTeam; onDone: () => void }) {
+  const students = Object.values(d.people).filter((p) => !p.staff && p.class_name === k.name).sort((a, b) => a.full_name.localeCompare(b.full_name, 'kk'))
+  const [name, setName] = useState(team?.name ?? `${k.name}`)
+  const [members, setMembers] = useState<string[]>(team?.member_ids ?? [])
+  const [note, setNote] = useState(team?.note ?? '')
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
+    setBusy(true)
+    try { await saveClassTeam(c.id, k.id, { name, member_ids: members, note }, team?.id); toast(tx('Команда тіркелді')); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) }
+  }
+  const remove = async () => { if (!team) return; setBusy(true); try { await removeClassTeam(team.id); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) } }
+  return (
+    <div className="grid gap-4">
+      <Field label={tx('Команда атауы')}>{(i) => <input id={i} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={inputCls} />}</Field>
+      <div className="grid gap-2">
+        <div className="flex items-center"><p className="text-sm font-semibold flex-1">{tx('Қатысушылар · {0}', members.length)}</p>
+          <button type="button" onClick={() => setMembers(members.length === students.length ? [] : students.map((p) => p.id))} className="text-sm font-semibold text-accent">{members.length === students.length ? tx('Тазалау') : tx('Бәрін белгілеу')}</button></div>
+        <div className="flex flex-wrap gap-1.5">
+          {students.map((p) => { const on = members.includes(p.id); return (
+            <button key={p.id} type="button" aria-pressed={on} onClick={() => setMembers(on ? members.filter((x) => x !== p.id) : [...members, p.id])}
+              className={`min-h-9 px-3 rounded-full border text-sm ${on ? 'bg-accent-soft border-accent text-accent font-semibold' : 'border-line'}`}>{p.full_name}</button>) })}
+          {!students.length && <p className="text-sm text-muted">{tx('Бұл сыныпта оқушы тізімі жоқ')}</p>}
+        </div>
+      </div>
+      <Field label={tx('Ескертпе (міндетті емес)')}>{(i) => <input id={i} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className={inputCls} placeholder={tx('Мысалы: ән — «Менің Қазақстаным»')} />}</Field>
+      <Button block loading={busy} onClick={save}>{tx('Сақтау')}</Button>
+      {team && <Button kind="ghost" onClick={remove}><span className="text-danger">{tx('Тіркеуді алып тастау')}</span></Button>}
+    </div>
   )
 }
