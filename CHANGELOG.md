@@ -1,12 +1,16 @@
 # Changelog
 
+## 1.25.0 — 2026-12-01
+
+- Stories reworked after 1.24.0 shipped: one Instagram-like row of rings (directions, initiatives, school announcements), green rings for school-internal ones, likes, only contests still ahead (see the 1.24.0 notes). Migration 0090_story_likes.
+
 ## 1.24.0 — 2026-12-01
 
-- Contest stories are tall cards with the direction's icon, told apart from the round announcement stories. Order: mandatory, then followed directions, then open registration.
+- One story row for everything, Instagram-like: each ring is an «account» — a contest direction (STEM, robotics…), an initiative (a club, an olympiad: its join card and its announcements of the week) or the school's announcements — and plays its stories one after another, then moves to the next ring. Unseen rings first, then mandatory contests and followed directions. Only the buttons under a story differ by kind (Қатысамын / Қосыламын / Ашу / Әр сыныптан N команда). Only contests still ahead are stories: past ones and ones with no dates at all (except mandatory class contests) stay in the list only. Every story has a like. School-internal stories (own and school-level contests, initiatives, school announcements) get a green ring, like Instagram's Close Friends, and a green «Мектепішілік» label in the viewer.
 - Contests are grouped by direction, each with its own line icon (new directions: Патриоттық, Музыка және хор). A person follows a direction («Жазылу»); followed directions come first.
 - Mandatory school contests: «Міндетті: әр сынып команда шығарады» (1–3 teams per class). Publishing tells the class teachers; each class teacher, tutor or deputy registers the class team (name, members, note); the contest page shows which classes are in.
 - The last step of adding a contest gives a ready, copyable prompt for an image tool to make the cover.
-- Migration 0089_contest_classes_follows.
+- Migrations 0089_contest_classes_follows, 0090_story_likes.
 
 ## 1.23.0 — 2026-11-30
 

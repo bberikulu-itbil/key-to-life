@@ -3353,5 +3353,10 @@
   "Әр сыныптан {0} команда": "{0} team(s) per class",
   "Әр сыныптан": "Per class",
   "Міндетті жарыс: сынып командасын тіркеңіз": "Mandatory contest: register your class team",
-  "Жарыстар бағыт бойынша топталды, бағытқа жазылуға болады. Мектепішілік міндетті жарыстар: әр сынып команда тіркейді. Мұқаба жасауға дайын промпт.": "Contests are grouped by direction, and you can follow a direction. Mandatory school contests: every class registers a team. A ready prompt to make a cover."
+  "{0} бос орын": "{0} seats left",
+  "Ашу": "Open",
+  "Міндетті жарыс": "Mandatory contest",
+  "Сторис": "Stories",
+  "Қосыламын": "I'll join",
+  "Барлық сторис бір қатарда, Instagram-дағыдай: бағыт пен бастама — бөлек «аккаунт», әр сториске лайк басуға болады. Жарыстар бағыт бойынша топталды, бағытқа жазылуға болады. Мектепішілік міндетті жарыстар: әр сынып команда тіркейді. Мұқаба жасауға дайын промпт.": "All stories in one row, Instagram-like: each direction and initiative is its own «account», and every story can be liked. Contests are grouped by direction, and you can follow a direction. Mandatory school contests: every class registers a team. A ready prompt to make a cover."
 }

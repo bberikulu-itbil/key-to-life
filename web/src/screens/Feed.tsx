@@ -3,9 +3,9 @@ import { createFeedPost, createPost, createProposal, errText, getPost, hidePost,
   type Me, type Post, type PostKind, type PostStatus } from '../lib/api'
 import { chatTime, fmtDate } from '../lib/time'
 import { useMe } from '../App'
-import Stories, { storyCandidates } from '../components/Stories'
-import ContestStories from '../components/ContestStories'
-import { contestStories, loadContests } from '../lib/contests'
+import StoryHub from '../components/StoryHub'
+import { loadContests } from '../lib/contests'
+import { buildRings } from '../lib/stories'
 import Activities from './Activities'
 import { VoiceTabs } from './Surveys'
 import { AsWho, Comments, FeedCard, Original, RepostForm, asParams, canWriteFeed, defaultAs, ledActivities } from '../components/FeedCard'
@@ -92,20 +92,8 @@ export default function Feed({ query, page }: { query: string; page?: Page }) {
         <a href="#/search" aria-label={tx('Іздеу')} className="size-11 rounded-full bg-accent text-on-accent grid place-items-center"><Icon n="search" /></a>
       </header>
 
-      {/* contests as stories, then open clubs and olympiads to join — above the feed */}
-      {contests.data && contestStories(me, contests.data).length > 0 && (
-        <>
-          <a href="#/contests" className="flex items-center text-sm font-semibold text-muted -mb-1"><span className="flex-1">{tx('Жарыстар')}</span><span className="text-accent">{tx('Барлығы')} →</span></a>
-          <ContestStories me={me} d={contests.data} items={contestStories(me, contests.data)} />
-        </>
-      )}
-      {acts.data && storyCandidates(me, acts.data).length > 0 && (
-        // the page grid is grid-cols-1 (minmax 0): with an auto column this edge-to-edge row (-mx-4) widened the whole page
-        <>
-          <h2 className="text-sm font-semibold text-muted -mb-1">{tx('Ашық үйірмелер, олимпиадалар')}</h2>
-          <Stories me={me} items={storyCandidates(me, acts.data)} onJoined={acts.reload} />
-        </>
-      )}
+      {/* every story in one row, one ring per «account»: a contest direction, an initiative, the school's announcements */}
+      <StoryHub me={me} rings={buildRings(me, { contests: contests.data, acts: acts.data, posts: posts.data })} contests={contests.data} onChanged={acts.reload} />
 
       <nav aria-label={tx('Бөлімдер')} className="grid grid-cols-6 gap-2.5">
         <Tile href="#/events" art="idea" className={`col-span-4 h-36 ${TILE.idea}`} title={tx('Бастамалар')} text={tx('Олимпиада, үйірме, клуб, команда')} />

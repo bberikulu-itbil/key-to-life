@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMe } from '../App'
-import { ContestCover, FieldIcon } from '../components/ContestStories'
+import { ContestCover, FieldIcon } from '../components/ContestArt'
 import { FIELDS, FORMATS, KNOWN_CATS, LEVELS, checkContest, coverPrompt, emptyContest, formOf, loadContests, saveContest, type ContestForm as Form, type Stage } from '../lib/contests'
 import { errText, photoUrl, uploadPhoto } from '../lib/api'
 import { Button, ErrorBox, Field, Icon, PageHead, Skeleton, Switch, go, inputCls, toast, useLoad } from '../components/ui'

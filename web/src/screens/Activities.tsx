@@ -3,7 +3,8 @@ import { isInitiative, listActivities, type Activity, type Me } from '../lib/api
 import { TYPE_GROUPS, lastDay, nextSession, today } from '../lib/time'
 import { useMe, isApprover } from '../App'
 import ActivityCard from '../components/ActivityCard'
-import Stories, { storyCandidates } from '../components/Stories'
+import StoryHub from '../components/StoryHub'
+import { buildRings } from '../lib/stories'
 import { Button, Chips, Empty, ErrorBox, Icon, PageHead, Skeleton, go, inputCls, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
 
@@ -50,7 +51,7 @@ export default function Activities({ tab, feed, embedded }: { tab: Tab; feed?: b
             className={`h-10 rounded-sm grid place-items-center text-sm font-semibold ${tab === k ? 'bg-surface shadow-card' : 'text-muted'}`}>{label}</a>
         ))}
       </div>}
-      {tab === 'all' && !embedded && data && <Stories me={me} items={storyCandidates(me, data)} onJoined={reload} />}
+      {tab === 'all' && !embedded && data && <StoryHub me={me} rings={buildRings(me, { acts: data })} onChanged={reload} />}
       {tab !== 'review' && (
         <>
           <label className="relative">
