@@ -190,6 +190,12 @@ export async function addUser(body: { full_name: string; iin: string; role: Role
 }
 
 /** A new password for a student or a teacher (old ones are stored only as hashes and can't be shown). */
+/** RoadMap, the class teachers' site; one-time token so it opens signed in. */
+export const ROADMAP_URL = (import.meta.env.VITE_ROADMAP_URL as string | undefined) ?? 'https://bberikulu-itbil.github.io/roadmap/'
+export const roadmapLink = async () => {
+  const { token_hash } = await adminUsers<{ token_hash: string }>({ action: 'roadmap_link' })
+  return `${ROADMAP_URL.replace(/\/$/, '')}/#/auth?th=${encodeURIComponent(token_hash)}`
+}
 export const resetPassword = (user_id: string) => adminUsers<{ full_name: string; iin: string; password: string }>({ action: 'reset_password', user_id })
 export type DeputyKind = 'academic' | 'upbringing'
 export const DEPUTY_LABEL: Record<DeputyKind, string> = { academic: tx('Оқу ісі жөніндегі орынбасар'), upbringing: tx('Тәрбие ісі жөніндегі орынбасар') }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.27.0 — 2026-12-01
+
+- RoadMap card in the profile for class teachers, tutors and deputies: opens RoadMap (the class teachers' site, repo bberikulu-itbil/roadmap) already signed in.
+- admin-users edge function: action `roadmap_link` makes a one-time sign-in token (magic-link hash) for the caller, so RoadMap gets a session of its own; Key To Life's session is not shared or touched.
+- `VITE_ROADMAP_URL` sets RoadMap's address (default https://bberikulu-itbil.github.io/roadmap/).
+
 ## 1.26.0 — 2026-12-01
 
 - Notifications are separate chats by kind, each with its own colour and icon: Рұқсат сұрау, Брондау, Жарыс, Ескертпе, Лента, Бастамалар, Сауалнама, Жатақхана, Кезекшілік, Жоспар, sign-ups, complaints, Key To Life.
