@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.0 — 2026-12-01
+
+- Stories reworked after 1.24.0 shipped: one Instagram-like row of rings (directions, initiatives, school announcements), green rings for school-internal ones, likes, only contests still ahead (see the 1.24.0 notes). Migration 0090_story_likes.
+
 ## 1.24.0 — 2026-12-01
 
 - One story row for everything, Instagram-like: each ring is an «account» — a contest direction (STEM, robotics…), an initiative (a club, an olympiad: its join card and its announcements of the week) or the school's announcements — and plays its stories one after another, then moves to the next ring. Unseen rings first, then mandatory contests and followed directions. Only the buttons under a story differ by kind (Қатысамын / Қосыламын / Ашу / Әр сыныптан N команда). Only contests still ahead are stories: past ones and ones with no dates at all (except mandatory class contests) stay in the list only. Every story has a like. School-internal stories (own and school-level contests, initiatives, school announcements) get a green ring, like Instagram's Close Friends, and a green «Мектепішілік» label in the viewer.
