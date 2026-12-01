@@ -54,8 +54,8 @@ export default function Chats() {
             </button></li>
           )}
           {filter === 'all' && !archive && (
-            <>{(groups.length ? groups : [{ key: 'sys', label: 'Key To Life', icon: 'bell', last: null, unread: 0 }]).map((g) => (
-              <Row key={g.key} href={`#/chats/system?g=${encodeURIComponent(g.key)}`} icon={g.icon} accent title={g.label}
+            <>{(groups.length ? groups : [{ key: 'sys', label: 'Key To Life', icon: 'bell', color: '#16264f', last: null, unread: 0 }]).map((g) => (
+              <Row key={g.key} href={`#/chats/system?g=${encodeURIComponent(g.key)}`} icon={g.icon} color={g.color} title={g.label}
                 sub={g.last ? txTitle(g.last.title) : tx('Жүйелік хабарламалар')} time={g.last ? chatTime(g.last.created_at) : ''} unread={g.unread} badge={tx('Жүйе')} />
             ))}</>
           )}
@@ -122,10 +122,10 @@ function Swipe({ left, right, children }: { left: ReactNode; right: ReactNode; c
   )
 }
 
-function Row({ href, icon, title, sub, time, unread, badge, accent, muted }: { href: string; icon: string; title: string; sub: string; time: string; unread: number; badge?: string; accent?: boolean; muted?: boolean }) {
+function Row({ href, icon, title, sub, time, unread, badge, accent, muted, color }: { href: string; icon: string; title: string; sub: string; time: string; unread: number; badge?: string; accent?: boolean; muted?: boolean; color?: string }) {
   const body = (
       <a href={href} draggable={false} className="flex items-center gap-3 px-4 py-3 active:bg-surface-2 select-none">
-        <span className={`size-11 rounded-full grid place-items-center shrink-0 ${accent ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'}`}><Icon n={icon} /></span>
+        <span className={`size-11 rounded-full grid place-items-center shrink-0 ${color ? 'text-white' : accent ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'}`} style={color ? { background: color } : undefined}><Icon n={icon} /></span>
         <span className="flex-1 min-w-0">
           <span className="flex items-center gap-2"><span className="font-semibold truncate">{title}</span>{muted && <Icon n="belloff" size={14} className="text-muted shrink-0" />}{badge && <span className="text-xs text-muted shrink-0">{badge}</span>}</span>
           <span className={`block text-sm truncate ${unread ? 'text-fg' : 'text-muted'}`}>{sub}</span>

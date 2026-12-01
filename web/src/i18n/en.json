@@ -3358,5 +3358,15 @@
   "Міндетті жарыс": "Mandatory contest",
   "Сторис": "Stories",
   "Қосыламын": "I'll join",
-  "Барлық сторис бір қатарда, Instagram-дағыдай: бағыт пен бастама — бөлек «аккаунт», әр сториске лайк басуға болады. Жарыстар бағыт бойынша топталды, бағытқа жазылуға болады. Мектепішілік міндетті жарыстар: әр сынып команда тіркейді. Мұқаба жасауға дайын промпт.": "All stories in one row, Instagram-like: each direction and initiative is its own «account», and every story can be liked. Contests are grouped by direction, and you can follow a direction. Mandatory school contests: every class registers a team. A ready prompt to make a cover."
+  "Барлық сторис бір қатарда, Instagram-дағыдай: бағыт пен бастама — бөлек «аккаунт», әр сториске лайк басуға болады. Жарыстар бағыт бойынша топталды, бағытқа жазылуға болады. Мектепішілік міндетті жарыстар: әр сынып команда тіркейді. Мұқаба жасауға дайын промпт.": "All stories in one row, Instagram-like: each direction and initiative is its own «account», and every story can be liked. Contests are grouped by direction, and you can follow a direction. Mandatory school contests: every class registers a team. A ready prompt to make a cover.",
+  "Брондау": "Bookings",
+  "Бұрын шешілген": "Already decided",
+  "Жүйелік чат": "System chat",
+  "Фото есеп жіберілді": "Photo report sent",
+  "Фото жіберілді": "Photo sent",
+  "Бронь уақытыңыз жақындады": "Your booking starts soon",
+  "Бронь уақытыңыз аяқталуға таяп қалды": "Your booking is about to end",
+  "QR-ды ашу": "Open QR",
+  "Сурет жіберу": "Send a photo",
+  "Хабарламалар түріне қарай бөлек чаттарға бөлінді, әрқайсысының өз түсі бар. Хабарламаның ішінде батырмалар: рұқсатты бірден беру, броньнан кейін фото есеп жіберу.": "Notifications are split into separate chats by kind, each with its own colour. Buttons inside a message: approve a leave at once, send a photo report after a booking."
 }

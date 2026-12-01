@@ -134,7 +134,12 @@ export const listRequests = (activityId?: string) => {
   return ok(q) as unknown as Promise<AbsenceRequest[]>
 }
 
-export type Notice = { id: number; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string }
+/** A button under a notification: open a page, call an allowed function, or send a photo. */
+export type NoticeAction = { kind: 'link'; label: string; to: string } | { kind: 'rpc'; label: string; fn: string; args: Record<string, unknown> } | { kind: 'photo'; label: string; ref: string }
+export type Notice = { id: number; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string
+  actions?: NoticeAction[] | null; photo?: string | null; done_at?: string | null; done_label?: string | null }
+export const noticeDone = (id: number, label: string) => rpc('notice_done', { p_id: id, p_label: label })
+export const submitBookingReport = (booking: string, photo: string) => rpc('submit_booking_report', { p_booking: booking, p_photo: photo })
 export const listNotifications = () =>
   ok(supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(100)) as Promise<Notice[]>
 export const unreadCount = async () =>
