@@ -201,8 +201,11 @@ export const decideContestApp = async (id: string, status: 'approved' | 'rejecte
   fail((await supabase.rpc('cf_contest_decide', { p_app: id, p_status: status })).error)
 
 /** Published contests that are not over and fit this person (a student: their grade). Registration open first. */
+/** Stories show only what is still ahead: a contest whose last date (its own or a stage's) is today or later.
+ *  One with no dates at all stays in the list but not in stories, unless it is a mandatory class contest. */
 export function contestStories(me: Me, d: ContestData): Contest[] {
-  return d.contests.filter((c) => c.status === 'published' && isOpen(c, d.stages.filter((s) => s.contest_id === c.id))
+  const ahead = (c: Contest) => { const end = spanOf(c, d.stages.filter((s) => s.contest_id === c.id))[1]; return end ? end >= today() : !!c.per_class }
+  return d.contests.filter((c) => c.status === 'published' && ahead(c)
     && (me.role !== 'student' || !c.grades.length || (me.class && c.grades.includes(me.class.grade))))
     .sort((a, b) => rank(b, d) - rank(a, d)).slice(0, 20)
 }
