@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useMe } from '../App'
-import ContestStories, { ContestCover, FieldIcon } from '../components/ContestStories'
-import { classesFor, contestStories, fieldOf, followField, isOpen, levelName, loadContests, regOpen, spanOf, type Contest, type ContestData } from '../lib/contests'
+import { ContestCover, FieldIcon } from '../components/ContestArt'
+import StoryHub from '../components/StoryHub'
+import { buildRings } from '../lib/stories'
+import { classesFor, fieldOf, followField, isOpen, levelName, loadContests, regOpen, spanOf, type Contest, type ContestData } from '../lib/contests'
 import { errText } from '../lib/api'
 import { fmtDate } from '../lib/time'
 import { Badge, Card, Empty, ErrorBox, Icon, PageHead, Skeleton, toast, useLoad } from '../components/ui'
@@ -46,7 +48,7 @@ export default function Contests() {
         <a href="#/contest/new" className="h-10 px-4 rounded-full bg-accent text-on-accent font-semibold inline-flex items-center gap-1.5"><Icon n="plus" size={18} />{tx('Қосу')}</a>)} />
       {q.loading && !d ? <Skeleton rows={4} /> : q.error ? <ErrorBox text={q.error} retry={q.reload} /> : d && (
         <>
-          <ContestStories me={me} d={{ ...d, follows: followed }} items={contestStories(me, { ...d, follows: followed })} />
+          <StoryHub me={me} rings={buildRings(me, { contests: { ...d, follows: followed } })} contests={d} />
           <div role="tablist" aria-label={tx('Жарыстар')} className="grid grid-flow-col auto-cols-fr gap-1 bg-surface-2 rounded-md p-1">
             {tabs.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`h-10 rounded-sm text-sm font-semibold ${tab === k ? 'bg-surface shadow-card' : 'text-muted'}`}>{l}</button>)}

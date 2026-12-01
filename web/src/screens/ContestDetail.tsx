@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMe } from '../App'
-import { ContestCover } from '../components/ContestStories'
+import { ContestCover } from '../components/ContestArt'
 import { applyContest, classesFor, currentStage, decideContestApp, fieldOf, levelName, loadContests, regOpen, removeClassTeam, saveClassTeam, spanOf, type ClassRow, type ClassTeam, type Contest, type ContestData } from '../lib/contests'
 import { errText } from '../lib/api'
 import { fmtDate, today } from '../lib/time'
