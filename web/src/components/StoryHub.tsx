@@ -9,6 +9,10 @@ import { Icon, go, toast } from './ui'
 import { tx } from '../lib/i18n'
 
 const SHOW_MS = 7000
+const GRADIENT = 'linear-gradient(45deg,#f5b730,#e2583e,#c03a8f)'
+const GREEN = '#1fbf5a'
+/** Inside the school: our own contests and school-level ones, initiatives, the school's announcements. Shown with a green ring, like Close Friends. */
+const internal = (x: StoryItem) => x.kind !== 'contest' || x.c.kind === 'own' || x.c.level === 'school' || !!x.c.per_class
 const seenKey = (me: Me) => `ll-story-seen-${me.id}`
 const readSeen = (me: Me): string[] => { try { return JSON.parse(localStorage.getItem(seenKey(me)) ?? '[]') } catch { return [] } }
 
@@ -38,7 +42,7 @@ export default function StoryHub({ me, rings, contests, onChanged }: { me: Me; r
       <div className="flex gap-3 overflow-x-auto -mx-4 px-4 pb-1 [scrollbar-width:none]" role="list" aria-label={tx('Сторис')}>
         {list.map((r, i) => (
           <button key={r.key} type="button" role="listitem" onClick={() => setOpen({ at: i, list })} className="shrink-0 w-[74px] grid justify-items-center gap-1 text-center">
-            <span className="size-[70px] rounded-full p-[3px] grid" style={{ background: fresh(r) ? 'linear-gradient(45deg,#f5b730,#e2583e,#c03a8f)' : 'var(--border)' }}>
+            <span className="size-[70px] rounded-full p-[3px] grid" style={{ background: !fresh(r) ? 'var(--border)' : r.items.every(internal) ? GREEN : GRADIENT }}>
               <span className="rounded-full border-[3px] border-surface overflow-hidden grid place-items-center bg-surface"><RingAvatar r={r} size={58} /></span>
             </span>
             <span className="text-xs leading-tight truncate w-full">{r.title}</span>
@@ -115,7 +119,9 @@ function Viewer({ me, rings, start, contests, seen, onSeen, onClose, onChanged }
         <div className="absolute left-3 right-14 top-[max(24px,calc(env(safe-area-inset-top)+16px))] flex items-center gap-2.5">
           <span className="rounded-full overflow-hidden border-2 border-white/80 grid"><RingAvatar r={ring} size={34} /></span>
           <span className="min-w-0"><span className="block text-sm font-semibold truncate">{ring.title}</span>
-            <span className="block text-xs opacity-80 truncate">{label(item)}</span></span>
+            <span className="flex items-center gap-1.5 text-xs min-w-0">
+              {internal(item) && <span className="shrink-0 rounded-full px-1.5 py-px font-semibold text-white" style={{ background: GREEN }}>{tx('Мектепішілік')}</span>}
+              <span className="opacity-80 truncate">{label(item)}</span></span></span>
         </div>
         <button type="button" onClick={onClose} aria-label={tx('Жабу')} className="absolute right-2 top-[max(18px,calc(env(safe-area-inset-top)+8px))] size-11 grid place-items-center"><Icon n="x" size={24} /></button>
         <button type="button" aria-label={tx('Алдыңғы')} onClick={prev} className="absolute left-0 top-24 bottom-56 w-1/3" />
