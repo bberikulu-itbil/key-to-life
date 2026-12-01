@@ -109,10 +109,15 @@ console.log('streak ok')
 
 {
   assert.equal(noticeGroup({ title: 'Тіркелу өтініші', body: 'X', link: '/registrations' }).key, 'reg')
-  assert.equal(noticeGroup({ title: 'Бронь сұрауы', body: 'Аты · 105 · 21.10 15:00', link: '/bookings/review?r=abc' }).key, 'room:abc')
-  assert.equal(noticeGroup({ title: 'Бронь сұрауы', body: 'Аты · 105 · 21.10 15:00', link: '/bookings/review' }).key, 'room:105')
-  assert.equal(noticeGroup({ title: 'Шағым · 7B сыныбы', body: 'x', link: '/chats/reports?c=c1' }).label, 'Шағым · 7B сыныбы')
-  assert.equal(noticeGroup({ title: 'Іс-шара расталды', body: null, link: '/a/1' }).key, 'sys')
+  assert.equal(noticeGroup({ title: 'Бронь сұрауы', body: 'Аты · 105 · 21.10 15:00', link: '/bookings/review?r=abc' }).key, 'book')
+  assert.equal(noticeGroup({ title: 'Бронь', body: null, link: '/bookings' }).key, 'book')
+  assert.equal(noticeGroup({ title: 'Шағым · 7B сыныбы', body: 'x', link: '/chats/reports?c=c1' }).key, 'rep')
+  assert.equal(noticeGroup({ title: 'Іс-шара расталды', body: null, link: '/a/1' }).key, 'act')
+  assert.equal(noticeGroup({ title: 'Рұқсат', body: null, link: '/leaves' }).key, 'leave')
+  assert.equal(noticeGroup({ title: 'Жарыс', body: null, link: '/contest/x' }).key, 'contest')
+  assert.equal(noticeGroup({ title: 'Ескертпе', body: null, link: '/conduct' }).key, 'conduct')
+  assert.equal(noticeGroup({ title: 'Пікір', body: null, link: '/p/1' }).key, 'feed')
+  assert.equal(noticeGroup({ title: 'x', body: null, link: '/me' }).key, 'sys')
   console.log('notices ok')
 }
 

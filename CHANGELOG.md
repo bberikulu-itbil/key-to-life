@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.26.0 — 2026-12-01
+
+- Notifications are separate chats by kind, each with its own colour and icon: Рұқсат сұрау, Брондау, Жарыс, Ескертпе, Лента, Бастамалар, Сауалнама, Жатақхана, Кезекшілік, Жоспар, sign-ups, complaints, Key To Life.
+- A notification chat looks like a chat: a coloured header, bubbles grouped by day, oldest first, photos inside the message.
+- Buttons inside a message: open a page, act at once, or send a photo. After a button is used, the bubble shows the result.
+  - Leave requests: the person who decides gets «Рұқсат беру» / «Келісемін» / «Растау» right in the chat.
+  - Bookings: 15 minutes before — «Бронь уақытыңыз жақындады» with the QR; 10 minutes before the end — «фото есеп жіберіңіз» with «Сурет жіберу»; the photo goes to the room's manager.
+- Migration 0091_notice_actions (notifications.actions/photo/done_at, bookings report columns, with_actions(), notice_done(), booking_tick() every 5 minutes, submit_booking_report(); create_leave, create_leave_for, decide_leave carry the buttons).
+
 ## 1.25.0 — 2026-12-01
 
 - Stories reworked after 1.24.0 shipped: one Instagram-like row of rings (directions, initiatives, school announcements), green rings for school-internal ones, likes, only contests still ahead (see the 1.24.0 notes). Migration 0090_story_likes.
