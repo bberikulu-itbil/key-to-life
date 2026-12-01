@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.24.0 — 2026-12-01
+
+- Contest stories are tall cards with the direction's icon, told apart from the round announcement stories. Order: mandatory, then followed directions, then open registration.
+- Contests are grouped by direction, each with its own line icon (new directions: Патриоттық, Музыка және хор). A person follows a direction («Жазылу»); followed directions come first.
+- Mandatory school contests: «Міндетті: әр сынып команда шығарады» (1–3 teams per class). Publishing tells the class teachers; each class teacher, tutor or deputy registers the class team (name, members, note); the contest page shows which classes are in.
+- The last step of adding a contest gives a ready, copyable prompt for an image tool to make the cover.
+- Migration 0089_contest_classes_follows.
+
 ## 1.23.0 — 2026-11-30
 
 - Two deputy roles: «Оқу ісі жөніндегі орынбасар» and «Тәрбие ісі жөніндегі орынбасар». Only the admin gives them (Мұғалімдер → a teacher → Рөлі) or adds a deputy; both keep every deputy right.
