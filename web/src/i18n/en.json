@@ -3392,5 +3392,11 @@
   "Ішкі кеңес": "Inner council",
   "{0} ішкі кеңесі": "{0} inner council",
   "Тәртіп ескертпелеріне «Конфликт» пен «Жақсы қарым-қатынас» қосылды: бірнеше оқушыны бірге белгілеуге болады. RoadMap осыдан сыныптың араласу картасын салады.": "Conduct notes now have «Conflict» and «Good relations»: several students can be marked together. RoadMap draws the class relations map from them.",
-  "Ішкі кеңес жазбалары": "Inner council notes"
+  "Ішкі кеңес жазбалары": "Inner council notes",
+  "Конфликт, төбелес": "Conflict, fight",
+  "Кім кіммен төбелесті не ұрысты: екі не одан көп оқушыны таңдаңыз.": "Who fought or quarrelled with whom: choose two or more students.",
+  "Достасқан, бірге жұмыс істеген оқушылар: екі не одан көп оқушыны таңдаңыз.": "Students who made friends or worked well together: choose two or more.",
+  "Бір оқушы немесе бір топ: әрқайсысына жеке ескертпе жазылады.": "One student or a group: each of them gets their own note.",
+  "{0} оқушыға жеке-жеке ескертпе жазылады": "A separate note will be written for each of {0} students",
+  "Ескертпеге топты бір рет жазуға болады: әр оқушыға жеке ескертпе түседі. Конфликт пен жақсы қарым-қатынаста оқушылар бір жазбада байланысады.": "A group can be noted at once: each student gets their own note. In a conflict or good relations the students are linked in one note."
 }

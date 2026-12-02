@@ -12,7 +12,7 @@ const CONDUCT_CATEGORY: Record<ConductCategory, string> = {
   late: tx('Кешігу'), skip: tx('Сабақ қалдыру'), phone: tx('Телефон'), uniform: tx('Мектеп формасы'),
   behavior: tx('Жүріс-тұрыс'), dorm: tx('Жатақхана'), damage: tx('Мүлікке зиян'), other: tx('Басқа'),
 }
-const RELATION: Record<Relation, [string, Tone]> = { conflict: [tx('Конфликт'), 'bad'], friendship: [tx('Жақсы қарым-қатынас'), 'ok'] }
+const RELATION: Record<Relation, [string, Tone]> = { conflict: [tx('Конфликт, төбелес'), 'bad'], friendship: [tx('Жақсы қарым-қатынас'), 'ok'] }
 type Kind = ConductCategory | Relation
 const isRelation = (k: string): k is Relation => k in RELATION
 const kindOf = (n: ConductNote): Kind => n.relation ?? n.category
@@ -100,59 +100,52 @@ export default function Conduct({ openNew }: { openNew?: boolean }) {
 function AddNote({ onDone }: { onDone: () => void }) {
   const people = useLoad(listPeople, [])
   const [q, setQ] = useState('')
-  const [student, setStudent] = useState('')
+  const [ids, setIds] = useState<string[]>([])
   const [category, setCategory] = useState<Kind>('behavior')
-  const [withIds, setWithIds] = useState<string[]>([])
-  const [q2, setQ2] = useState('')
   const [severity, setSeverity] = useState(1)
   const [place, setPlace] = useState('')
   const [note, setNote] = useState('')
   const [when, setWhen] = useState(localNow())
   const [busy, setBusy] = useState(false)
   const students = (people.data ?? []).filter((p) => p.role === 'student')
-  const picked = students.find((p) => p.id === student)
-  const search = (text: string, skip: string[]) => text.trim().length >= 2 ? students.filter((p) => !skip.includes(p.id) && p.full_name.toLowerCase().includes(text.trim().toLowerCase())).slice(0, 8) : []
-  const found = search(q, [])
+  const nameOf = (id: string) => students.find((p) => p.id === id)?.full_name ?? ''
+  const found = q.trim().length >= 2 ? students.filter((p) => !ids.includes(p.id) && p.full_name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : []
   const relation = isRelation(category) ? category : null
+  const max = relation ? 11 : 30
 
   const save = async () => {
-    if (!student) return toast(tx('Оқушыны таңдаңыз'))
-    if (relation && !withIds.length) return toast(tx('Кіммен екенін таңдаңыз'))
+    if (!ids.length) return toast(tx('Оқушыны таңдаңыз'))
+    if (relation && ids.length < 2) return toast(tx('Кіммен екенін таңдаңыз'))
     if (note.trim().length < 3) return toast(tx('Не болғанын қысқаша жазыңыз'))
     setBusy(true)
+    const base = { severity: relation === 'friendship' ? 1 : severity, place, note, happened_at: new Date(when).toISOString() }
     try {
-      await addConduct({ student_id: student, category: relation === 'friendship' ? 'other' : relation ? 'behavior' : category as ConductCategory,
-        severity: relation === 'friendship' ? 1 : severity, place, note, happened_at: new Date(when).toISOString(), relation, with_ids: relation ? withIds : [] })
+      // a relation is one note that links the students; a group's mischief is a note for each of them
+      await addConduct(relation
+        ? [{ ...base, student_id: ids[0], with_ids: ids.slice(1), relation, category: relation === 'friendship' ? 'other' : 'behavior' }]
+        : ids.map((id) => ({ ...base, student_id: id, category: category as ConductCategory })))
       toast(tx('Жазылды, сынып жетекшісіне хабарлама барды')); onDone()
     } catch (e) { toast(errText(e)) } finally { setBusy(false) }
   }
 
   return (
     <div className="grid gap-3">
-      {picked ? (
-        <div className="flex items-center gap-2 rounded-md bg-accent-soft px-3 py-2">
-          <span className="flex-1 font-semibold">{picked.full_name} <span className="text-sm text-muted">{picked.class?.name}</span></span>
-          <button type="button" onClick={() => { setStudent(''); setQ('') }} className="text-sm font-semibold text-accent">{tx('Өзгерту')}</button>
-        </div>
-      ) : (
-        <>
-          <Field label={tx('Оқушы')}>{(id) => <input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Аты-жөнін жазыңыз')} className={inputCls} autoComplete="off" />}</Field>
-          {found.map((p) => <button key={p.id} type="button" onClick={() => setStudent(p.id)} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm">{p.full_name} <span className="text-muted">{p.class?.name}</span></button>)}
-        </>
-      )}
       <Field label={tx('Санат')}>{(id) => <select id={id} value={category} onChange={(e) => setCategory(e.target.value as Kind)} className={inputCls}>
         <optgroup label={tx('Тәртіп')}>{(Object.entries(CONDUCT_CATEGORY) as [ConductCategory, string][]).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</optgroup>
         <optgroup label={tx('Қарым-қатынас')}>{(Object.entries(RELATION) as [Relation, [string, Tone]][]).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</optgroup>
       </select>}</Field>
-      {relation && (
-        <div className="grid gap-2">
-          <Field label={tx('Кіммен?')}>{(id) => <input id={id} value={q2} onChange={(e) => setQ2(e.target.value)} placeholder={tx('Аты-жөнін жазыңыз')} className={inputCls} autoComplete="off" />}</Field>
-          {search(q2, [student, ...withIds]).map((p) => <button key={p.id} type="button" onClick={() => { setWithIds([...withIds, p.id]); setQ2('') }} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm">{p.full_name} <span className="text-muted">{p.class?.name}</span></button>)}
-          {withIds.length > 0 && <div className="flex flex-wrap gap-1.5">{withIds.map((wid) => (
-            <button key={wid} type="button" onClick={() => setWithIds(withIds.filter((x) => x !== wid))} aria-label={tx('{0} — алып тастау', students.find((p) => p.id === wid)?.full_name ?? '')}
-              className="h-9 px-3 rounded-full bg-accent-soft text-accent text-sm font-semibold">{students.find((p) => p.id === wid)?.full_name} ×</button>))}</div>}
-        </div>
-      )}
+      <div className="grid gap-2">
+        <Field label={tx('Оқушылар')} hint={relation === 'conflict' ? tx('Кім кіммен төбелесті не ұрысты: екі не одан көп оқушыны таңдаңыз.')
+          : relation === 'friendship' ? tx('Достасқан, бірге жұмыс істеген оқушылар: екі не одан көп оқушыны таңдаңыз.')
+          : tx('Бір оқушы немесе бір топ: әрқайсысына жеке ескертпе жазылады.')}>
+          {(id, describedBy) => <input id={id} aria-describedby={describedBy} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Аты-жөнін жазыңыз')} className={inputCls} autoComplete="off" disabled={ids.length >= max} />}
+        </Field>
+        {found.map((p) => <button key={p.id} type="button" onClick={() => { setIds([...ids, p.id]); setQ('') }} className="text-left rounded-md px-3 py-2 hover:bg-surface-2 text-sm">{p.full_name} <span className="text-muted">{p.class?.name}</span></button>)}
+        {ids.length > 0 && <div className="flex flex-wrap gap-1.5">{ids.map((sid) => (
+          <button key={sid} type="button" onClick={() => setIds(ids.filter((x) => x !== sid))} aria-label={tx('{0} — алып тастау', nameOf(sid))}
+            className="h-9 px-3 rounded-full bg-accent-soft text-accent text-sm font-semibold">{nameOf(sid)} ×</button>))}</div>}
+        {!relation && ids.length > 1 && <p className="text-sm text-muted">{tx('{0} оқушыға жеке-жеке ескертпе жазылады', ids.length)}</p>}
+      </div>
       {relation !== 'friendship' && <div role="radiogroup" aria-label={tx('Деңгейі')} className="grid grid-cols-3 gap-1 bg-surface-2 rounded-md p-1">
         {[1, 2, 3].map((v) => <button key={v} type="button" role="radio" aria-checked={severity === v} onClick={() => setSeverity(v)}
           className={`h-10 rounded-sm text-sm font-semibold ${severity === v ? (v === 3 ? 'bg-danger text-on-accent' : 'bg-surface shadow-card') : 'text-muted'}`}>{SEVERITY[v][0]}</button>)}

@@ -1357,8 +1357,9 @@ export const listConduct = (f: { student?: string; since?: string; open?: boolea
   if (f.open) q = q.is('resolved_at', null)
   return ok(q) as unknown as Promise<ConductNote[]>
 }
-export const addConduct = (n: { student_id: string; category: ConductCategory; severity: number; place: string; note: string; happened_at: string; relation?: Relation | null; with_ids?: string[] }) =>
-  ok(supabase.from('conduct_notes').insert({ ...n, place: n.place.trim() || null, note: n.note.trim() }))
+/** One note, or several at once (a group: a note for each student). */
+export const addConduct = (rows: { student_id: string; category: ConductCategory; severity: number; place: string; note: string; happened_at: string; relation?: Relation | null; with_ids?: string[] }[]) =>
+  ok(supabase.from('conduct_notes').insert(rows.map((n) => ({ ...n, place: n.place.trim() || null, note: n.note.trim() }))))
 export const resolveConduct = (id: string, note: string) =>
   ok(supabase.from('conduct_notes').update({ resolved_at: new Date().toISOString(), resolve_note: note.trim() || null }).eq('id', id))
 export const removeConduct = (id: string) => ok(supabase.from('conduct_notes').delete().eq('id', id))
