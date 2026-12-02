@@ -7,6 +7,10 @@
   - The form: area → action → students (a group gets a note each) → «Кіммен?» for linked actions → parameters → severity.
   - The list filters by area; `listConduct` takes `students`.
   - `Conduct` takes `area`, `students` and `embedded`, for RoadMap.
+- A note written for several students at once is one card (`batch`): each student is listed with their own parameters and severity; «Шешілді» and delete act on the whole group.
+  - In the form each selected student can get their own parameters (late 5 min / 10 min; in a fight, who started).
+  - In a linked action the selected students are linked to each other as well as to «Кіммен».
+- Migration 0095_conduct_batch (applied): `conduct_notes.batch uuid` with an index.
 - Migration 0094_conduct_areas (applied):
   - New `kind` and `details` columns; generated `area` and `positive` columns.
   - Existing notes backfilled.

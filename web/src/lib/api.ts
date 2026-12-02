@@ -1351,10 +1351,10 @@ export type ConductCategory = 'late' | 'skip' | 'phone' | 'uniform' | 'behavior'
 export type Relation = 'conflict' | 'friendship'
 /** `kind` is the action (lib/conductAreas.ts); the database derives `area`, `positive`, `category` and `relation` from it. */
 export type ConductNote = { id: string; student_id: string; author_id: string; category: ConductCategory; severity: 1 | 2 | 3; place: string | null; note: string
-  kind: string; area: string; positive: boolean; details: Record<string, string>
+  kind: string; area: string; positive: boolean; details: Record<string, string>; batch: string | null
   relation: Relation | null; with_ids: string[]; happened_at: string; resolved_at: string | null; resolve_note: string | null; created_at: string
   student: { full_name: string; class: { id: string; name: string } | null } | null; author: { full_name: string } | null }
-const CONDUCT = 'id, student_id, author_id, category, severity, place, note, kind, area, positive, details, relation, with_ids, happened_at, resolved_at, resolve_note, created_at, student:profiles!student_id(full_name, class:classes!class_id(id, name)), author:profiles!author_id(full_name)'
+const CONDUCT = 'id, student_id, author_id, category, severity, place, note, kind, area, positive, details, batch, relation, with_ids, happened_at, resolved_at, resolve_note, created_at, student:profiles!student_id(full_name, class:classes!class_id(id, name)), author:profiles!author_id(full_name)'
 export const listConduct = (f: { student?: string; students?: string[]; since?: string; open?: boolean } = {}) => {
   let q = supabase.from('conduct_notes').select(CONDUCT).order('happened_at', { ascending: false }).limit(300)
   if (f.student) q = q.eq('student_id', f.student)
@@ -1364,7 +1364,7 @@ export const listConduct = (f: { student?: string; students?: string[]; since?: 
   return ok(q) as unknown as Promise<ConductNote[]>
 }
 /** One note, or several at once (a group: a note for each student). */
-export const addConduct = (rows: { student_id: string; kind: string; details: Record<string, string>; severity: number; place: string; note: string; happened_at: string; with_ids?: string[] }[]) =>
+export const addConduct = (rows: { student_id: string; kind: string; details: Record<string, string>; severity: number; place: string; note: string; happened_at: string; with_ids?: string[]; batch?: string }[]) =>
   ok(supabase.from('conduct_notes').insert(rows.map((n) => ({ ...n, place: n.place.trim() || null, note: n.note.trim() }))))
 export const resolveConduct = (id: string, note: string) =>
   ok(supabase.from('conduct_notes').update({ resolved_at: new Date().toISOString(), resolve_note: note.trim() || null }).eq('id', id))

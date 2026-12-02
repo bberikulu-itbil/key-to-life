@@ -24,10 +24,16 @@ export default function Conduct({ openNew, area, students, embedded }: { openNew
   const [view, setView] = useState<View>(area ? 'month' : 'open')
   const [cat, setCat] = useState<'' | Area>(area ?? '')
   const [adding, setAdding] = useState(!!openNew)
-  const [closing, setClosing] = useState<ConductNote | null>(null)
+  const [closing, setClosing] = useState<ConductNote[] | null>(null)
   const since = view === 'week' ? new Date(Date.now() - 7 * 864e5).toISOString() : view === 'month' ? new Date(Date.now() - 30 * 864e5).toISOString() : undefined
   const data = useLoad(() => listConduct({ open: view === 'open', since, students }), [view, students?.join()])
   const list = (data.data ?? []).filter((n) => !cat || n.area === cat)
+  // notes written together for several students show as one card
+  const groups: ConductNote[][] = []
+  for (const n of list) {
+    const g = n.batch ? groups.find((x) => x[0].batch === n.batch) : undefined
+    if (g) g.push(n); else groups.push([n])
+  }
   const people = useLoad(listPeople, [])
   const nameOf = new Map((people.data ?? []).map((p) => [p.id, p.full_name]))
 
@@ -41,9 +47,9 @@ export default function Conduct({ openNew, area, students, embedded }: { openNew
 
   if (me.role === 'student') return <><PageHead title={tx('Тәртіп ескертпелері')} back /><Card><p className="text-muted">{tx('Бұл бөлім мұғалімдерге арналған.')}</p></Card></>
 
-  const remove = async (n: ConductNote) => {
+  const remove = async (g: ConductNote[]) => {
     if (!confirm(tx('Ескертпені өшіресіз бе?'))) return
-    try { await removeConduct(n.id); toast(tx('Өшірілді')); data.reload() } catch (e) { toast(errText(e)) }
+    try { for (const n of g) await removeConduct(n.id); toast(tx('Өшірілді')); data.reload() } catch (e) { toast(errText(e)) }
   }
   const write = <Button onClick={() => setAdding(true)}><Icon n="plus" size={16} />{tx('Жазу')}</Button>
 
@@ -65,34 +71,54 @@ export default function Conduct({ openNew, area, students, embedded }: { openNew
 
       {data.loading && !data.data ? <Skeleton rows={3} /> : data.error ? <ErrorBox text={data.error} retry={data.reload} /> : !list.length ? (
         <Empty icon="flag" title={view === 'open' ? tx('Шешілмеген ескертпе жоқ') : tx('Ескертпе жоқ')} text={tx('Оқушының тәртібіне қатысты жағдайды осы жерге тіркеңіз.')} />
-      ) : list.map((n) => (
-        <Card key={n.id} className="grid gap-2">
+      ) : groups.map((g) => {
+        const n = g[0], open = g.filter((x) => !x.resolved_at && !x.positive)
+        // what all rows share is shown once; what differs is shown by each student
+        const shared = Object.entries(n.details ?? {}).filter(([k, v]) => g.every((x) => x.details?.[k] === v))
+        const own = (x: ConductNote) => Object.entries(x.details ?? {}).filter(([k]) => !shared.some(([s]) => s === k)).map(([, v]) => v)
+        return (
+        <Card key={n.batch ?? n.id} className="grid gap-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-semibold">{n.student?.full_name} <span className="text-sm text-muted">{n.student?.class?.name}</span></p>
+              {g.length === 1 ? <p className="font-semibold">{n.student?.full_name} <span className="text-sm text-muted">{n.student?.class?.name}</span></p>
+                : <p className="font-semibold">{tx('{0} оқушы', g.length)}</p>}
               <p className="text-xs text-muted tabular-nums">{at(n.happened_at)}{n.place ? ` · ${n.place}` : ''} · {n.author?.full_name}</p>
             </div>
             <div className="flex gap-1 shrink-0 flex-wrap justify-end">
               <Badge tone={n.positive ? 'ok' : n.area === 'social' ? 'bad' : 'accent'}>{label(n)}</Badge>
-              {!n.positive && <Badge tone={SEVERITY[n.severity][1]}>{SEVERITY[n.severity][0]}</Badge>}
+              {!n.positive && g.length === 1 && <Badge tone={SEVERITY[n.severity][1]}>{SEVERITY[n.severity][0]}</Badge>}
             </div>
           </div>
-          {n.with_ids.length > 0 && <p className="text-sm">{tx('Кіммен: {0}', n.with_ids.map((id) => nameOf.get(id) ?? '—').join(', '))}</p>}
-          {Object.keys(n.details ?? {}).length > 0 && <p className="text-xs text-muted">{Object.values(n.details).join(' · ')}</p>}
+          {g.length > 1 && (
+            <ul className="grid gap-1">
+              {g.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm rounded-md bg-surface-2 px-3 py-1.5">
+                  <span className="font-semibold">{x.student?.full_name}</span><span className="text-muted">{x.student?.class?.name}</span>
+                  {own(x).length > 0 && <span className="text-xs">{own(x).join(' · ')}</span>}
+                  {!x.positive && <span className="ml-auto"><Badge tone={SEVERITY[x.severity][1]}>{SEVERITY[x.severity][0]}</Badge></span>}
+                  {x.resolved_at && !x.positive && <span className="text-xs text-success">{tx('Шешілді')}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {n.with_ids.filter((id) => !g.some((x) => x.student_id === id)).length > 0 && <p className="text-sm">{tx('Кіммен: {0}', n.with_ids.filter((id) => !g.some((x) => x.student_id === id)).map((id) => nameOf.get(id) ?? '—').join(', '))}</p>}
+          {g.length === 1 && Object.keys(n.details ?? {}).length > 0 && <p className="text-xs text-muted">{Object.values(n.details).join(' · ')}</p>}
+          {g.length > 1 && shared.length > 0 && <p className="text-xs text-muted">{shared.map(([, v]) => v).join(' · ')}</p>}
           <p className="text-sm whitespace-pre-line break-words">{n.note}</p>
-          {n.positive ? null : n.resolved_at ? (
-            <p className="text-sm text-success">{tx('Шешілді · {0}', fmtDate(n.resolved_at.slice(0, 10)))}{n.resolve_note ? ` · «${n.resolve_note}»` : ''}</p>
+          {n.positive ? null : !open.length ? (
+            <p className="text-sm text-success">{tx('Шешілді · {0}', fmtDate((n.resolved_at ?? '').slice(0, 10)))}{n.resolve_note ? ` · «${n.resolve_note}»` : ''}</p>
           ) : (
             <div className="flex gap-2 flex-wrap">
-              {n.author_id !== me.id || me.role !== 'teacher' ? <Button kind="secondary" onClick={() => setClosing(n)}>{tx('Шешілді')}</Button> : null}
-              {n.author_id === me.id && Date.now() - new Date(n.created_at).getTime() < 864e5 && <Button kind="ghost" onClick={() => remove(n)}>{tx('Өшіру')}</Button>}
+              {n.author_id !== me.id || me.role !== 'teacher' ? <Button kind="secondary" onClick={() => setClosing(open)}>{tx('Шешілді')}</Button> : null}
+              {n.author_id === me.id && Date.now() - new Date(n.created_at).getTime() < 864e5 && <Button kind="ghost" onClick={() => remove(g)}>{tx('Өшіру')}</Button>}
             </div>
           )}
         </Card>
-      ))}
+        )
+      })}
 
       {adding && <Sheet title={tx('Жазба')} onClose={() => setAdding(false)}><AddNote area={area} onDone={() => { setAdding(false); data.reload() }} /></Sheet>}
-      {closing && <Sheet title={tx('Ескертпені жабу')} onClose={() => setClosing(null)}><Close n={closing} onDone={() => { setClosing(null); data.reload() }} /></Sheet>}
+      {closing && <Sheet title={tx('Ескертпені жабу')} onClose={() => setClosing(null)}><Close ns={closing} onDone={() => { setClosing(null); data.reload() }} /></Sheet>}
     </div>
   )
 }
@@ -102,6 +128,7 @@ function AddNote({ area: fixed, onDone }: { area?: Area; onDone: () => void }) {
   const [area, setArea] = useState<Area>(fixed ?? 'duty')
   const [kind, setKind] = useState(KINDS.find((k) => k.area === (fixed ?? 'duty'))!.key)
   const [details, setDetails] = useState<Record<string, string>>({})
+  const [own, setOwn] = useState<Record<string, Record<string, string>>>({})   // a student's own parameters in a group
   const [q, setQ] = useState('')
   const [ids, setIds] = useState<string[]>([])
   const [withIds, setWithIds] = useState<string[]>([])
@@ -115,17 +142,19 @@ function AddNote({ area: fixed, onDone }: { area?: Area; onDone: () => void }) {
   const students = (people.data ?? []).filter((p) => p.role === 'student')
   const nameOf = (id: string) => students.find((p) => p.id === id)?.full_name ?? ''
   const search = (text: string, skip: string[]) => text.trim().length >= 2 ? students.filter((p) => !skip.includes(p.id) && p.full_name.toLowerCase().includes(text.trim().toLowerCase())).slice(0, 8) : []
-  const pickArea = (a: Area) => { setArea(a); setKind(KINDS.find((x) => x.area === a)!.key); setDetails({}) }
+  const pickArea = (a: Area) => { setArea(a); setKind(KINDS.find((x) => x.area === a)!.key); setDetails({}); setOwn({}) }
   const chip = (on: boolean) => `h-9 px-3 rounded-full text-sm border ${on ? 'bg-accent text-on-accent border-accent font-semibold' : 'bg-surface border-line'}`
 
   const save = async () => {
     if (!ids.length) return toast(tx('Оқушыны таңдаңыз'))
     if (note.trim().length < 3) return toast(tx('Не болғанын қысқаша жазыңыз'))
     setBusy(true)
-    const base = { kind, details, severity: k.positive ? 1 : severity, place, note, happened_at: new Date(when).toISOString() }
+    const base = { kind, severity: k.positive ? 1 : severity, place, note, happened_at: new Date(when).toISOString(), batch: ids.length > 1 ? crypto.randomUUID() : undefined }
     try {
-      // a linked action (conflict, help, copying…) names the others in one note; otherwise each student gets their own
-      await addConduct(k.link && withIds.length ? ids.map((id) => ({ ...base, student_id: id, with_ids: withIds })) : ids.map((id) => ({ ...base, student_id: id })))
+      // each student gets a note with their own parameters; in a linked action (fight, help, copying…) the students
+      // of the group are linked to each other and to «Кіммен»
+      await addConduct(ids.map((id) => ({ ...base, student_id: id, details: { ...details, ...own[id] },
+        with_ids: k.link ? [...ids.filter((x) => x !== id), ...withIds] : [] })))
       toast(tx('Жазылды, сынып жетекшісіне хабарлама барды')); onDone()
     } catch (e) { toast(errText(e)) } finally { setBusy(false) }
   }
@@ -146,7 +175,7 @@ function AddNote({ area: fixed, onDone }: { area?: Area; onDone: () => void }) {
       {fixed && <p className="text-sm font-semibold">{areaOf(fixed)?.label}</p>}
       <div role="radiogroup" aria-label={tx('Әрекет')} className="flex flex-wrap gap-1.5">
         {KINDS.filter((x) => x.area === area).map((x) => (
-          <button key={x.key} type="button" role="radio" aria-checked={kind === x.key} onClick={() => { setKind(x.key); setDetails({}) }}
+          <button key={x.key} type="button" role="radio" aria-checked={kind === x.key} onClick={() => { setKind(x.key); setDetails({}); setOwn({}) }}
             className={`${chip(kind === x.key)} ${x.positive && kind !== x.key ? 'text-success' : ''}`}>{x.positive ? '+ ' : ''}{x.label}</button>
         ))}
       </div>
@@ -162,6 +191,26 @@ function AddNote({ area: fixed, onDone }: { area?: Area; onDone: () => void }) {
           </div>
         </div>
       ))}
+      {ids.length > 1 && paramsFor(k).length > 0 && (
+        <div className="grid gap-2 rounded-md bg-surface-2 p-3">
+          <p className="text-sm font-semibold">{tx('Әр оқушының жеке параметрі')} <span className="font-normal text-muted">{tx('(жоғарыдағыдан басқа болса)')}</span></p>
+          {ids.map((sid) => (
+            <div key={sid} className="grid gap-1">
+              <p className="text-sm">{nameOf(sid)}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {paramsFor(k).map((p) => (
+                  <select key={p.key} aria-label={`${nameOf(sid)} — ${p.label}`} value={own[sid]?.[p.key] ?? ''}
+                    onChange={(e) => setOwn({ ...own, [sid]: { ...own[sid], [p.key]: e.target.value } })}
+                    className="h-9 rounded-md border border-line bg-surface px-2 text-sm">
+                    <option value="">{p.label}: {details[p.key] ?? '—'}</option>
+                    {p.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {!k.positive && <div role="radiogroup" aria-label={tx('Деңгейі')} className="grid grid-cols-3 gap-1 bg-surface-2 rounded-md p-1">
         {[1, 2, 3].map((v) => <button key={v} type="button" role="radio" aria-checked={severity === v} onClick={() => setSeverity(v)}
           className={`h-10 rounded-sm text-sm font-semibold ${severity === v ? (v === 3 ? 'bg-danger text-on-accent' : 'bg-surface shadow-card') : 'text-muted'}`}>{SEVERITY[v][0]}</button>)}
@@ -176,16 +225,16 @@ function AddNote({ area: fixed, onDone }: { area?: Area; onDone: () => void }) {
   )
 }
 
-function Close({ n, onDone }: { n: ConductNote; onDone: () => void }) {
+function Close({ ns, onDone }: { ns: ConductNote[]; onDone: () => void }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const save = async () => {
     setBusy(true)
-    try { await resolveConduct(n.id, note); toast(tx('Ескертпе жабылды')); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) }
+    try { for (const n of ns) await resolveConduct(n.id, note); toast(tx('Ескертпе жабылды')); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) }
   }
   return (
     <div className="grid gap-3">
-      <p className="text-sm">{n.student?.full_name} · {label(n)}</p>
+      <p className="text-sm">{ns.map((n) => n.student?.full_name).join(', ')} · {label(ns[0])}</p>
       <Field label={tx('Не істелді? (міндетті емес)')}>{(id) => <textarea id={id} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={tx('Мысалы: оқушымен сөйлестім, ата-анасына хабарладым')} className={`${inputCls} h-20 py-2`} />}</Field>
       <Button block loading={busy} onClick={save}>{tx('Жабу')}</Button>
     </div>
