@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.31.0 — 2026-12-03
+
+- Survey question type `peers` (sociometry): the student picks up to `max` classmates, with a 1–5 weight when `scale` is set; `sign` pos/neg; `optional`. Answering screen in `components/Peers.tsx`. The ready-made «Социометрия» template lives in RoadMap.
+- Migration 0093_sociometry (applied):
+  - `create_survey` accepts `peers` and requires the class teacher or tutor of the class, audience `class`, not anonymous.
+  - `answer_survey` checks the picks (classmates of the survey's class, not oneself, once each, weight 1–5, at most `max`).
+  - `survey_results` hides sociometry from deputies.
+  - New `sociometry(p_class)` returns the answers by respondent id, to the class teacher and the tutor only.
+- AGENTS.md: last used migration 0093.
+
 ## 1.30.0 — 2026-12-02
 
 - Conduct note form: one «Оқушылар» picker for one or many students, the category first.

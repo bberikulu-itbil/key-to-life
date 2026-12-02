@@ -6,6 +6,8 @@ import { Badge, Button, Card, Chips, Empty, ErrorBox, Field, Icon, PageHead, Ske
 import { tx } from '../lib/i18n'
 import { HOLLAND_INTRO, HollandResults, MI_INTRO, MbtiAnswer, MbtiLangSwitch, MbtiResults, MiResults, useMbtiLang, type MbtiLang } from '../components/Mbti'
 import { MBTI } from '../lib/mbti'
+import { PeersAnswer, PeersResultNote } from '../components/Peers'
+import type { PeerPick } from '../lib/api'
 import { MI } from '../lib/mi'
 import { HOLLAND } from '../lib/holland'
 
@@ -114,7 +116,7 @@ function Answer({ s, onDone, tl }: { s: Survey; onDone: () => void; tl: MbtiLang
     // a long test is kept on this phone until it is sent
     let draft: unknown[] | null = null
     try { draft = prev.length ? null : JSON.parse(localStorage.getItem(draftKey) ?? 'null') } catch { /* private mode */ }
-    return s.questions.map((q, i) => prev[i] ?? draft?.[i] ?? (q.type === 'multi' ? [] : q.type === 'text' ? '' : testOf(q) ? Array(testOf(q)!.length).fill(null) : null))
+    return s.questions.map((q, i) => prev[i] ?? draft?.[i] ?? (q.type === 'multi' || q.type === 'peers' ? [] : q.type === 'text' ? '' : testOf(q) ? Array(testOf(q)!.length).fill(null) : null))
   })
   const [busy, setBusy] = useState(false)
   const open = isOpen(s)
@@ -126,7 +128,7 @@ function Answer({ s, onDone, tl }: { s: Survey; onDone: () => void; tl: MbtiLang
       document.getElementById(`mbti-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return toast(tx('{0}-сұраққа жауап беріңіз', k + 1))
     }
-    const miss = s.questions.findIndex((q, i) => (q.type === 'single' ? a[i] === null : q.type === 'multi' ? !(a[i] as number[]).length : q.type === 'text' ? !(a[i] as string).trim() : false))
+    const miss = s.questions.findIndex((q, i) => (q.type === 'single' ? a[i] === null : q.type === 'multi' || (q.type === 'peers' && !q.optional) ? !(a[i] as unknown[]).length : q.type === 'text' ? !(a[i] as string).trim() : false))
     if (miss >= 0) return toast(tx('{0}-сұраққа жауап беріңіз', miss + 1))
     setBusy(true)
     try { await answerSurvey(s.id, a); try { localStorage.removeItem(draftKey) } catch { /* private mode */ } toast(tx('Жауабыңыз қабылданды')); onDone() } catch (e) { toast(errText(e)) } finally { setBusy(false) }
@@ -134,7 +136,7 @@ function Answer({ s, onDone, tl }: { s: Survey; onDone: () => void; tl: MbtiLang
   return (
     <div className="grid gap-3">
       {prev.length > 0 && <p className="text-sm rounded-md bg-success-soft text-success p-3">{tx('Жауап бердіңіз.{0}', open ? tx(' Сауалнама жабылғанша өзгертуге болады.') : '')}</p>}
-      {s.questions.map((q, i) => testOf(q) ? <MbtiAnswer key={i} value={a[i] as (number | null)[]} onChange={(v) => put(i, v)} disabled={!open} lang={tl} items={testOf(q)} intro={q.type === 'mi' ? MI_INTRO : q.type === 'holland' ? HOLLAND_INTRO : undefined} pairs={q.type === 'holland'} /> : (
+      {s.questions.map((q, i) => q.type === 'peers' ? <PeersAnswer key={i} q={q} n={i + 1} classId={s.class_id ?? ''} value={a[i] as PeerPick[]} onChange={(v) => put(i, v)} disabled={!open} /> : testOf(q) ? <MbtiAnswer key={i} value={a[i] as (number | null)[]} onChange={(v) => put(i, v)} disabled={!open} lang={tl} items={testOf(q)} intro={q.type === 'mi' ? MI_INTRO : q.type === 'holland' ? HOLLAND_INTRO : undefined} pairs={q.type === 'holland'} /> : (
         <Card key={i} className="grid gap-2">
           <p className="font-semibold">{i + 1}. {tx(q.q)}</p>
           {q.type === 'text' ? (
@@ -166,7 +168,7 @@ function Results({ s, onChange, canClose }: { s: Survey; onChange: () => void; c
         <div className="flex-1"><p className="text-2xl font-bold tabular-nums">{rows.length}</p><p className="text-xs text-muted">{tx('жауап')}</p></div>
         {canClose && <Button kind="secondary" onClick={toggle}>{isOpen(s) ? tx('Жабу') : tx('Қайта ашу')}</Button>}
       </Card>
-      {r.loading && !r.data ? <Skeleton /> : r.error ? <ErrorBox text={r.error} /> : s.questions.map((q, i) => q.type === 'mbti' ? <MbtiResults key={i} rows={rows} at={i} /> : q.type === 'mi' ? <MiResults key={i} rows={rows} at={i} /> : q.type === 'holland' ? <HollandResults key={i} rows={rows} at={i} /> : (
+      {r.loading && !r.data ? <Skeleton /> : r.error ? <ErrorBox text={r.error} /> : s.questions.map((q, i) => q.type === 'peers' ? <PeersResultNote key={i} q={q} n={i + 1} /> : q.type === 'mbti' ? <MbtiResults key={i} rows={rows} at={i} /> : q.type === 'mi' ? <MiResults key={i} rows={rows} at={i} /> : q.type === 'holland' ? <HollandResults key={i} rows={rows} at={i} /> : (
         <Card key={i} className="grid gap-2">
           <p className="font-semibold">{i + 1}. {tx(q.q)}</p>
           {q.type === 'text' ? (

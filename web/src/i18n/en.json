@@ -3398,5 +3398,15 @@
   "Достасқан, бірге жұмыс істеген оқушылар: екі не одан көп оқушыны таңдаңыз.": "Students who made friends or worked well together: choose two or more.",
   "Бір оқушы немесе бір топ: әрқайсысына жеке ескертпе жазылады.": "One student or a group: each of them gets their own note.",
   "{0} оқушыға жеке-жеке ескертпе жазылады": "A separate note will be written for each of {0} students",
-  "Ескертпеге топты бір рет жазуға болады: әр оқушыға жеке ескертпе түседі. Конфликт пен жақсы қарым-қатынаста оқушылар бір жазбада байланысады.": "A group can be noted at once: each student gets their own note. In a conflict or good relations the students are linked in one note."
+  "Ескертпеге топты бір рет жазуға болады: әр оқушыға жеке ескертпе түседі. Конфликт пен жақсы қарым-қатынаста оқушылар бір жазбада байланысады.": "A group can be noted at once: each student gets their own note. In a conflict or good relations the students are linked in one note.",
+  "{0} адамға дейін, міндетті емес": "Up to {0} people, optional",
+  "{0} адамға дейін": "Up to {0} people",
+  " · әрқайсысына 1–5 балл": " · 1–5 points each",
+  "{0} — балл": "{0} — points",
+  "Сыныптасты іздеу": "Find a classmate",
+  "Социометрия нәтижесі RoadMap-та: «Анализдер → Социометрия». Оны сынып жетекшісі мен тәрбиеші ғана көреді.": "Sociometry results are in RoadMap: «Analytics → Sociometry». Only the class teacher and the tutor see them.",
+  "Сыныптастарды тізімнен таңдаңыз": "Pick classmates from the list",
+  "Социометрияны өз сыныбына сынып жетекшісі не тәрбиеші ғана жібереді (анонимді емес)": "Only the class teacher or tutor sends a sociometry survey, to their own class (not anonymous)",
+  "Социометрия нәтижесін сынып жетекшісі мен тәрбиеші ғана көреді": "Only the class teacher and the tutor see sociometry results",
+  "Сауалнамада жаңа сұрақ түрі — «Сыныптастар» (социометрия): оқушы сыныптастарын таңдап, 1–5 балл қояды. Нәтижесін RoadMap-та сынып жетекшісі мен тәрбиеші ғана көреді.": "A new survey question — «Classmates» (sociometry): the student picks classmates and gives 1–5 points. Only the class teacher and the tutor see the result, in RoadMap."
 }
