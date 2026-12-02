@@ -3378,5 +3378,19 @@
   "Сыныпты басқару RoadMap-қа көшті": "Sınıf yönetimi RoadMap'e taşındı",
   "Сынып, анкета, күнтізбе, ресурстар және сынып кеңесі енді RoadMap сайтында. Ол сол логинмен, қайта кірусіз ашылады.": "Sınıf, öğrenci anketi, takvim, kaynaklar ve sınıf konseyi artık RoadMap sitesinde. Aynı hesapla, tekrar giriş yapmadan açılır.",
   "RoadMap-та ашу": "RoadMap'te aç",
-  "Сыныпты басқару енді RoadMap-та: Менің сыныбым, анкета, сынып күнтізбесі, ресурстар және сынып кеңесі сонда көшті. Жатақхана, ескертпелер және рұқсаттар Key To Life-та да қалды.": "Sınıf yönetimi artık RoadMap'te: Sınıfım, öğrenci anketi, sınıf takvimi, kaynaklar ve sınıf konseyi oraya taşındı. Yurt, disiplin notları ve izinler Key To Life'ta da kaldı."
+  "Сыныпты басқару енді RoadMap-та: Менің сыныбым, анкета, сынып күнтізбесі, ресурстар және сынып кеңесі сонда көшті. Жатақхана, ескертпелер және рұқсаттар Key To Life-та да қалды.": "Sınıf yönetimi artık RoadMap'te: Sınıfım, öğrenci anketi, sınıf takvimi, kaynaklar ve sınıf konseyi oraya taşındı. Yurt, disiplin notları ve izinler Key To Life'ta da kaldı.",
+  "Конфликт": "Çatışma",
+  "Жақсы қарым-қатынас": "İyi ilişki",
+  "Кіммен?": "Kiminle?",
+  "Кіммен: {0}": "Kiminle: {0}",
+  "Кіммен екенін таңдаңыз": "Kiminle olduğunu seçin",
+  "Жазылды, сынып жетекшісіне хабарлама барды": "Kaydedildi, sınıf öğretmenine bildirim gitti",
+  "Басқа оқушыларды тек конфликт пен жақсы қарым-қатынасқа қосуға болады": "Diğer öğrenciler yalnızca çatışma veya iyi ilişkiye eklenebilir",
+  "Ең көбі 10 оқушы": "En fazla 10 öğrenci",
+  "Оқушыны тізімнен таңдаңыз": "Öğrenciyi listeden seçin",
+  "Сынып, анкета, күнтізбе, ресурстар және ішкі кеңес енді RoadMap сайтында. Ол сол логинмен, қайта кірусіз ашылады.": "Sınıf, öğrenci anketi, takvim, kaynaklar ve iç konsey artık RoadMap sitesinde. Aynı hesapla, tekrar giriş yapmadan açılır.",
+  "Ішкі кеңес": "İç konsey",
+  "{0} ішкі кеңесі": "{0} iç konseyi",
+  "Тәртіп ескертпелеріне «Конфликт» пен «Жақсы қарым-қатынас» қосылды: бірнеше оқушыны бірге белгілеуге болады. RoadMap осыдан сыныптың араласу картасын салады.": "Disiplin notlarına «Çatışma» ve «İyi ilişki» eklendi: birkaç öğrenci birlikte işaretlenebilir. RoadMap bunlardan sınıfın ilişki haritasını çizer.",
+  "Ішкі кеңес жазбалары": "İç konsey notları"
 }
