@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.32.0 — 2026-12-03
+
+- Conduct notes are an observation system (`lib/conductAreas.ts`): 8 areas — duty, care, academics, digital, self-regulation, relations, interests, other — the actions in each (late, copied, bullying, help, achievement, interest noticed…) and optional recording parameters per area (time off, reason, intent, reaction, role, direction, outcome, level…).
+  - Good actions are recorded too. They are teacher-only like the rest, born closed, and not counted as discipline.
+  - The form: area → action → students (a group gets a note each) → «Кіммен?» for linked actions → parameters → severity.
+  - The list filters by area; `listConduct` takes `students`.
+  - `Conduct` takes `area`, `students` and `embedded`, for RoadMap.
+- Migration 0094_conduct_areas (applied):
+  - New `kind` and `details` columns; generated `area` and `positive` columns.
+  - Existing notes backfilled.
+  - The 0092 trigger now fills `category`, `relation` (social notes that name students) and closes good notes. Old app versions that send only `category` still work.
+  - `conduct_notify` titles: «Жақсы жазба», «Қарым-қатынас», «Тәртіп ескертпесі».
+  - New `class_interests(p_class)` returns a class's clubs, contests, certificates and the latest Holland and MI answers, for RoadMap.
+- AGENTS.md: last used migration 0094.
+
 ## 1.31.0 — 2026-12-03
 
 - Survey question type `peers` (sociometry): the student picks up to `max` classmates, with a 1–5 weight when `scale` is set; `sign` pos/neg; `optional`. Answering screen in `components/Peers.tsx`. The ready-made «Социометрия» template lives in RoadMap.

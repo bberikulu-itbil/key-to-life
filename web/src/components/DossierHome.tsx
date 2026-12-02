@@ -143,7 +143,7 @@ function Reading({ classId, studentId, onOpen }: { classId: string; studentId: s
 function ConductLine({ studentId }: { studentId: string }) {
   const since = new Date(Date.now() - 30 * 864e5).toISOString()
   const data = useLoad(() => listConduct({ student: studentId, since }), [studentId])
-  const list = (data.data ?? []).filter((n) => n.relation !== 'friendship')  // good relations are not a discipline note
+  const list = (data.data ?? []).filter((n) => !n.positive)  // good notes (help, achievement…) are not discipline notes
   if (!list.length) return null
   const open = list.filter((n) => !n.resolved_at).length
   return (
