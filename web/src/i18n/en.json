@@ -3378,5 +3378,18 @@
   "Сыныпты басқару RoadMap-қа көшті": "Class management has moved to RoadMap",
   "Сынып, анкета, күнтізбе, ресурстар және сынып кеңесі енді RoadMap сайтында. Ол сол логинмен, қайта кірусіз ашылады.": "Class, student profiles, calendar, resources and the class council are now on the RoadMap site. It opens with the same account, no second sign-in.",
   "RoadMap-та ашу": "Open in RoadMap",
-  "Сыныпты басқару енді RoadMap-та: Менің сыныбым, анкета, сынып күнтізбесі, ресурстар және сынып кеңесі сонда көшті. Жатақхана, ескертпелер және рұқсаттар Key To Life-та да қалды.": "Class management is now in RoadMap: My class, student profiles, the class calendar, resources and the class council moved there. Dorm, conduct notes and leaves also stay in Key To Life."
+  "Сыныпты басқару енді RoadMap-та: Менің сыныбым, анкета, сынып күнтізбесі, ресурстар және сынып кеңесі сонда көшті. Жатақхана, ескертпелер және рұқсаттар Key To Life-та да қалды.": "Class management is now in RoadMap: My class, student profiles, the class calendar, resources and the class council moved there. Dorm, conduct notes and leaves also stay in Key To Life.",
+  "Конфликт": "Conflict",
+  "Жақсы қарым-қатынас": "Good relations",
+  "Кіммен?": "With whom?",
+  "Кіммен: {0}": "With: {0}",
+  "Кіммен екенін таңдаңыз": "Choose who else was involved",
+  "Жазылды, сынып жетекшісіне хабарлама барды": "Saved, the class teacher was notified",
+  "Басқа оқушыларды тек конфликт пен жақсы қарым-қатынасқа қосуға болады": "Other students can be added only to a conflict or good relations",
+  "Ең көбі 10 оқушы": "At most 10 students",
+  "Оқушыны тізімнен таңдаңыз": "Pick the student from the list",
+  "Сынып, анкета, күнтізбе, ресурстар және ішкі кеңес енді RoadMap сайтында. Ол сол логинмен, қайта кірусіз ашылады.": "Class, student profiles, calendar, resources and the inner council are now on the RoadMap site. It opens with the same account, no second sign-in.",
+  "Ішкі кеңес": "Inner council",
+  "{0} ішкі кеңесі": "{0} inner council",
+  "Тәртіп ескертпелеріне «Конфликт» пен «Жақсы қарым-қатынас» қосылды: бірнеше оқушыны бірге белгілеуге болады. RoadMap осыдан сыныптың араласу картасын салады.": "Conduct notes now have «Conflict» and «Good relations»: several students can be marked together. RoadMap draws the class relations map from them."
 }

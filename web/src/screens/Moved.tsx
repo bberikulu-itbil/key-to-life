@@ -18,7 +18,7 @@ export default function Moved({ path }: { path: string }) {
       <Card className="p-5 grid gap-3 max-w-[520px]">
         <span className="size-12 rounded-[12px] bg-[#16264f] text-gold grid place-items-center"><Icon n="route" size={24} /></span>
         <p className="font-semibold">{tx('Сыныпты басқару RoadMap-қа көшті')}</p>
-        <p className="text-sm text-muted">{tx('Сынып, анкета, күнтізбе, ресурстар және сынып кеңесі енді RoadMap сайтында. Ол сол логинмен, қайта кірусіз ашылады.')}</p>
+        <p className="text-sm text-muted">{tx('Сынып, анкета, күнтізбе, ресурстар және ішкі кеңес енді RoadMap сайтында. Ол сол логинмен, қайта кірусіз ашылады.')}</p>
         <Button kind="primary" loading={busy} onClick={open}>{tx('RoadMap-та ашу')}</Button>
       </Card>
     </div>

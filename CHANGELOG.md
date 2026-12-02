@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.29.0 — 2026-12-02
+
+- Conduct notes record relations between students: «Конфликт» and «Жақсы қарым-қатынас», with «Кіммен?» (up to 10 other students). A good-relations note is born closed and is not counted as a discipline note (dossier line, «Бірнеше ескертпесі барлар»).
+- Migration 0092_conduct_relations (applied): `conduct_notes.relation`, `with_ids`; trigger `conduct_relation_fill` (checks the students, sets category/severity, closes good notes); `conduct_notify` titles by kind and notifies the class teachers and tutors of every student in the note; extra read policy `cn_read_with`.
+- The moved-to-RoadMap screen says «ішкі кеңес» (RoadMap renamed «Сынып кеңесі» to «Ішкі кеңес»).
+
 ## 1.28.0 — 2026-12-02
 
 - Class management moved to RoadMap (bberikulu-itbil/roadmap): My class, the staff side of Анкета (mentor), the class calendar and resources for staff, and the class council.
