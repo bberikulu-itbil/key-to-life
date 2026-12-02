@@ -192,9 +192,10 @@ export async function addUser(body: { full_name: string; iin: string; role: Role
 /** A new password for a student or a teacher (old ones are stored only as hashes and can't be shown). */
 /** RoadMap, the class teachers' site; one-time token so it opens signed in. */
 export const ROADMAP_URL = (import.meta.env.VITE_ROADMAP_URL as string | undefined) ?? 'https://bberikulu-itbil.github.io/roadmap/'
-export const roadmapLink = async () => {
+/** `next`: the RoadMap page to land on (the same paths as here: /class, /mentor/…, /council/…). */
+export const roadmapLink = async (next = '/') => {
   const { token_hash } = await adminUsers<{ token_hash: string }>({ action: 'roadmap_link' })
-  return `${ROADMAP_URL.replace(/\/$/, '')}/#/auth?th=${encodeURIComponent(token_hash)}`
+  return `${ROADMAP_URL.replace(/\/$/, '')}/#/auth?th=${encodeURIComponent(token_hash)}&next=${encodeURIComponent(next)}`
 }
 export const resetPassword = (user_id: string) => adminUsers<{ full_name: string; iin: string; password: string }>({ action: 'reset_password', user_id })
 export type DeputyKind = 'academic' | 'upbringing'
