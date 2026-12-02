@@ -3398,5 +3398,15 @@
   "Достасқан, бірге жұмыс істеген оқушылар: екі не одан көп оқушыны таңдаңыз.": "Arkadaş olan, birlikte iyi çalışan öğrenciler: iki veya daha fazla seçin.",
   "Бір оқушы немесе бір топ: әрқайсысына жеке ескертпе жазылады.": "Bir öğrenci veya bir grup: her birine ayrı not yazılır.",
   "{0} оқушыға жеке-жеке ескертпе жазылады": "{0} öğrencinin her birine ayrı not yazılacak",
-  "Ескертпеге топты бір рет жазуға болады: әр оқушыға жеке ескертпе түседі. Конфликт пен жақсы қарым-қатынаста оқушылар бір жазбада байланысады.": "Bir grup tek seferde yazılabilir: her öğrenciye ayrı not düşer. Çatışma ve iyi ilişkide öğrenciler tek notta bağlanır."
+  "Ескертпеге топты бір рет жазуға болады: әр оқушыға жеке ескертпе түседі. Конфликт пен жақсы қарым-қатынаста оқушылар бір жазбада байланысады.": "Bir grup tek seferde yazılabilir: her öğrenciye ayrı not düşer. Çatışma ve iyi ilişkide öğrenciler tek notta bağlanır.",
+  "{0} адамға дейін, міндетті емес": "En fazla {0} kişi, isteğe bağlı",
+  "{0} адамға дейін": "En fazla {0} kişi",
+  " · әрқайсысына 1–5 балл": " · her birine 1–5 puan",
+  "{0} — балл": "{0} — puan",
+  "Сыныптасты іздеу": "Sınıf arkadaşı ara",
+  "Социометрия нәтижесі RoadMap-та: «Анализдер → Социометрия». Оны сынып жетекшісі мен тәрбиеші ғана көреді.": "Sosyometri sonuçları RoadMap'te: «Analizler → Sosyometri». Yalnızca sınıf öğretmeni ve belletmen görür.",
+  "Сыныптастарды тізімнен таңдаңыз": "Sınıf arkadaşlarını listeden seçin",
+  "Социометрияны өз сыныбына сынып жетекшісі не тәрбиеші ғана жібереді (анонимді емес)": "Sosyometriyi yalnızca sınıf öğretmeni veya belletmen kendi sınıfına gönderir (anonim değil)",
+  "Социометрия нәтижесін сынып жетекшісі мен тәрбиеші ғана көреді": "Sosyometri sonuçlarını yalnızca sınıf öğretmeni ve belletmen görür",
+  "Сауалнамада жаңа сұрақ түрі — «Сыныптастар» (социометрия): оқушы сыныптастарын таңдап, 1–5 балл қояды. Нәтижесін RoadMap-та сынып жетекшісі мен тәрбиеші ғана көреді.": "Ankette yeni soru türü — «Sınıf arkadaşları» (sosyometri): öğrenci sınıf arkadaşlarını seçip 1–5 puan verir. Sonucu RoadMap'te yalnızca sınıf öğretmeni ve belletmen görür."
 }
