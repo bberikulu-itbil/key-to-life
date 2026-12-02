@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.30.0 — 2026-12-02
+
+- Conduct note form: one «Оқушылар» picker for one or many students, the category first.
+  - Discipline categories: a group's mischief is written once and saved as a note for each student (`addConduct` takes a list).
+  - «Конфликт, төбелес» and «Жақсы қарым-қатынас»: two or more students, one note that links them (as in 1.29.0).
+
 ## 1.29.0 — 2026-12-02
 
 - Conduct notes record relations between students: «Конфликт» and «Жақсы қарым-қатынас», with «Кіммен?» (up to 10 other students). A good-relations note is born closed and is not counted as a discipline note (dossier line, «Бірнеше ескертпесі барлар»).

@@ -3392,5 +3392,11 @@
   "Ішкі кеңес": "İç konsey",
   "{0} ішкі кеңесі": "{0} iç konseyi",
   "Тәртіп ескертпелеріне «Конфликт» пен «Жақсы қарым-қатынас» қосылды: бірнеше оқушыны бірге белгілеуге болады. RoadMap осыдан сыныптың араласу картасын салады.": "Disiplin notlarına «Çatışma» ve «İyi ilişki» eklendi: birkaç öğrenci birlikte işaretlenebilir. RoadMap bunlardan sınıfın ilişki haritasını çizer.",
-  "Ішкі кеңес жазбалары": "İç konsey notları"
+  "Ішкі кеңес жазбалары": "İç konsey notları",
+  "Конфликт, төбелес": "Çatışma, kavga",
+  "Кім кіммен төбелесті не ұрысты: екі не одан көп оқушыны таңдаңыз.": "Kim kiminle kavga etti ya da tartıştı: iki veya daha fazla öğrenci seçin.",
+  "Достасқан, бірге жұмыс істеген оқушылар: екі не одан көп оқушыны таңдаңыз.": "Arkadaş olan, birlikte iyi çalışan öğrenciler: iki veya daha fazla seçin.",
+  "Бір оқушы немесе бір топ: әрқайсысына жеке ескертпе жазылады.": "Bir öğrenci veya bir grup: her birine ayrı not yazılır.",
+  "{0} оқушыға жеке-жеке ескертпе жазылады": "{0} öğrencinin her birine ayrı not yazılacak",
+  "Ескертпеге топты бір рет жазуға болады: әр оқушыға жеке ескертпе түседі. Конфликт пен жақсы қарым-қатынаста оқушылар бір жазбада байланысады.": "Bir grup tek seferde yazılabilir: her öğrenciye ayrı not düşer. Çatışma ve iyi ilişkide öğrenciler tek notta bağlanır."
 }
