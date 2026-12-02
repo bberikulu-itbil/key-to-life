@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { DEPUTY_LABEL, attendanceRate, errText, listActivities, listResources, uploadStudentPhoto, listClasses, addAccount, forgetAccount, savedAccounts, signOutAndSwitch, switchAccount, tgLinkUrl, tgStatus, tgUnlink } from '../lib/api'
-import { openTelegram } from '../lib/telegram'
+import { DEPUTY_LABEL, roadmapLink, attendanceRate, errText, listActivities, listResources, uploadStudentPhoto, listClasses, addAccount, forgetAccount, savedAccounts, signOutAndSwitch, switchAccount, tgLinkUrl, tgStatus, tgUnlink } from '../lib/api'
+import { inTelegram, openExternal, openTelegram } from '../lib/telegram'
 import { useMe, canAddUsers, isApprover } from '../App'
 import { Button, Card, Icon, PageHead, Sheet, toast, useLoad } from '../components/ui'
 import { TILE, Tile } from '../components/MenuArt'
@@ -93,6 +93,8 @@ export default function Profile() {
         )
       })()}
 
+      {(myClass.data || me.role === 'deputy' || me.role === 'admin') && <RoadmapCard />}
+
       <Section title={tx('Менікі')} links={[
         ['#/bookings', 'grid', tx('Менің броньдарым'), undefined, 'book'],
         ['#/leaves', 'clock', staff ? tx('Рұқсаттар') : tx('Менің рұқсаттарым'), staff ? tx('Шешім күтетіндер және бүгін берілгендер') : undefined, 'pass'],
@@ -132,6 +134,24 @@ export default function Profile() {
 const Stat = ({ value, label, href }: { value: string; label: string; href?: string }) => {
   const body = <><span className="block text-xl font-bold tabular-nums text-gold">{value}</span><span className="block text-xs opacity-80">{label}</span></>
   return href ? <a href={href} className="rounded-[14px] bg-white/10 px-3 py-2.5">{body}</a> : <div className="rounded-[14px] bg-white/10 px-3 py-2.5">{body}</div>
+}
+
+/** Class teachers, tutors and deputies: a small way into RoadMap, already signed in. */
+function RoadmapCard() {
+  const [busy, setBusy] = useState(false)
+  const open = async () => {
+    setBusy(true)
+    // a tab opened on the tap itself is not blocked as a pop-up; the address comes once the server answers
+    const win = inTelegram ? null : window.open('', '_blank')
+    try { openExternal(await roadmapLink(), win) } catch (e) { win?.close(); toast(errText(e)) } finally { setBusy(false) }
+  }
+  return (
+    <button type="button" onClick={open} disabled={busy} className="flex items-center gap-3 rounded-[16px] bg-surface shadow-card px-4 py-3 text-left border border-gold disabled:opacity-60">
+      <span className="size-10 shrink-0 rounded-[10px] bg-[#16264f] text-gold grid place-items-center"><Icon n="route" size={20} /></span>
+      <span className="flex-1 min-w-0"><span className="block font-semibold">RoadMap</span><span className="block text-sm text-muted">{tx('Сыныпты жоспарлау және бақылау')}</span></span>
+      <span className="text-sm font-semibold text-accent">{busy ? tx('Ашылуда…') : tx('Ашу ↗')}</span>
+    </button>
+  )
 }
 
 function TelegramCard({ staff }: { staff: boolean }) {

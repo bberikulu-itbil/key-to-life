@@ -191,6 +191,22 @@ async function register(b: Record<string, string>) {
   return json({ ok: true });
 }
 
+// One-tap entry to RoadMap (the class teachers' site on this same project): a one-time sign-in token for the caller,
+// so RoadMap gets a session of its own and Key To Life's stays untouched. Class teachers, tutors, deputies and the admin.
+async function roadmapLink(req: Request) {
+  const me = await caller(req);
+  if (!me) return json({ error: "Кіру қажет" }, 401);
+  if (me.role !== "deputy" && me.role !== "admin") {
+    const { count } = await admin.from("classes").select("id", { count: "exact", head: true }).or(`teacher_id.eq.${me.id},tutor_id.eq.${me.id}`);
+    if (!count) return json({ error: "RoadMap сынып жетекшісі мен тәрбиешіге арналған" }, 403);
+  }
+  const { data: u, error: ue } = await admin.auth.admin.getUserById(me.id);
+  if (ue || !u.user?.email) return json({ error: "Аккаунт табылмады" }, 400);
+  const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: u.user.email });
+  if (error || !data.properties?.hashed_token) return json({ error: error?.message ?? "Сілтеме жасалмады" }, 400);
+  return json({ token_hash: data.properties.hashed_token });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -201,5 +217,6 @@ Deno.serve(async (req) => {
   if (body.action === "reset_password") return resetPassword(req, body);
   if (body.action === "schools") return schoolList();
   if (body.action === "register") return register(body);
+  if (body.action === "roadmap_link") return roadmapLink(req);
   return json({ error: "Белгісіз әрекет" }, 400);
 });

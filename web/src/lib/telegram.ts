@@ -49,6 +49,13 @@ export function openTelegram(url: string) {
   else window.open(url, '_blank', 'noopener')
 }
 
+/** A web page outside the app: Telegram's in-app browser inside Telegram, otherwise `win` (a tab opened on the tap) or a new tab. */
+export function openExternal(url: string, win?: Window | null) {
+  if (tg && inTelegram && tg.openLink) tg.openLink(url)
+  else if (win) win.location.href = url
+  else window.open(url, '_blank', 'noopener')
+}
+
 /** A stable parent for a screen opened directly from a bot link. */
 function telegramParent(hash: string) {
   const path = hash.slice(1).split('?')[0]

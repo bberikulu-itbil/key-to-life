@@ -3368,5 +3368,11 @@
   "Бронь уақытыңыз аяқталуға таяп қалды": "Your booking is about to end",
   "QR-ды ашу": "Open QR",
   "Сурет жіберу": "Send a photo",
-  "Хабарламалар түріне қарай бөлек чаттарға бөлінді, әрқайсысының өз түсі бар. Хабарламаның ішінде батырмалар: рұқсатты бірден беру, броньнан кейін фото есеп жіберу.": "Notifications are split into separate chats by kind, each with its own colour. Buttons inside a message: approve a leave at once, send a photo report after a booking."
+  "Хабарламалар түріне қарай бөлек чаттарға бөлінді, әрқайсысының өз түсі бар. Хабарламаның ішінде батырмалар: рұқсатты бірден беру, броньнан кейін фото есеп жіберу.": "Notifications are split into separate chats by kind, each with its own colour. Buttons inside a message: approve a leave at once, send a photo report after a booking.",
+  "Сыныпты жоспарлау және бақылау": "Plan and monitor your class",
+  "Ашылуда…": "Opening…",
+  "Ашу ↗": "Open ↗",
+  "RoadMap сынып жетекшісі мен тәрбиешіге арналған": "RoadMap is for class teachers and tutors",
+  "Сілтеме жасалмады": "Could not make the link",
+  "Сынып жетекшілеріне жаңа сайт — RoadMap: профильдегі карточка оны бірден ашады, қайта логин сұралмайды.": "A new site for class teachers — RoadMap: the card in your profile opens it at once, no second sign-in."
 }
