@@ -165,8 +165,11 @@ function ProjectForm({ classId, p, students, onClose, onDone }: { classId: strin
             })}
           </div>
           {ids.map((id) => (
-            <input key={id} aria-label={tx('{0} — рөлі', students.find((s) => s.id === id)?.full_name ?? '')} placeholder={tx('{0} — рөлі (міндетті емес)', students.find((s) => s.id === id)?.full_name ?? '')}
-              value={team[id]} onChange={(e) => setTeam({ ...team, [id]: e.target.value })} maxLength={80} className={`${inputCls} h-10`} />
+            <label key={id} className="flex items-center gap-2 text-sm">
+              <span className="w-40 shrink-0 truncate">{students.find((s) => s.id === id)?.full_name}</span>
+              <input aria-label={tx('{0} — рөлі', students.find((s) => s.id === id)?.full_name ?? '')} placeholder={tx('рөлі (міндетті емес)')}
+                value={team[id]} onChange={(e) => setTeam({ ...team, [id]: e.target.value })} maxLength={80} className={`${inputCls} h-10 flex-1`} />
+            </label>
           ))}
         </fieldset>
         <fieldset className="grid gap-2">

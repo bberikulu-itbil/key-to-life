@@ -3564,12 +3564,12 @@
   "Жобаны өңдеу": "Projeyi düzenle",
   "Сипаттама (міндетті емес)": "Açıklama (isteğe bağlı)",
   "{0} — рөлі": "{0} — rolü",
-  "{0} — рөлі (міндетті емес)": "{0} — rolü (isteğe bağlı)",
   "(мерзімі барлары сынып күнтізбесіне түседі)": "(tarihli olanlar sınıf takvimine düşer)",
   "Кезең {0}": "Aşama {0}",
   "Алып тастау": "Kaldır",
   "Кезең қосу": "Aşama ekle",
   "Кезең табылмады": "Aşama bulunamadı",
   "Сіз бұл жобаның командасында емессіз": "Bu projenin ekibinde değilsiniz",
-  "«Сынып жобалары»: мақсат, команда, кезеңдер және нәтиже. Мерзімі бар кезеңдер сынып күнтізбесінде шығады, ал командадағы оқушы өз бөлігін «Орындадым» деп белгілейді.": "«Sınıf projeleri»: hedef, ekip, aşamalar ve sonuç. Tarihli aşamalar sınıf takviminde görünür; ekipteki öğrenci kendi payını «Yaptım» diye işaretler."
+  "«Сынып жобалары»: мақсат, команда, кезеңдер және нәтиже. Мерзімі бар кезеңдер сынып күнтізбесінде шығады, ал командадағы оқушы өз бөлігін «Орындадым» деп белгілейді.": "«Sınıf projeleri»: hedef, ekip, aşamalar ve sonuç. Tarihli aşamalar sınıf takviminde görünür; ekipteki öğrenci kendi payını «Yaptım» diye işaretler.",
+  "рөлі (міндетті емес)": "rol (isteğe bağlı)"
 }

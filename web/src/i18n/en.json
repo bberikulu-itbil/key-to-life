@@ -3564,12 +3564,12 @@
   "Жобаны өңдеу": "Edit project",
   "Сипаттама (міндетті емес)": "Description (optional)",
   "{0} — рөлі": "{0} — role",
-  "{0} — рөлі (міндетті емес)": "{0} — role (optional)",
   "(мерзімі барлары сынып күнтізбесіне түседі)": "(those with a date go into the class calendar)",
   "Кезең {0}": "Stage {0}",
   "Алып тастау": "Remove",
   "Кезең қосу": "Add stage",
   "Кезең табылмады": "Stage not found",
   "Сіз бұл жобаның командасында емессіз": "You're not on this project's team",
-  "«Сынып жобалары»: мақсат, команда, кезеңдер және нәтиже. Мерзімі бар кезеңдер сынып күнтізбесінде шығады, ал командадағы оқушы өз бөлігін «Орындадым» деп белгілейді.": "«Class projects»: goal, team, stages and result. Stages with a date show in the class calendar, and a student on the team marks their own part «Done»."
+  "«Сынып жобалары»: мақсат, команда, кезеңдер және нәтиже. Мерзімі бар кезеңдер сынып күнтізбесінде шығады, ал командадағы оқушы өз бөлігін «Орындадым» деп белгілейді.": "«Class projects»: goal, team, stages and result. Stages with a date show in the class calendar, and a student on the team marks their own part «Done».",
+  "рөлі (міндетті емес)": "role (optional)"
 }
