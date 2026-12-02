@@ -29,10 +29,9 @@ import Verify from './screens/Verify'
 import Duty from './screens/Duty'
 import Calendars from './screens/Calendars'
 import Timetable from './screens/Timetable'
-import MyClass from './screens/MyClass'
 import MyActivities from './screens/MyActivities'
 import Dorm from './screens/Dorm'
-import Council from './screens/Council'
+import Moved from './screens/Moved'
 import Conduct from './screens/Conduct'
 import Mentor from './screens/Mentor'
 import Journal from './screens/Journal'
@@ -148,11 +147,11 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'duty') screen = <Duty />
   else if (seg === 'calendars') screen = <Calendars />
   else if (seg === 'timetable') screen = <Timetable classId={id} />
-  else if (seg === 'class') screen = <MyClass classId={id} />
+  // class management moved to RoadMap; students keep their own анкета, calendar and resources here
+  else if (seg === 'class' || seg === 'council' || (me.role !== 'student' && (seg === 'mentor' || seg === 'journal' || seg === 'resources'))) screen = <Moved path={path} />
   else if (seg === 'mentor') screen = <Mentor key={path} studentId={id} classId={new URLSearchParams(path.split('?')[1] ?? '').get('class') ?? undefined} />
   else if (seg === 'resources') screen = <Resources key={path} classId={id} />
   else if (seg === 'journal') screen = <Journal key={path} classId={id} />
-  else if (seg === 'council') screen = <Council key={path} classId={id} />
   else if (seg === 'conduct') screen = <Conduct key={path} openNew={path.includes('new=1')} />
   else if (seg === 'dorm') screen = <Dorm key={path} sub={id} arg={path.split('?')[0].split('/')[3]} />
   else if (seg === 'my') screen = <MyActivities kind={id} />
@@ -377,12 +376,8 @@ function SideNav({
               {tx('Сыныпты басқару')}
             </p>
           )}
-          {link('/class', 'users', tx('Менің сыныбым'), seg === 'class')}
+          {me.role !== 'teacher' && link('/class', 'route', 'RoadMap', seg === 'class')}
           {link('/dorm', 'home', tx('Жатақхана'), seg === 'dorm')}
-          {link('/resources', 'book', tx('Сынып ресурстары'), seg === 'resources')}
-          {link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}
-          {link('/mentor', 'file', tx('Анкета'), seg === 'mentor')}
-          {link('/council', 'lock', tx('Сынып кеңесі'), seg === 'council')}
           {link('/conduct', 'flag', tx('Тәртіп ескертпелері'), seg === 'conduct')}
         </>
       )}

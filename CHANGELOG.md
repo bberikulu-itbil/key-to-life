@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.28.0 — 2026-12-02
+
+- Class management moved to RoadMap (bberikulu-itbil/roadmap): My class, the staff side of Анкета (mentor), the class calendar and resources for staff, and the class council.
+  - Removed here: `screens/MyClass.tsx`, `screens/Council.tsx`, `components/StaffList.tsx` (only MyClass used it).
+  - `/class`, `/council`, and for staff `/mentor`, `/journal`, `/resources` show «RoadMap-та ашу», which opens the same page in RoadMap already signed in (old links and notifications keep working).
+  - Students keep their own анкета, class calendar and resources here.
+  - Dorm, conduct notes and leaves stay here too (subject teachers, dorm duty and students use them); RoadMap has them as well.
+- Sidebar: «Сыныпты басқару» now holds RoadMap, Жатақхана, Тәртіп ескертпелері.
+- `roadmapLink(next)` lands on a given RoadMap page.
+
 ## 1.27.0 — 2026-12-01
 
 - RoadMap card in the profile for class teachers, tutors and deputies: opens RoadMap (the class teachers' site, repo bberikulu-itbil/roadmap) already signed in.
