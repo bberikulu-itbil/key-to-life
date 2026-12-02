@@ -1400,3 +1400,50 @@ export const addAbsence = (from: string, to: string, reason: string, hours?: { f
   ok(supabase.from('staff_absences').insert({ from_date: from, to_date: to, reason: reason.trim() || null, from_time: hours?.from ?? null, to_time: hours?.to ?? null }))
 export const decideStaffAbsence = (id: string, approve: boolean, note?: string) => rpc('decide_staff_absence', { p_id: id, p_approve: approve, p_note: note ?? null })
 export const removeAbsence = (id: string) => ok(supabase.from('staff_absences').delete().eq('id', id))
+
+/* ---------- class projects (0096): goal, team, stages, result; dated stages show in the class calendar ---------- */
+export type ProjectMark = { student_id: string; note: string | null; done: boolean; done_at: string }
+export type ProjectStage = { id: string; project_id: string; pos: number; title: string; due_on: string | null; responsible: string[]; done_at: string | null; marks: ProjectMark[] }
+export type ProjectStatus = 'active' | 'done' | 'archived'
+export type ClassProject = {
+  id: string; class_id: string; title: string; goal: string | null; description: string | null; starts_on: string | null; ends_on: string | null
+  status: ProjectStatus; result: string | null; created_at: string; members: { student_id: string; role: string | null }[]; stages: ProjectStage[]
+}
+export type ProjectDraft = Pick<ClassProject, 'class_id' | 'title' | 'goal' | 'description' | 'starts_on' | 'ends_on' | 'status' | 'result'> & { id?: string }
+export type StageDraft = { id?: string; title: string; due_on: string | null; responsible: string[] }
+
+export const listProjects = async (classId: string): Promise<ClassProject[]> => {
+  const rows = (await ok(supabase.from('class_projects')
+    .select('id, class_id, title, goal, description, starts_on, ends_on, status, result, created_at, members:class_project_members(student_id, role), stages:class_project_stages(id, project_id, pos, title, due_on, responsible, done_at, marks:class_project_marks(student_id, note, done, done_at))')
+    .eq('class_id', classId).order('created_at', { ascending: false }))) as ClassProject[]
+  for (const p of rows) p.stages.sort((a, b) => a.pos - b.pos)
+  return rows
+}
+
+export async function saveProject(p: ProjectDraft, members: { student_id: string; role: string | null }[], stages: StageDraft[]) {
+  const { id: pid, ...fields } = p
+  const id = pid
+    ? (await ok(supabase.from('class_projects').update(fields).eq('id', pid)), pid)
+    : ((await ok(supabase.from('class_projects').insert(fields).select('id').single())) as { id: string }).id
+  // team: the list given is the whole team
+  const ids = members.map((m) => m.student_id)
+  let gone = supabase.from('class_project_members').delete().eq('project_id', id)
+  if (ids.length) gone = gone.not('student_id', 'in', `(${ids.join(',')})`)
+  await ok(gone)
+  if (members.length) await ok(supabase.from('class_project_members').upsert(members.map((m) => ({ ...m, project_id: id }))))
+  // stages: a removed stage first loses its date, which archives its calendar event
+  const old = (await ok(supabase.from('class_project_stages').select('id').eq('project_id', id))) as { id: string }[]
+  for (const s of old.filter((o) => !stages.some((x) => x.id === o.id))) {
+    await ok(supabase.from('class_project_stages').update({ due_on: null }).eq('id', s.id))
+    await ok(supabase.from('class_project_stages').delete().eq('id', s.id))
+  }
+  for (const [pos, s] of stages.entries()) {
+    const row = { project_id: id, pos, title: s.title, due_on: s.due_on, responsible: s.responsible }
+    await ok(s.id ? supabase.from('class_project_stages').update(row).eq('id', s.id) : supabase.from('class_project_stages').insert(row))
+  }
+  return id
+}
+export const setProjectStatus = (id: string, status: ProjectStatus, result?: string | null) =>
+  ok(supabase.from('class_projects').update(result === undefined ? { status } : { status, result }).eq('id', id))
+export const setStageDone = (id: string, done: boolean) => ok(supabase.from('class_project_stages').update({ done_at: done ? new Date().toISOString() : null }).eq('id', id))
+export const markStage = (stage: string, done: boolean, note?: string) => rpc('project_mark', { p_stage: stage, p_done: done, p_note: note ?? null })
