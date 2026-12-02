@@ -36,6 +36,7 @@ import Conduct from './screens/Conduct'
 import Mentor from './screens/Mentor'
 import Journal from './screens/Journal'
 import Resources from './screens/Resources'
+import Projects from './screens/Projects'
 import AddUser from './screens/AddUser'
 import Feedback from './screens/Feedback'
 import About from './screens/About'
@@ -148,9 +149,10 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'calendars') screen = <Calendars />
   else if (seg === 'timetable') screen = <Timetable classId={id} />
   // class management moved to RoadMap; students keep their own анкета, calendar and resources here
-  else if (seg === 'class' || seg === 'council' || (me.role !== 'student' && (seg === 'mentor' || seg === 'journal' || seg === 'resources'))) screen = <Moved path={path} />
+  else if (seg === 'class' || seg === 'council' || (me.role !== 'student' && (seg === 'mentor' || seg === 'journal' || seg === 'resources' || seg === 'projects'))) screen = <Moved path={path} />
   else if (seg === 'mentor') screen = <Mentor key={path} studentId={id} classId={new URLSearchParams(path.split('?')[1] ?? '').get('class') ?? undefined} />
   else if (seg === 'resources') screen = <Resources key={path} classId={id} />
+  else if (seg === 'projects') screen = <Projects />
   else if (seg === 'journal') screen = <Journal key={path} classId={id} />
   else if (seg === 'conduct') screen = <Conduct key={path} openNew={path.includes('new=1')} />
   else if (seg === 'dorm') screen = <Dorm key={path} sub={id} arg={path.split('?')[0].split('/')[3]} />
@@ -367,6 +369,7 @@ function SideNav({
       {link('/profile', 'user', tx('Профиль'), active('/profile') && seg !== 'dorm')}
       {me.role === 'student' && me.class && link('/resources', 'book', tx('Сынып ресурстары'), seg === 'resources')}
       {me.role === 'student' && me.class && link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}
+      {me.role === 'student' && me.class && link('/projects', 'flag', tx('Сынып жобалары'), seg === 'projects')}
       {me.role !== 'student' && (
         <>
           {collapsed ? (

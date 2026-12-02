@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.33.0 — 2026-12-03
+
+- «Сынып жобалары» (`screens/Projects.tsx`): a class project has a goal, a team (with roles), ordered stages (date, responsible students) and a result.
+  - Students see their class's projects at `/projects` (sidebar, next to the class calendar) and mark their own part of a stage «Орындадым», with an optional note.
+  - The class teacher and tutor create, edit, finish and archive projects; the same screen with `council` is used by RoadMap. Staff opening `/projects` here are sent to RoadMap.
+  - `api.ts`: `listProjects`, `saveProject` (whole team and stage list), `setProjectStatus`, `setStageDone`, `markStage`.
+- Migration 0096_class_projects (applied):
+  - Tables `class_projects`, `class_project_members`, `class_project_stages`, `class_project_marks`; RLS: council via `class_council`, students read via `class_member` (archived projects hidden).
+  - A stage with a date becomes a class-calendar event «Жоба: …» (`linked_kind = 'project'`), moved and renamed with the stage, «passed» when the stage is done, archived when the date is cleared or the project archived. The event link is set by the database only.
+  - `project_mark(p_stage, p_done, p_note)`: only a team member or a student responsible for the stage marks their own part.
+
 ## 1.32.0 — 2026-12-03
 
 - Conduct notes are an observation system (`lib/conductAreas.ts`): 8 areas — duty, care, academics, digital, self-regulation, relations, interests, other — the actions in each (late, copied, bullying, help, achievement, interest noticed…) and optional recording parameters per area (time off, reason, intent, reaction, role, direction, outcome, level…).
