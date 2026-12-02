@@ -881,7 +881,7 @@ function StudentDossierView({
             </p>
             {d.notes.length > 0 && !hideClosed && (
               <div className="grid gap-2 border-t border-line pt-3">
-                <p className="text-xs font-bold uppercase text-muted">{tx('Сынып кеңесінің жазбалары')}</p>
+                <p className="text-xs font-bold uppercase text-muted">{tx('Ішкі кеңес жазбалары')}</p>
                 {d.notes.map((n) => (
                   <div key={n.id} className="p-3 rounded-lg bg-surface-2 text-sm">
                     <span className="text-xs text-muted block mb-1">
