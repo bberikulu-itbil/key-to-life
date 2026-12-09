@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.34.1 — 2026-12-09
+
+- Timetable clashes (`lib/schedule.ts`): a group lesson shown in several classes (10–11 electives: same subject, teacher, room and time) and a class's parallel groups are no longer clashes. A class clash is now only the same lesson entered twice. On the real timetable this drops the list from 171 lessons to 20.
+- «Кесте редакторы» shows Sunday too (evening etude runs on Sundays).
+
 ## 1.34.0 — 2026-12-09
 
 - «Кесте редакторы» (`/schedule`, admin only; sidebar link):

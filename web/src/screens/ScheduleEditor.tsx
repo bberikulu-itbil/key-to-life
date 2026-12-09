@@ -8,10 +8,10 @@ import { tx } from '../lib/i18n'
 /* «Кесте редакторы» (admin only): the whole school's timetable as a grid by class, teacher or room,
    with clashes (one teacher or room in two places, two lessons of a class at once) marked red. */
 
-const DAYS = [tx('Дүйсенбі'), tx('Сейсенбі'), tx('Сәрсенбі'), tx('Бейсенбі'), tx('Жұма'), tx('Сенбі')]
+const DAYS = [tx('Дүйсенбі'), tx('Сейсенбі'), tx('Сәрсенбі'), tx('Бейсенбі'), tx('Жұма'), tx('Сенбі'), tx('Жексенбі')]
 const BELLS: [string, string][] = [['08:30', '09:15'], ['09:20', '10:05'], ['10:35', '11:20'], ['11:25', '12:10'], ['12:15', '13:00'], ['13:50', '14:35'], ['14:40', '15:25'], ['15:30', '16:15']]
 type By = 'class' | 'teacher' | 'room'
-const WHY = { teacher: tx('мұғалім екі жерде'), room: tx('кабинет бос емес'), class: tx('сыныпта екі сабақ') }
+const WHY = { teacher: tx('мұғалім екі жерде'), room: tx('кабинет бос емес'), class: tx('сыныпта бір сабақ екі рет') }
 type Draft = Partial<Lesson> & { class_id: string; weekday: number; start_time: string; end_time: string }
 
 export default function ScheduleEditor() {
@@ -19,7 +19,7 @@ export default function ScheduleEditor() {
   const classes = useLoad(listClasses, [])
   const staff = useLoad(listStaff, [])
   const [by, setBy] = useState<By>('class')
-  const [wd, setWd] = useState(Math.min(isoDow(today()), 6))
+  const [wd, setWd] = useState(isoDow(today()))
   const [q, setQ] = useState('')
   const [edit, setEdit] = useState<Draft | null>(null)
 
@@ -72,9 +72,9 @@ export default function ScheduleEditor() {
         <Chips label={tx('Көрініс')} value={by} onChange={setBy} items={[['class', tx('Сыныптар')], ['teacher', tx('Мұғалімдер')], ['room', tx('Кабинеттер')]]} />
         <input aria-label={tx('Іздеу')} placeholder={tx('Іздеу')} value={q} onChange={(e) => setQ(e.target.value)} className={`${inputCls} h-10 w-48`} />
       </div>
-      <div role="tablist" aria-label={tx('Апта күні')} className="grid grid-cols-6 gap-1 bg-surface-2 rounded-md p-1">
+      <div role="tablist" aria-label={tx('Апта күні')} className="grid grid-cols-7 gap-1 bg-surface-2 rounded-md p-1">
         {DAYS.map((d, i) => <button key={d} type="button" role="tab" aria-selected={wd === i + 1} onClick={() => setWd(i + 1)}
-          className={`h-10 rounded-sm text-sm font-semibold ${wd === i + 1 ? 'bg-surface shadow-card' : 'text-muted'}`}>{d}</button>)}
+          className={`h-10 rounded-sm text-sm font-semibold ${wd === i + 1 ? 'bg-surface shadow-card' : 'text-muted'}`}><span className="sm:hidden">{d.slice(0, 2)}</span><span className="hidden sm:inline">{d}</span></button>)}
       </div>
 
       <Card className="p-0 overflow-x-auto">
