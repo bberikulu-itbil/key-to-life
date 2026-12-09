@@ -271,3 +271,11 @@ console.log('duty ok')
   assert.deepEqual(withinHour(ls, '09:16').map((l) => l.id), ['b'])
   assert.deepEqual(withinHour(ls, '11:30').map((l) => l.id), [])
 }
+
+// etude «Көшіру»: present/late → present or stays, absent → absent or leaves, excused asked, unmarked skipped
+{
+  const { copyMarks } = await import('./etude')
+  const src = { a: { status: 'present' as const }, b: { status: 'late' as const, late_min: 10 }, c: { status: 'absent' as const }, d: { status: 'excused' as const } }
+  assert.deepEqual(copyMarks(src, 'e2'), { marks: { a: { status: 'present' }, b: { status: 'present' }, c: { status: 'absent' } }, ask: ['d'] })
+  assert.deepEqual(copyMarks(src, 'dorm').marks, { a: { status: 'stays' }, b: { status: 'stays' }, c: { status: 'leaves' } })
+}
