@@ -316,10 +316,11 @@ export const canEditCalendar = (id: string) => rpc<boolean>('can_edit_calendar',
 
 /* ---------- timetable & syllabus ---------- */
 const LESSON = 'id, class_id, weekday, start_time, end_time, subject, teacher_id, teacher_name, room, valid_from, valid_to, teacher:profiles!teacher_id(full_name), class:classes(name)'
-export const listLessons = (f: { classId?: string; teacher?: string }) => {
+export const listLessons = (f: { classId?: string; teacher?: string; teacherName?: string }) => {
   let q = supabase.from('timetable').select(LESSON).order('weekday').order('start_time')
   if (f.classId) q = q.eq('class_id', f.classId)
   if (f.teacher) q = q.eq('teacher_id', f.teacher)
+  if (f.teacherName) q = q.eq('teacher_name', f.teacherName)
   return ok(q) as unknown as Promise<Lesson[]>
 }
 export const addLesson = (row: { class_id: string; weekday: number; start_time: string; end_time: string; subject: string; teacher_id: string | null; teacher_name?: string | null; room: string | null; valid_from?: string | null; valid_to?: string | null }) =>
@@ -341,6 +342,11 @@ export async function roomDay(room: string, date: string): Promise<{ start_time:
   }
   return [...m.values(), ...bs].sort((a, b) => a.start_time.localeCompare(b.start_time))
 }
+/** A teacher's phone (0098): staff of the school can read it, students cannot. */
+export const staffPhone = async (user: string) => ((await ok(supabase.from('staff_phones').select('phone').eq('user_id', user).maybeSingle())) as { phone: string } | null)?.phone ?? null
+export const setStaffPhone = (user: string, phone: string) => phone
+  ? ok(supabase.from('staff_phones').upsert({ user_id: user, phone, updated_at: new Date().toISOString() }))
+  : ok(supabase.from('staff_phones').delete().eq('user_id', user))
 export const updateLesson = (id: string, patch: Partial<Pick<Lesson, 'weekday' | 'start_time' | 'end_time' | 'subject' | 'teacher_id' | 'teacher_name' | 'room' | 'class_id'>>) =>
   ok(supabase.from('timetable').update(patch).eq('id', id))
 /** Links every lesson written with this teacher name to the teacher's account. */

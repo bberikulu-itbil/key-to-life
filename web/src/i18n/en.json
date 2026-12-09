@@ -3593,5 +3593,14 @@
   "сыныпта бір сабақ екі рет": "the same lesson twice for the class",
   "Бұл күні кабинетте": "In this room that day",
   "Кабинет баптаулары": "Room settings",
-  "{0} — баптаулары": "{0} — settings"
+  "{0} — баптаулары": "{0} — settings",
+  "Key To Life-та әлі тіркелмеген": "Not registered in Key To Life yet",
+  "Апталық кестесі ({0} сабақ)": "Weekly timetable ({0} lessons)",
+  "Нөмірді +7 700 000 00 00 түрінде жазыңыз": "Write the number as +7 700 000 00 00",
+  "Сабағы жоқ": "No lessons",
+  "Телефон (тек мұғалімдерге көрінеді)": "Phone (visible to teachers only)",
+  "Хабарлама жазу": "Send a message",
+  "Қазір және келесі бір сағатта": "Now and within the next hour",
+  "Қоңырау": "Call",
+  "Мұғалімнің атын басқанда оның карточкасы ашылады: қазір және келесі бір сағаттағы сабағы, хабарлама жазу. Мұғалімдерге телефоны мен WhatsApp, Telegram батырмалары, админге апталық кестесі де көрінеді.": "Tap a teacher's name to open their card: their lesson now and in the next hour, and a message button. Teachers also see the phone with WhatsApp and Telegram buttons; admins see the weekly timetable."
 }

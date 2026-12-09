@@ -26,3 +26,10 @@ export function clashes(ls: L[]): Map<string, { with: string; why: 'teacher' | '
   }
   return out
 }
+
+/** Lessons going on now or starting within the next hour ("HH:MM" strings compare as times). */
+export function withinHour<T extends { start_time: string; end_time: string }>(ls: T[], now: string): T[] {
+  const [h, m] = now.split(':').map(Number)
+  const later = `${String(Math.min(h + 1, 23)).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+  return ls.filter((l) => l.start_time.slice(0, 5) < later && l.end_time.slice(0, 5) > now).sort((a, b) => a.start_time.localeCompare(b.start_time))
+}

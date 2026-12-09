@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { addLesson, errText, linkTeacherName, listClasses, listLessons, listResources, listStaff, removeLesson, updateLesson, updateRoom, type Lesson, type Resource, type RoomMode } from '../lib/api'
 import { RoomSettings } from './Bookings'
+import TeacherCard from '../components/TeacherCard'
 
 const MODE: Record<RoomMode, string> = { open: tx('Брондауға ашық'), request: tx('Өтінішпен'), closed: tx('Жабық бөлме') }
 import { clashes, roomKey, teacherKey } from '../lib/schedule'
@@ -23,6 +24,7 @@ export default function ScheduleEditor() {
   const staff = useLoad(listStaff, [])
   const rooms = useLoad(listResources, [])
   const [room, setRoom] = useState<Resource | null>(null)
+  const [teacher, setTeacher] = useState<{ id: string | null; name: string } | null>(null)
   const [by, setBy] = useState<By>('class')
   const [wd, setWd] = useState(isoDow(today()))
   const [q, setQ] = useState('')
@@ -98,7 +100,9 @@ export default function ScheduleEditor() {
               {shown.map((r) => (
                 <tr key={r.key} className="border-t border-line">
                   <th scope="row" className="sticky left-0 bg-surface text-left px-3 py-2 font-semibold whitespace-nowrap align-top">
-                    {r.label}
+                    {by === 'teacher' ? (
+                      <button type="button" className="text-left underline decoration-dotted underline-offset-4" onClick={() => { const l = day.find((x) => teacherKey(x) === r.key) ?? all.find((x) => teacherKey(x) === r.key); setTeacher({ id: l?.teacher_id ?? null, name: r.label }) }}>{r.label}</button>
+                    ) : r.label}
                     {by === 'room' && res.get(r.key) && <RoomTools r={res.get(r.key)!} name={(id) => staff.data!.find((s) => s.id === id)?.full_name ?? '—'} onEdit={() => setRoom(res.get(r.key)!)} reload={rooms.reload} />}
                   </th>
                   {slots.map((s) => {
@@ -128,6 +132,7 @@ export default function ScheduleEditor() {
 
       {unlinked.length > 0 && <LinkTeachers names={unlinked} staff={staff.data} onDone={lessons.reload} />}
 
+      {teacher && <TeacherCard id={teacher.id} name={teacher.name} onClose={() => setTeacher(null)} />}
       {room && <Sheet title={room.name} onClose={() => setRoom(null)}><RoomSettings r={room} onDone={() => { setRoom(null); rooms.reload() }} /></Sheet>}
       {edit && (
         <Sheet title={edit.id ? tx('Сабақты өңдеу') : tx('Сабақ қосу')} onClose={() => setEdit(null)}>
