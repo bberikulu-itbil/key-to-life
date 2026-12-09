@@ -3602,5 +3602,9 @@
   "Хабарлама жазу": "Mesaj yaz",
   "Қазір және келесі бір сағатта": "Şimdi ve sonraki bir saat içinde",
   "Қоңырау": "Ara",
-  "Мұғалімнің атын басқанда оның карточкасы ашылады: қазір және келесі бір сағаттағы сабағы, хабарлама жазу. Мұғалімдерге телефоны мен WhatsApp, Telegram батырмалары, админге апталық кестесі де көрінеді.": "Öğretmenin adına dokununca kartı açılır: şimdiki ve bir saat içindeki dersi, mesaj butonu. Öğretmenler telefonu ve WhatsApp, Telegram butonlarını, yöneticiler haftalık programı da görür."
+  "Мұғалімнің атын басқанда оның карточкасы ашылады: қазір және келесі бір сағаттағы сабағы, хабарлама жазу. Мұғалімдерге телефоны мен WhatsApp, Telegram батырмалары, админге апталық кестесі де көрінеді.": "Öğretmenin adına dokununca kartı açılır: şimdiki ve bir saat içindeki dersi, mesaj butonu. Öğretmenler telefonu ve WhatsApp, Telegram butonlarını, yöneticiler haftalık programı da görür.",
+  "{0} мин дейін": "{0} dk’ya kadar",
+  "Кабинет ережелері": "Derslik kuralları",
+  "Шектеу": "Sınırlar",
+  "күніне {0} рет": "günde {0} kez"
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.35.1 — 2026-12-09
+
+- «Кесте редакторы»: room rules are a separate tab, «Кабинет ережелері». It is one table of every room with:
+  - booking mode as icon buttons, saved at once;
+  - responsible people;
+  - the rule text;
+  - limits;
+  - an edit button that opens the full room settings.
+- «Кабинеттер» is now only the room timetable grid.
+
 ## 1.35.0 — 2026-12-09
 
 - Teacher card (`components/TeacherCard.tsx`), opened by tapping a teacher's name in «Сабақ кестесі» and in «Кесте редакторы» → «Мұғалімдер». It shows:

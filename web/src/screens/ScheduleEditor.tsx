@@ -14,7 +14,7 @@ import { tx } from '../lib/i18n'
 
 const DAYS = [tx('Дүйсенбі'), tx('Сейсенбі'), tx('Сәрсенбі'), tx('Бейсенбі'), tx('Жұма'), tx('Сенбі'), tx('Жексенбі')]
 const BELLS: [string, string][] = [['08:30', '09:15'], ['09:20', '10:05'], ['10:35', '11:20'], ['11:25', '12:10'], ['12:15', '13:00'], ['13:50', '14:35'], ['14:40', '15:25'], ['15:30', '16:15']]
-type By = 'class' | 'teacher' | 'room'
+type By = 'class' | 'teacher' | 'room' | 'rules'
 const WHY = { teacher: tx('мұғалім екі жерде'), room: tx('кабинет бос емес'), class: tx('сыныпта бір сабақ екі рет') }
 type Draft = Partial<Lesson> & { class_id: string; weekday: number; start_time: string; end_time: string }
 
@@ -50,7 +50,6 @@ export default function ScheduleEditor() {
     ? classes.data.map((c) => ({ key: c.id, label: c.name }))
     : [...new Map(all.map((l) => (by === 'teacher' ? [teacherKey(l), teacherName(l)] : [roomKey(l), l.room?.trim() ?? '']) as [string | null, string])
       .filter(([k]) => k)).entries()].map(([key, label]) => ({ key: key!, label })).sort((a, b) => a.label.localeCompare(b.label, 'kk', { numeric: true }))
-  const res = new Map((rooms.data ?? []).map((x) => [x.name.trim().toLowerCase(), x]))
   if (by === 'room') for (const x of rooms.data ?? []) if (x.active && !rows.some((r) => r.key === x.name.trim().toLowerCase())) rows.push({ key: x.name.trim().toLowerCase(), label: x.name })
   if (by === 'room') rows.sort((a, b) => a.label.localeCompare(b.label, 'kk', { numeric: true }))
   const shown = rows.filter((r) => !q || r.label.toLowerCase().includes(q.toLowerCase()))
@@ -79,9 +78,13 @@ export default function ScheduleEditor() {
       ) : <p className="text-sm text-success">{tx('Қақтығыс жоқ: әр мұғалім мен кабинет бір уақытта бір жерде.')}</p>}
 
       <div className="flex flex-wrap gap-2 items-center">
-        <Chips label={tx('Көрініс')} value={by} onChange={setBy} items={[['class', tx('Сыныптар')], ['teacher', tx('Мұғалімдер')], ['room', tx('Кабинеттер')]]} />
+        <Chips label={tx('Көрініс')} value={by} onChange={setBy} items={[['class', tx('Сыныптар')], ['teacher', tx('Мұғалімдер')], ['room', tx('Кабинеттер')], ['rules', tx('Кабинет ережелері')]]} />
         <input aria-label={tx('Іздеу')} placeholder={tx('Іздеу')} value={q} onChange={(e) => setQ(e.target.value)} className={`${inputCls} h-10 w-48`} />
       </div>
+      {by === 'rules' ? (
+        <RulesTable rooms={(rooms.data ?? []).filter((x) => !q || `${x.name} ${x.title ?? ''}`.toLowerCase().includes(q.toLowerCase()))}
+          name={(id) => staff.data!.find((s) => s.id === id)?.full_name ?? '—'} onEdit={setRoom} reload={rooms.reload} />
+      ) : <>
       <div role="tablist" aria-label={tx('Апта күні')} className="grid grid-cols-7 gap-1 bg-surface-2 rounded-md p-1">
         {DAYS.map((d, i) => <button key={d} type="button" role="tab" aria-selected={wd === i + 1} onClick={() => setWd(i + 1)}
           className={`h-10 rounded-sm text-sm font-semibold ${wd === i + 1 ? 'bg-surface shadow-card' : 'text-muted'}`}><span className="sm:hidden">{d.slice(0, 2)}</span><span className="hidden sm:inline">{d}</span></button>)}
@@ -103,7 +106,6 @@ export default function ScheduleEditor() {
                     {by === 'teacher' ? (
                       <button type="button" className="text-left underline decoration-dotted underline-offset-4" onClick={() => { const l = day.find((x) => teacherKey(x) === r.key) ?? all.find((x) => teacherKey(x) === r.key); setTeacher({ id: l?.teacher_id ?? null, name: r.label }) }}>{r.label}</button>
                     ) : r.label}
-                    {by === 'room' && res.get(r.key) && <RoomTools r={res.get(r.key)!} name={(id) => staff.data!.find((s) => s.id === id)?.full_name ?? '—'} onEdit={() => setRoom(res.get(r.key)!)} reload={rooms.reload} />}
                   </th>
                   {slots.map((s) => {
                     const here = day.filter((l) => rowOf(l) === r.key && inSlot(l, s))
@@ -129,6 +131,8 @@ export default function ScheduleEditor() {
           </table>
         )}
       </Card>
+
+      </>}
 
       {unlinked.length > 0 && <LinkTeachers names={unlinked} staff={staff.data} onDone={lessons.reload} />}
 
@@ -236,10 +240,41 @@ function LinkTeachers({ names, staff, onDone }: { names: string[]; staff: { id: 
 
 const MODE_ICON: [RoomMode, 'check' | 'inbox' | 'lock'][] = [['open', 'check'], ['request', 'inbox'], ['closed', 'lock']]
 
-/** Room view: booking mode as three icon buttons, the responsible people, and the full room settings. */
-function RoomTools({ r, name, onEdit, reload }: { r: Resource; name: (id: string) => string; onEdit: () => void; reload: () => void }) {
+/** «Кабинет ережелері»: every room in one table — booking mode (icon buttons, saved at once), responsible people, rule, limits. */
+function RulesTable({ rooms, name, onEdit, reload }: { rooms: Resource[]; name: (id: string) => string; onEdit: (r: Resource) => void; reload: () => void }) {
+  return (
+    <Card className="p-0 overflow-x-auto">
+      {!rooms.length ? <Empty title={tx('Ештеңе табылмады')} /> : (
+        <table className="text-sm border-collapse min-w-full">
+          <thead>
+            <tr className="bg-surface-2 text-left">
+              <th className="px-3 py-2">{tx('Кабинет')}</th><th className="px-3 py-2">{tx('Брондау режимі')}</th><th className="px-3 py-2">{tx('Жауаптылар')}</th>
+              <th className="px-3 py-2">{tx('Кабинет ережесі')}</th><th className="px-3 py-2">{tx('Шектеу')}</th><th className="px-3 py-2"><span className="sr-only">{tx('Өңдеу')}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rooms.map((r) => {
+              const managers = r.managers.length ? r.managers : [r.manager_id]
+              return (
+                <tr key={r.id} className={`border-t border-line align-top ${r.active ? '' : 'opacity-50'}`}>
+                  <td className="px-3 py-2"><span className="font-semibold">{r.name}</span>{r.title && <span className="block text-xs text-muted">{r.title}</span>}</td>
+                  <td className="px-3 py-2"><ModeButtons r={r} managers={managers} reload={reload} /></td>
+                  <td className="px-3 py-2 text-xs max-w-48">{managers.map(name).join(', ')}</td>
+                  <td className="px-3 py-2 text-xs max-w-72 whitespace-pre-line">{r.rules || <span className="text-muted">—</span>}</td>
+                  <td className="px-3 py-2 text-xs whitespace-nowrap">{[r.max_per_day && tx('күніне {0} рет', r.max_per_day), r.max_minutes && tx('{0} мин дейін', r.max_minutes)].filter(Boolean).join(', ') || <span className="text-muted">—</span>}</td>
+                  <td className="px-2 py-2"><button type="button" onClick={() => onEdit(r)} title={tx('Кабинет баптаулары')} aria-label={tx('{0} — баптаулары', r.name)} className="size-9 grid place-items-center rounded-sm bg-surface-2 text-muted"><Icon n="edit" size={16} /></button></td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+    </Card>
+  )
+}
+
+function ModeButtons({ r, managers, reload }: { r: Resource; managers: string[]; reload: () => void }) {
   const [busy, setBusy] = useState(false)
-  const managers = r.managers.length ? r.managers : [r.manager_id]
   const setMode = async (mode: RoomMode) => {
     if (mode === r.mode) return
     setBusy(true)
@@ -250,18 +285,13 @@ function RoomTools({ r, name, onEdit, reload }: { r: Resource; name: (id: string
     } catch (e) { toast(errText(e)) } finally { setBusy(false) }
   }
   return (
-    <div className="grid gap-1 mt-1 font-normal">
-      <div role="group" aria-label={tx('Брондау режимі')} className="flex gap-1">
-        {MODE_ICON.map(([m, ic]) => (
-          <button key={m} type="button" disabled={busy} aria-pressed={r.mode === m} title={MODE[m]} aria-label={MODE[m]} onClick={() => setMode(m)}
-            className={`size-8 grid place-items-center rounded-sm ${r.mode === m ? (m === 'closed' ? 'bg-danger text-white' : m === 'request' ? 'bg-warning text-white' : 'bg-success text-white') : 'bg-surface-2 text-muted'}`}>
-            <Icon n={ic} size={16} />
-          </button>
-        ))}
-        <button type="button" onClick={onEdit} title={tx('Кабинет баптаулары')} aria-label={tx('{0} — баптаулары', r.name)} className="size-8 grid place-items-center rounded-sm bg-surface-2 text-muted"><Icon n="edit" size={16} /></button>
-      </div>
-      <span className="text-xs text-muted max-w-40 truncate" title={managers.map(name).join(', ')}>{managers.map(name).join(', ')}</span>
-      {r.rules && <span className="text-xs max-w-40 truncate" title={r.rules}>📋 {r.rules}</span>}
+    <div role="group" aria-label={tx('Брондау режимі')} className="flex gap-1">
+      {MODE_ICON.map(([m, ic]) => (
+        <button key={m} type="button" disabled={busy} aria-pressed={r.mode === m} title={MODE[m]} aria-label={`${r.name}: ${MODE[m]}`} onClick={() => setMode(m)}
+          className={`size-9 grid place-items-center rounded-sm ${r.mode === m ? (m === 'closed' ? 'bg-danger text-white' : m === 'request' ? 'bg-warning text-white' : 'bg-success text-white') : 'bg-surface-2 text-muted'}`}>
+          <Icon n={ic} size={16} />
+        </button>
+      ))}
     </div>
   )
 }

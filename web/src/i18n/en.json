@@ -3602,5 +3602,9 @@
   "Хабарлама жазу": "Send a message",
   "Қазір және келесі бір сағатта": "Now and within the next hour",
   "Қоңырау": "Call",
-  "Мұғалімнің атын басқанда оның карточкасы ашылады: қазір және келесі бір сағаттағы сабағы, хабарлама жазу. Мұғалімдерге телефоны мен WhatsApp, Telegram батырмалары, админге апталық кестесі де көрінеді.": "Tap a teacher's name to open their card: their lesson now and in the next hour, and a message button. Teachers also see the phone with WhatsApp and Telegram buttons; admins see the weekly timetable."
+  "Мұғалімнің атын басқанда оның карточкасы ашылады: қазір және келесі бір сағаттағы сабағы, хабарлама жазу. Мұғалімдерге телефоны мен WhatsApp, Telegram батырмалары, админге апталық кестесі де көрінеді.": "Tap a teacher's name to open their card: their lesson now and in the next hour, and a message button. Teachers also see the phone with WhatsApp and Telegram buttons; admins see the weekly timetable.",
+  "{0} мин дейін": "up to {0} min",
+  "Кабинет ережелері": "Room rules",
+  "Шектеу": "Limits",
+  "күніне {0} рет": "{0} times a day"
 }
