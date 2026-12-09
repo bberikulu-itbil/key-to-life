@@ -243,3 +243,20 @@ assert.equal(dutyWeek('2026-12-07', '2026-11-23'), 3)
 assert.equal(dutyWeek('2026-12-14', '2026-11-23'), 1)
 assert.equal(dutyWeek('2026-11-16', '2026-11-23'), 3)
 console.log('duty ok')
+
+// timetable clashes: same teacher or room at overlapping times in different classes; two lessons of one class at once
+{
+  const { clashes } = await import('./schedule')
+  const l = (id: string, cls: string, start: string, end: string, t: string | null, room: string | null, wd = 1) =>
+    ({ id, class_id: cls, weekday: wd, start_time: start, end_time: end, teacher_id: null, teacher_name: t, room })
+  const c = clashes([
+    l('a', '7A', '08:30', '09:15', 'Ахметова А.', '204'), l('b', '7B', '08:30', '09:15', 'ахметова а. ', '205'),   // same teacher
+    l('c', '8A', '09:00', '09:45', 'Бек Б.', '204 каб.'),                                                           // room 204 overlaps a
+    l('d', '7A', '09:20', '10:05', 'Бек Б.', '204'),                                                                // touches nothing at 09:15
+    l('e', '7A', '09:30', '10:00', null, null), l('f', '9A', '08:30', '09:15', 'Ахметова А.', '204', 2),           // class double; other day
+  ])
+  assert.deepEqual(c.get('a')?.map((x) => x.why).sort(), ['room', 'teacher'])
+  assert.deepEqual(c.get('b'), [{ with: 'a', why: 'teacher' }])
+  assert.deepEqual(c.get('d'), [{ with: 'c', why: 'teacher' }, { with: 'c', why: 'room' }, { with: 'e', why: 'class' }])
+  assert.equal(c.has('f'), false)
+}

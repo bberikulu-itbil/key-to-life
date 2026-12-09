@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.34.0 — 2026-12-09
+
+- «Кесте редакторы» (`/schedule`, admin only; sidebar link):
+  - The whole school timetable as a grid: rows are classes, teachers or rooms; columns are the bell slots of the chosen day.
+  - Clashes are marked red and listed at the top: a teacher or a room in two places at once, or two lessons of one class at the same time.
+  - Click a lesson to edit or delete it; click an empty class cell to add a lesson. The form warns about a clash before saving.
+  - Lessons with only a teacher's name can be linked to the teacher's account; the account is suggested by surname.
+  - `lib/schedule.ts` (`clashes`, with a test in `time.test.ts`); `api.ts`: `updateLesson`, `linkTeacherName`.
+- No migration: the existing RLS (`can_edit_timetable`) already lets admins edit every class.
+
 ## 1.33.0 — 2026-12-03
 
 - «Сынып жобалары» (`screens/Projects.tsx`): a class project has a goal, a team (with roles), ordered stages (date, responsible students) and a result.

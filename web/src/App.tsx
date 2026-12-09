@@ -37,6 +37,7 @@ import Mentor from './screens/Mentor'
 import Journal from './screens/Journal'
 import Resources from './screens/Resources'
 import Projects from './screens/Projects'
+import ScheduleEditor from './screens/ScheduleEditor'
 import AddUser from './screens/AddUser'
 import Feedback from './screens/Feedback'
 import About from './screens/About'
@@ -172,6 +173,7 @@ function Shell({ me }: { me: Me }) {
       className="h-12 rounded-md bg-accent-soft text-accent font-semibold inline-flex items-center justify-center gap-2"><Icon n="chat" size={20} />{tx('Асхана туралы пікір жазу')}</a></div>
   else if (seg === 'feedback') screen = <Feedback />
   else if (seg === 'registrations') screen = <Registrations />
+  else if (seg === 'schedule' && me.role === 'admin') screen = <ScheduleEditor />
   else if (seg === 'surveys' && id === 'new') screen = <SurveyNew />
   else if (seg === 'surveys' && id?.startsWith('try-')) screen = <SurveyTry type={id.slice(4)} />
   else if (seg === 'surveys' && id) screen = <SurveyView key={id} id={id} />
@@ -190,7 +192,7 @@ function Shell({ me }: { me: Me }) {
     <Ctx.Provider value={{ me, refreshBadge }}>
       <SideNav me={me} seg={seg} active={active} badge={badge} onPlus={() => setSheet('menu')} collapsed={collapsed} onToggleCollapse={toggleCollapse} />
       <div className={`min-h-dvh pb-[calc(80px+env(safe-area-inset-bottom))] lg:pb-8 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-72'} transition-[padding] duration-200`}>
-        <main className={`mx-auto ${['council', 'mentor', 'journal', 'resources', 'calendars', 'class', 'hub'].includes(seg) ? (collapsed ? 'max-w-[640px] lg:max-w-[1380px]' : 'max-w-[640px] lg:max-w-[1140px]') : 'max-w-[640px]'} pt-[max(8px,env(safe-area-inset-top))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]`}>{screen}</main>
+        <main className={`mx-auto ${['council', 'mentor', 'journal', 'resources', 'calendars', 'class', 'hub', 'schedule'].includes(seg) ? (collapsed ? 'max-w-[640px] lg:max-w-[1380px]' : 'max-w-[640px] lg:max-w-[1140px]') : 'max-w-[640px]'} pt-[max(8px,env(safe-area-inset-top))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]`}>{screen}</main>
       </div>
       <nav aria-label={tx('Негізгі мәзір')} className="print:hidden lg:hidden fixed inset-x-0 bottom-0 z-30 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto max-w-[640px] grid grid-cols-5 h-16 items-center">
@@ -367,6 +369,7 @@ function SideNav({
       {link('/plan', 'clock', tx('Жоспар'), active('/plan'))}
       {link('/chats', 'chat', tx('Чаттар'), active('/chats'), chatBadge)}
       {link('/profile', 'user', tx('Профиль'), active('/profile') && seg !== 'dorm')}
+      {me.role === 'admin' && link('/schedule', 'clock', tx('Кесте редакторы'), seg === 'schedule')}
       {me.role === 'student' && me.class && link('/resources', 'book', tx('Сынып ресурстары'), seg === 'resources')}
       {me.role === 'student' && me.class && link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}
       {me.role === 'student' && me.class && link('/projects', 'flag', tx('Сынып жобалары'), seg === 'projects')}
