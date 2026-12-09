@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.36.0 — 2026-12-09
+
+- «Этюд түгендеу» (`/etude`, for all staff; sidebar link). Built from the design canvas boards Etude, EtudeDorm and EtudeCopy.
+  - Pick a class and a date; the default class is the one you are tutor or class teacher of.
+  - Tabs: Этюд-1, Этюд-2, Жатақхана.
+  - The evening duty tutor is marked «Бар», «Жоқ» or «Орнында басқа» (with who sat in).
+  - «Барлығын белгілеу» marks everyone at once.
+  - Each student has icon buttons: Келді / Келмеді / Себепті / Кешікті, or Қалады / Қалмайды in the dorm tab. Late has 5 and 10 min chips and a typed number; excused has a reason.
+  - «Көшіру» carries one tab's marks to the others (`copyMarks` in `lib/etude.ts`, with a test): present/late → present, stays; absent → absent, leaves; for excused students the person chooses each time; unmarked students are skipped.
+  - «Сақтау» saves. The last change and who made it are shown; anyone on the staff can correct the marks.
+- Migration 0099_etude_marks (applied): `etude_marks` (per student, per session, per day) and `etude_tutor` (per class, per day). Any staff member of the school reads and writes; students cannot.
+
 ## 1.35.1 — 2026-12-09
 
 - «Кесте редакторы»: room rules are a separate tab, «Кабинет ережелері». It is one table of every room with:

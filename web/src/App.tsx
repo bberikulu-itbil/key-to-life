@@ -38,6 +38,7 @@ import Journal from './screens/Journal'
 import Resources from './screens/Resources'
 import Projects from './screens/Projects'
 import ScheduleEditor from './screens/ScheduleEditor'
+import Etude from './screens/Etude'
 import AddUser from './screens/AddUser'
 import Feedback from './screens/Feedback'
 import About from './screens/About'
@@ -174,6 +175,7 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'feedback') screen = <Feedback />
   else if (seg === 'registrations') screen = <Registrations />
   else if (seg === 'schedule' && me.role === 'admin') screen = <ScheduleEditor />
+  else if (seg === 'etude' && me.role !== 'student') screen = <Etude />
   else if (seg === 'surveys' && id === 'new') screen = <SurveyNew />
   else if (seg === 'surveys' && id?.startsWith('try-')) screen = <SurveyTry type={id.slice(4)} />
   else if (seg === 'surveys' && id) screen = <SurveyView key={id} id={id} />
@@ -369,6 +371,7 @@ function SideNav({
       {link('/plan', 'clock', tx('Жоспар'), active('/plan'))}
       {link('/chats', 'chat', tx('Чаттар'), active('/chats'), chatBadge)}
       {link('/profile', 'user', tx('Профиль'), active('/profile') && seg !== 'dorm')}
+      {me.role !== 'student' && link('/etude', 'check', tx('Этюд түгендеу'), seg === 'etude')}
       {me.role === 'admin' && link('/schedule', 'clock', tx('Кесте редакторы'), seg === 'schedule')}
       {me.role === 'student' && me.class && link('/resources', 'book', tx('Сынып ресурстары'), seg === 'resources')}
       {me.role === 'student' && me.class && link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}

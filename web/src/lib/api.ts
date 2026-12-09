@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Extra, TimeSlot } from './time'
 import { iso } from './time'
 import { tx, type Lang } from './i18n'
+import type { EtudeMark, EtudeStatus, Session } from './etude'
 import type { RoadmapGoal, RoadmapHabit, RoadmapTask, StudentRoadmap } from './mentor'
 
 export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
@@ -1473,3 +1474,19 @@ export const setProjectStatus = (id: string, status: ProjectStatus, result?: str
   ok(supabase.from('class_projects').update(result === undefined ? { status } : { status, result }).eq('id', id))
 export const setStageDone = (id: string, done: boolean) => ok(supabase.from('class_project_stages').update({ done_at: done ? new Date().toISOString() : null }).eq('id', id))
 export const markStage = (stage: string, done: boolean, note?: string) => rpc('project_mark', { p_stage: stage, p_done: done, p_note: note ?? null })
+
+/* ---------- evening etude roll call (0099) ---------- */
+export type EtudeRow = { session: Session; student_id: string; status: EtudeStatus; late_min: number | null; reason: string | null; marked_at: string; by: { full_name: string } | null }
+export type EtudeTutor = { status: 'present' | 'absent' | 'other'; substitute: string | null; marked_at: string; by: { full_name: string } | null }
+export const etudeDay = async (date: string, classId: string, students: string[]) => {
+  const [marks, tutor] = await Promise.all([
+    students.length ? ok(supabase.from('etude_marks').select('session, student_id, status, late_min, reason, marked_at, by:profiles!marked_by(full_name)').eq('on_date', date).in('student_id', students)) as unknown as Promise<EtudeRow[]> : Promise.resolve([] as EtudeRow[]),
+    ok(supabase.from('etude_tutor').select('status, substitute, marked_at, by:profiles!marked_by(full_name)').eq('on_date', date).eq('class_id', classId).maybeSingle()) as unknown as Promise<EtudeTutor | null>,
+  ])
+  return { marks, tutor }
+}
+export const saveEtude = (date: string, session: Session, marks: Record<string, EtudeMark>, by: string) => ok(supabase.from('etude_marks').upsert(
+  Object.entries(marks).map(([student_id, m]) => ({ on_date: date, session, student_id, status: m.status, late_min: m.status === 'late' ? m.late_min ?? null : null,
+    reason: m.status === 'excused' ? m.reason?.trim() || null : null, marked_by: by, marked_at: new Date().toISOString() }))))
+export const saveEtudeTutor = (date: string, classId: string, status: EtudeTutor['status'], substitute: string, by: string) =>
+  ok(supabase.from('etude_tutor').upsert({ on_date: date, class_id: classId, status, substitute: status === 'other' ? substitute.trim() || null : null, marked_by: by, marked_at: new Date().toISOString() }))
