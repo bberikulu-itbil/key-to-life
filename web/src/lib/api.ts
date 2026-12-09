@@ -1490,3 +1490,11 @@ export const saveEtude = (date: string, session: Session, marks: Record<string, 
     reason: m.status === 'excused' ? m.reason?.trim() || null : null, marked_by: by, marked_at: new Date().toISOString() }))))
 export const saveEtudeTutor = (date: string, classId: string, status: EtudeTutor['status'], substitute: string, by: string) =>
   ok(supabase.from('etude_tutor').upsert({ on_date: date, class_id: classId, status, substitute: status === 'other' ? substitute.trim() || null : null, marked_by: by, marked_at: new Date().toISOString() }))
+
+/* ---------- lesson roll call (0100) ---------- */
+export const lessonById = async (id: string) => (await ok(supabase.from('timetable').select(LESSON).eq('id', id).maybeSingle())) as unknown as Lesson | null
+export const lessonMarks = (lesson: string, date: string) =>
+  ok(supabase.from('lesson_marks').select('student_id, status, late_min, reason, marked_at, by:profiles!marked_by(full_name)').eq('lesson_id', lesson).eq('on_date', date)) as unknown as Promise<{ student_id: string; status: EtudeStatus; late_min: number | null; reason: string | null; marked_at: string; by: { full_name: string } | null }[]>
+export const saveLessonMarks = (lesson: string, date: string, marks: Record<string, EtudeMark>, by: string) => ok(supabase.from('lesson_marks').upsert(
+  Object.entries(marks).map(([student_id, m]) => ({ on_date: date, lesson_id: lesson, student_id, status: m.status, late_min: m.status === 'late' ? m.late_min ?? null : null,
+    reason: m.status === 'excused' ? m.reason?.trim() || null : null, marked_by: by, marked_at: new Date().toISOString() }))))

@@ -1,34 +1,17 @@
 import { useEffect, useState } from 'react'
 import { classStudents, errText, etudeDay, listClasses, saveEtude, saveEtudeTutor, type EtudeTutor } from '../lib/api'
-import { copyMarks, type EtudeStatus, type EtudeMark, type Session } from '../lib/etude'
+import { ST, copyMarks, type EtudeStatus, type EtudeMark, type Session } from '../lib/etude'
 import { fmtDate, today } from '../lib/time'
 import { useMe } from '../App'
 import { Button, Empty, PageHead, Sheet, Skeleton, inputCls, toast, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
+import RollRows, { Ic } from '../components/RollRows'
 
 /* «Этюд түгендеу»: the evening tutor or the duty teacher marks Этюд-1, Этюд-2 and who stays in the dorm tonight.
    Any staff member can correct it; «Көшіру» carries one tab's marks to the others. */
 
-const SESSIONS: [Session, string][] = [['e1', tx('Этюд-1')], ['e2', tx('Этюд-2')], ['dorm', tx('Жатақхана')]]
-const P = {
-  ok: <path d="M5 12.5l4.5 4.5L19 7" />, no: <path d="M6 6l12 12M18 6 6 18" />,
-  exc: <><path d="M6 3h9l4 4v14H6z" /><path d="M9.5 12h6M9.5 16h4" /></>, late: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
-  stay: <><path d="M4 11l8-7 8 7" /><path d="M6 10v10h12V10" /></>, go: <><path d="M14 4h5v16h-5" /><path d="M10 8l-4 4 4 4M6 12h9" /></>,
-  copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>,
-}
-const Ic = ({ p, size = 20 }: { p: keyof typeof P; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[p]}</svg>
-)
-// status → icon, label and colour classes (selected / idle)
-const ST: Record<EtudeStatus, [keyof typeof P, string, string, string]> = {
-  present: ['ok', tx('Келді'), 'bg-success text-white border-success', 'text-success'],
-  absent: ['no', tx('Келмеді'), 'bg-danger text-white border-danger', 'text-danger'],
-  excused: ['exc', tx('Себепті'), 'bg-accent text-on-accent border-accent', 'text-accent'],
-  late: ['late', tx('Кешікті'), 'bg-warning text-white border-warning', 'text-warning'],
-  stays: ['stay', tx('Қалады'), 'bg-success text-white border-success', 'text-success'],
-  leaves: ['go', tx('Қалмайды'), 'bg-danger text-white border-danger', 'text-danger'],
-}
 const OPTIONS: Record<Session, EtudeStatus[]> = { e1: ['present', 'absent', 'excused', 'late'], e2: ['present', 'absent', 'excused', 'late'], dorm: ['stays', 'leaves'] }
+const SESSIONS: [Session, string][] = [['e1', tx('Этюд-1')], ['e2', tx('Этюд-2')], ['dorm', tx('Жатақхана')]]
 
 export default function Etude() {
   const { me } = useMe()
@@ -114,34 +97,7 @@ export default function Etude() {
       </div>
 
       {students.loading && !students.data ? <Skeleton /> : !list.length ? <Empty title={tx('Сыныпта оқушы жоқ')} /> : (
-        <ul className="rounded-md bg-surface shadow-card divide-y divide-line">
-          {list.map((x) => {
-            const m = cur[x.id]
-            return (
-              <li key={x.id} className="px-3 py-2 grid gap-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="flex-1 min-w-0 truncate font-medium">{x.full_name}</span>
-                  {OPTIONS[tab].map((s) => (
-                    <button key={s} type="button" aria-pressed={m?.status === s} aria-label={`${x.full_name}: ${ST[s][1]}`} title={ST[s][1]}
-                      onClick={() => set(x.id, m?.status === s ? null : { status: s, late_min: s === 'late' ? m?.late_min ?? 5 : null, reason: m?.reason ?? null })}
-                      className={`size-11 grid place-items-center rounded-sm border ${m?.status === s ? ST[s][2] : `border-line ${ST[s][3]}`}`}><Ic p={ST[s][0]} /></button>
-                  ))}
-                </div>
-                {m?.status === 'late' && (
-                  <div className="flex items-center gap-1.5">
-                    {[5, 10].map((n) => <button key={n} type="button" aria-pressed={m.late_min === n} onClick={() => set(x.id, { ...m, late_min: n })}
-                      className={`h-8 px-3 rounded-full text-sm font-semibold border border-warning ${m.late_min === n ? 'bg-warning text-white' : 'text-warning'}`}>{tx('{0} мин', n)}</button>)}
-                    <input inputMode="numeric" aria-label={tx('{0}: неше минут кешікті', x.full_name)} value={m.late_min && ![5, 10].includes(m.late_min) ? m.late_min : ''} placeholder="__"
-                      onChange={(e) => { const n = Math.min(120, +e.target.value.replace(/\D/g, '') || 0); set(x.id, { ...m, late_min: n || null }) }} className={`${inputCls} h-8 w-16 text-center`} />
-                    <span className="text-sm text-muted">{tx('мин')}</span>
-                  </div>
-                )}
-                {m?.status === 'excused' && <input aria-label={tx('{0}: себебі', x.full_name)} placeholder={tx('Себебі')} value={m.reason ?? ''} maxLength={200}
-                  onChange={(e) => set(x.id, { ...m, reason: e.target.value })} className={`${inputCls} h-9`} />}
-              </li>
-            )
-          })}
-        </ul>
+        <RollRows students={list} marks={cur} options={OPTIONS[tab]} onChange={set} />
       )}
 
       <div className="fixed inset-x-0 bottom-0 z-20 bg-surface border-t border-line px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
