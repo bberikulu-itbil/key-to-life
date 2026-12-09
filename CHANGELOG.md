@@ -5,6 +5,10 @@
 - Timetable clashes (`lib/schedule.ts`): a group lesson shown in several classes (10–11 electives: same subject, teacher, room and time) and a class's parallel groups are no longer clashes. A class clash is now only the same lesson entered twice. On the real timetable this drops the list from 171 lessons to 20.
 - «Кесте редакторы» shows Sunday too (evening etude runs on Sundays).
 - Booking (`Book.tsx`): the chosen room's regular use that day is listed («Бұл күні кабинетте»): its lessons (a group lesson once, with all its classes), etude and olympiad prep. Those times are marked busy. `api.ts`: `roomDay(room, date)`.
+- «Кесте редакторы» → «Кабинеттер»: every room is listed, even one with no lessons. Under each room name are:
+  - three icon buttons for the booking mode (✓ ашық, inbox өтінішпен, lock жабық), which save at once;
+  - the responsible people and the room rule;
+  - an edit button that opens the full room settings (responsible people, rule, limits, hours). `Bookings.tsx` exports `RoomSettings`; it calls the existing `update_room`.
 - Migration 0097_room_blocks (applied): regular room use that is not a class lesson. Deputies and admins write it; everyone in the school reads it. Filled with olympiad prep in 407, 305, 306, 209, 113, 114, 208, 307, 406: Дс–Жм 07:30 and 17:00, Дс–Бс and Жс 21:00.
 
 ## 1.34.0 — 2026-12-09

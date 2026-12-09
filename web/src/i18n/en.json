@@ -3591,5 +3591,7 @@
   "Қақтығыс:": "Clash:",
   "Админге «Кесте редакторы»: бүкіл мектептің сабақ кестесі сыныптар, мұғалімдер және кабинеттер бойынша торда. Бір мұғалім не кабинет бір уақытта екі жерде болса, қызылмен белгіленеді.": "«Timetable editor» for admins: the whole school timetable as a grid by class, teacher and room. A teacher or room in two places at once is marked red.",
   "сыныпта бір сабақ екі рет": "the same lesson twice for the class",
-  "Бұл күні кабинетте": "In this room that day"
+  "Бұл күні кабинетте": "In this room that day",
+  "Кабинет баптаулары": "Room settings",
+  "{0} — баптаулары": "{0} — settings"
 }
