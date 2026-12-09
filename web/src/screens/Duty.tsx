@@ -75,6 +75,10 @@ export default function Duty() {
         </Card>
       )}
 
+      {(onNightNow || canEdit) && (
+        <a href="#/etude" className="h-12 rounded-md bg-accent text-on-accent font-semibold grid place-items-center">{tx('Этюд түгендеу')}</a>
+      )}
+
       <div role="tablist" aria-label={tx('Кезекшілік түрі')} className="grid grid-cols-2 gap-1 bg-surface-2 rounded-md p-1">
         {([['day', tx('Күндізгі'), 'sun'], ['night', tx('Түнгі'), 'clock']] as const).map(([k, l, ic]) => (
           <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); if (k === 'night') setWd(night.weekday) }}

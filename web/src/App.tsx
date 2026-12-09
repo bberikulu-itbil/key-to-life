@@ -371,7 +371,6 @@ function SideNav({
       {link('/plan', 'clock', tx('Жоспар'), active('/plan'))}
       {link('/chats', 'chat', tx('Чаттар'), active('/chats'), chatBadge)}
       {link('/profile', 'user', tx('Профиль'), active('/profile') && seg !== 'dorm')}
-      {me.role !== 'student' && link('/etude', 'check', tx('Этюд түгендеу'), seg === 'etude')}
       {me.role === 'admin' && link('/schedule', 'clock', tx('Кесте редакторы'), seg === 'schedule')}
       {me.role === 'student' && me.class && link('/resources', 'book', tx('Сынып ресурстары'), seg === 'resources')}
       {me.role === 'student' && me.class && link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}

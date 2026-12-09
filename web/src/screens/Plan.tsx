@@ -43,6 +43,7 @@ export default function Plan() {
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold truncate">{tx('Жоспар')}</h1>
           <p className="text-sm text-muted truncate">{tx('Сәлем, {0}! · {1}', me.full_name.split(' ')[1] ?? me.full_name, me.class ? me.class.name : me.school.name)}</p>
+          {me.staff_kind === 'tutor' && <a href="#/etude" className="mt-1 inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accent text-on-accent text-sm font-semibold">{tx('Этюд түгендеу')}</a>}
         </div>
         <a href="#/calendars" className="size-11 grid place-items-center rounded-md text-accent" aria-label={tx('Күнтізбелерім')}><Icon n="clock" /></a>
       </header>

@@ -2,7 +2,9 @@
 
 ## 1.36.0 — 2026-12-09
 
-- «Этюд түгендеу» (`/etude`, for all staff; sidebar link). Built from the design canvas boards Etude, EtudeDorm and EtudeCopy.
+- «Этюд түгендеу» (`/etude`). Built from the design canvas boards Etude, EtudeDorm and EtudeCopy. It has no sidebar link:
+  - tutors (`staff_kind = tutor`) open it from a button under the «Жоспар» header;
+  - the evening duty teacher opens it from «Кезекшіліктер» while on night duty (deputies and admins always see the button there).
   - Pick a class and a date; the default class is the one you are tutor or class teacher of.
   - Tabs: Этюд-1, Этюд-2, Жатақхана.
   - The evening duty tutor is marked «Бар», «Жоқ» or «Орнында басқа» (with who sat in).
