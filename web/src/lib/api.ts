@@ -325,6 +325,22 @@ export const listLessons = (f: { classId?: string; teacher?: string }) => {
 export const addLesson = (row: { class_id: string; weekday: number; start_time: string; end_time: string; subject: string; teacher_id: string | null; teacher_name?: string | null; room: string | null; valid_from?: string | null; valid_to?: string | null }) =>
   ok(supabase.from('timetable').insert(row))
 export const removeLesson = (id: string) => ok(supabase.from('timetable').delete().eq('id', id))
+/** What is regularly on in a room that day: lessons (timetable) and other regular use (0097 room_blocks). */
+export async function roomDay(room: string, date: string): Promise<{ start_time: string; end_time: string; title: string }[]> {
+  const wd = new Date(date + 'T12:00').getDay() || 7
+  const inForce = (q: any) => q.eq('weekday', wd).or(`valid_from.is.null,valid_from.lte.${date}`).or(`valid_to.is.null,valid_to.gte.${date}`)   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [ls, bs] = await Promise.all([
+    ok(inForce(supabase.from('timetable').select('start_time, end_time, subject, class:classes(name)').ilike('room', room.trim()))) as Promise<{ start_time: string; end_time: string; subject: string; class: { name: string } | null }[]>,
+    ok(inForce(supabase.from('room_blocks').select('start_time, end_time, title').ilike('room', room.trim()))) as Promise<{ start_time: string; end_time: string; title: string }[]>,
+  ])
+  // a group lesson is stored once per class: show it once with all its classes
+  const m = new Map<string, { start_time: string; end_time: string; title: string }>()
+  for (const l of ls) {
+    const k = `${l.start_time}${l.subject}`, x = m.get(k)
+    m.set(k, x ? { ...x, title: `${x.title}, ${l.class?.name ?? ''}` } : { start_time: l.start_time, end_time: l.end_time, title: `${l.subject} · ${l.class?.name ?? ''}` })
+  }
+  return [...m.values(), ...bs].sort((a, b) => a.start_time.localeCompare(b.start_time))
+}
 export const updateLesson = (id: string, patch: Partial<Pick<Lesson, 'weekday' | 'start_time' | 'end_time' | 'subject' | 'teacher_id' | 'teacher_name' | 'room' | 'class_id'>>) =>
   ok(supabase.from('timetable').update(patch).eq('id', id))
 /** Links every lesson written with this teacher name to the teacher's account. */

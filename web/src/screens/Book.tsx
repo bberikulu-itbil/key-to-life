@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { bookingsFor, createBooking, errText, listGroups, listResources, managesRoom, type Booking } from '../lib/api'
+import { bookingsFor, createBooking, errText, listGroups, listResources, managesRoom, roomDay, type Booking } from '../lib/api'
 import { WD_SHORT, addDays, daySlots, fmtDate, hm, isoDow, parse, pickRange, today } from '../lib/time'
 import Qr from '../components/Qr'
 import { Button, Card, Chips, Empty, ErrorBox, Field, PageHead, Sheet, Skeleton, go, inputCls, useLoad } from '../components/ui'
@@ -17,6 +17,7 @@ export default function Book({ resource }: { resource?: string }) {
   const t = today()
   const [date, setDate] = useState(t)
   const [taken, setTaken] = useState<Booking[] | null>(null)
+  const [busyRoom, setBusyRoom] = useState<{ start_time: string; end_time: string; title: string }[]>([])   // lessons, etude, olympiad prep
   const [sel, setSel] = useState<[number, number] | null>(null)
   const [purpose, setPurpose] = useState('')
   const [agree, setAgree] = useState(false)
@@ -33,11 +34,15 @@ export default function Book({ resource }: { resource?: string }) {
   const r = inGroup.find((x) => x.id === resId)
   const blind = !!r && r.hide_slots && !boss   // others' bookings are hidden: send a request for the wanted time
 
-  const reload = () => { if (r) { setTaken(null); bookingsFor(r.id, date).then(setTaken, (e) => setErr(errText(e))) } }
+  const reload = () => {
+    if (!r) return
+    setTaken(null); bookingsFor(r.id, date).then(setTaken, (e) => setErr(errText(e)))
+    roomDay(r.name, date).then(setBusyRoom, () => setBusyRoom([]))
+  }
   useEffect(() => { setSel(null); setAgree(false); reload() }, [r?.id, date])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const nowHm = new Date().toTimeString().slice(0, 5)
-  const slots = useMemo(() => (r && taken ? daySlots(r, taken, date === t, nowHm) : []), [r, taken, date, t, nowHm])
+  const slots = useMemo(() => (r && taken ? daySlots(r, [...taken, ...busyRoom.map((x) => ({ ...x, status: 'approved' }))], date === t, nowHm) : []), [r, taken, busyRoom, date, t, nowHm])
   const days = Array.from({ length: 14 }, (_, i) => addDays(t, i))
 
   async function submit() {
@@ -99,6 +104,14 @@ export default function Book({ resource }: { resource?: string }) {
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
             {LEGEND.map(([c, l]) => <span key={l} className="flex items-center gap-1.5"><span className={`size-3 rounded-sm ${c}`} />{l}</span>)}
           </div>
+          {busyRoom.length > 0 && (
+            <div className="rounded-md bg-surface-2 px-3 py-2">
+              <p className="text-sm font-semibold mb-1">{tx('Бұл күні кабинетте')}</p>
+              <ul className="grid gap-0.5 text-sm">
+                {busyRoom.map((x, i) => <li key={i} className="flex gap-2"><span className="tabular-nums text-muted shrink-0">{hm(x.start_time)}–{hm(x.end_time)}</span><span className="min-w-0 truncate">{x.title}</span></li>)}
+              </ul>
+            </div>
+          )}
           {!taken ? <Skeleton rows={2} /> : !slots.length ? <p className="text-sm text-muted">{tx('Слот жоқ.')}</p> : (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5" role="group" aria-label={tx('Уақыт слоттары')}>
               {slots.map((s, i) => {
