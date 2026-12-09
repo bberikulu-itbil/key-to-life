@@ -322,9 +322,13 @@ export const listLessons = (f: { classId?: string; teacher?: string }) => {
   if (f.teacher) q = q.eq('teacher_id', f.teacher)
   return ok(q) as unknown as Promise<Lesson[]>
 }
-export const addLesson = (row: { class_id: string; weekday: number; start_time: string; end_time: string; subject: string; teacher_id: string | null; room: string | null }) =>
+export const addLesson = (row: { class_id: string; weekday: number; start_time: string; end_time: string; subject: string; teacher_id: string | null; teacher_name?: string | null; room: string | null; valid_from?: string | null; valid_to?: string | null }) =>
   ok(supabase.from('timetable').insert(row))
 export const removeLesson = (id: string) => ok(supabase.from('timetable').delete().eq('id', id))
+export const updateLesson = (id: string, patch: Partial<Pick<Lesson, 'weekday' | 'start_time' | 'end_time' | 'subject' | 'teacher_id' | 'teacher_name' | 'room' | 'class_id'>>) =>
+  ok(supabase.from('timetable').update(patch).eq('id', id))
+/** Links every lesson written with this teacher name to the teacher's account. */
+export const linkTeacherName = (name: string, teacher: string) => ok(supabase.from('timetable').update({ teacher_id: teacher }).eq('teacher_name', name).is('teacher_id', null))
 
 export type Topic = { id: string; activity_id: string; sort: number; title: string; body: string | null; problems: string | null; on_date: string | null }
 export const listTopics = (activityIds: string[]) =>
