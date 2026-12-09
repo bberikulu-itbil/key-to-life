@@ -3593,5 +3593,14 @@
   "сыныпта бір сабақ екі рет": "sınıfta aynı ders iki kez",
   "Бұл күні кабинетте": "Bu gün derslikte",
   "Кабинет баптаулары": "Derslik ayarları",
-  "{0} — баптаулары": "{0} — ayarlar"
+  "{0} — баптаулары": "{0} — ayarlar",
+  "Key To Life-та әлі тіркелмеген": "Henüz Key To Life’a kayıtlı değil",
+  "Апталық кестесі ({0} сабақ)": "Haftalık program ({0} ders)",
+  "Нөмірді +7 700 000 00 00 түрінде жазыңыз": "Numarayı +7 700 000 00 00 şeklinde yazın",
+  "Сабағы жоқ": "Dersi yok",
+  "Телефон (тек мұғалімдерге көрінеді)": "Telefon (yalnızca öğretmenler görür)",
+  "Хабарлама жазу": "Mesaj yaz",
+  "Қазір және келесі бір сағатта": "Şimdi ve sonraki bir saat içinde",
+  "Қоңырау": "Ara",
+  "Мұғалімнің атын басқанда оның карточкасы ашылады: қазір және келесі бір сағаттағы сабағы, хабарлама жазу. Мұғалімдерге телефоны мен WhatsApp, Telegram батырмалары, админге апталық кестесі де көрінеді.": "Öğretmenin adına dokununca kartı açılır: şimdiki ve bir saat içindeki dersi, mesaj butonu. Öğretmenler telefonu ve WhatsApp, Telegram butonlarını, yöneticiler haftalık programı da görür."
 }

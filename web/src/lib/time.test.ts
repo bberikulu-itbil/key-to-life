@@ -262,3 +262,12 @@ console.log('duty ok')
   assert.deepEqual(c.get('d'), [{ with: 'c', why: 'teacher' }, { with: 'c', why: 'room' }])
   for (const id of ['e', 'f', 'g', 'h', 'i']) assert.equal(c.has(id), false, id)
 }
+
+// teacher card: what is on now or within the next hour
+{
+  const { withinHour } = await import('./schedule')
+  const ls = [{ id: 'a', start_time: '08:30:00', end_time: '09:15:00' }, { id: 'b', start_time: '09:20:00', end_time: '10:05:00' }, { id: 'c', start_time: '10:35:00', end_time: '11:20:00' }]
+  assert.deepEqual(withinHour(ls, '09:00').map((l) => l.id), ['a', 'b'])
+  assert.deepEqual(withinHour(ls, '09:16').map((l) => l.id), ['b'])
+  assert.deepEqual(withinHour(ls, '11:30').map((l) => l.id), [])
+}

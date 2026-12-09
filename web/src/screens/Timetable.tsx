@@ -4,6 +4,7 @@ import { hm, isoDow, today } from '../lib/time'
 import { useMe } from '../App'
 import { Button, Card, Empty, Field, Icon, PageHead, Sheet, Skeleton, inputCls, toast, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
+import TeacherCard from '../components/TeacherCard'
 
 const DAYS = [tx('Дүйсенбі'), tx('Сейсенбі'), tx('Сәрсенбі'), tx('Бейсенбі'), tx('Жұма'), tx('Сенбі'), tx('Жексенбі')]
 
@@ -18,6 +19,7 @@ export default function Timetable({ classId: initial }: { classId?: string }) {
   const lessons = useLoad(() => (view === 'mine' ? listLessons({ teacher: me.id }) : view ? listLessons({ classId: view }) : Promise.resolve([])), [view])
   const [wd, setWd] = useState(isoDow(today()))
   const [adding, setAdding] = useState(false)
+  const [teacher, setTeacher] = useState<{ id: string | null; name: string } | null>(null)
   const canEdit = !!classId && (deputy || ownClasses.some((c) => c.id === classId))
   // the weekly grid shows lessons whose term has not ended
   const day = (lessons.data ?? []).filter((l) => l.weekday === wd && (!l.valid_to || l.valid_to >= today()))
@@ -48,7 +50,7 @@ export default function Timetable({ classId: initial }: { classId?: string }) {
               <span className="size-8 rounded-full bg-accent-soft text-accent grid place-items-center text-sm font-bold shrink-0">{i + 1}</span>
               <span className="flex-1 min-w-0">
                 <span className="block font-semibold">{l.subject}{view === 'mine' && <span className="text-muted font-normal"> · {l.class.name}</span>}</span>
-                <span className="block text-sm text-muted tabular-nums">{hm(l.start_time)}–{hm(l.end_time)}{l.room ? tx(' · {0}-каб.', l.room) : ''}{l.teacher || l.teacher_name ? ` · ${l.teacher?.full_name ?? l.teacher_name}` : ''}</span>
+                <span className="block text-sm text-muted tabular-nums">{hm(l.start_time)}–{hm(l.end_time)}{l.room ? tx(' · {0}-каб.', l.room) : ''}{l.teacher || l.teacher_name ? <> · <button type="button" className="underline decoration-dotted underline-offset-4" onClick={() => setTeacher({ id: l.teacher_id, name: l.teacher?.full_name ?? l.teacher_name ?? '' })}>{l.teacher?.full_name ?? l.teacher_name}</button></> : null}</span>
               </span>
               {canEdit && <button type="button" onClick={() => del(l.id)} aria-label={tx('{0} — өшіру', l.subject)} className="size-11 grid place-items-center text-muted"><Icon n="x" size={18} /></button>}
             </div>
@@ -56,6 +58,7 @@ export default function Timetable({ classId: initial }: { classId?: string }) {
         </Card>
       )}
       {canEdit && <Button kind="secondary" onClick={() => setAdding(true)}>{tx('Сабақ қосу')}</Button>}
+      {teacher && <TeacherCard id={teacher.id} name={teacher.name} onClose={() => setTeacher(null)} />}
       {adding && classId && <Sheet title={tx('Сабақ қосу · {0}', DAYS[wd - 1])} onClose={() => setAdding(false)}><AddLesson classId={classId} wd={wd} onDone={() => { setAdding(false); lessons.reload() }} /></Sheet>}
     </div>
   )

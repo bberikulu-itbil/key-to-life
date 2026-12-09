@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.35.0 — 2026-12-09
+
+- Teacher card (`components/TeacherCard.tsx`), opened by tapping a teacher's name in «Сабақ кестесі» and in «Кесте редакторы» → «Мұғалімдер». It shows:
+  - the teacher's lesson now and in the next hour (`withinHour` in `lib/schedule.ts`, with a test);
+  - «Хабарлама жазу», which opens a direct chat (`openDirect`);
+  - for staff: the phone number with call, WhatsApp and Telegram buttons;
+  - for admins and deputies: the whole weekly timetable.
+  - The admin, or the teacher on their own card, can set the phone number.
+  - A teacher without an account is shown from the timetable by name.
+- Migration 0098_staff_phones (applied): phone numbers in their own table. School staff can read them, students cannot. Only the person or a deputy/admin can write.
+- `api.ts`: `staffPhone`, `setStaffPhone`; `listLessons` takes `teacherName`.
+
 ## 1.34.1 — 2026-12-09
 
 - Timetable clashes (`lib/schedule.ts`): a group lesson shown in several classes (10–11 electives: same subject, teacher, room and time) and a class's parallel groups are no longer clashes. A class clash is now only the same lesson entered twice. On the real timetable this drops the list from 171 lessons to 20.
