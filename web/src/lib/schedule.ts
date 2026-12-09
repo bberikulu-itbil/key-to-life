@@ -16,8 +16,8 @@ export function clashes(ls: L[]): Map<string, { with: string; why: 'teacher' | '
     for (let i = 0; i < day.length; i++) for (let j = i + 1; j < day.length; j++) {
       const a = day[i], b = day[j]
       if (!(a.start_time < b.end_time && b.start_time < a.end_time)) continue
-      // one group lesson shown in several classes (10–11 electives): same subject, teacher, room and time is not a clash
-      if (a.class_id !== b.class_id && a.subject === b.subject && a.start_time === b.start_time && teacherKey(a) === teacherKey(b) && roomKey(a) === roomKey(b)) continue
+      // one group lesson shown in several classes (10–11 electives): same subject, teacher and time (room missing on one copy is fine) is not a clash
+      if (a.class_id !== b.class_id && a.subject === b.subject && a.start_time === b.start_time && teacherKey(a) === teacherKey(b) && (!roomKey(a) || !roomKey(b) || roomKey(a) === roomKey(b))) continue
       if (teacherKey(a) && teacherKey(a) === teacherKey(b)) add(a, b, 'teacher')
       if (roomKey(a) && roomKey(a) === roomKey(b)) add(a, b, 'room')
       // two lessons of one class at once are its groups (electives, split languages) unless they share a teacher or room
