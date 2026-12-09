@@ -3587,8 +3587,8 @@
   "Тізімде жоқ — атын жазамын": "Not in the list — I'll type the name",
   "кабинет бос емес": "room is taken",
   "мұғалім екі жерде": "teacher in two places",
-  "сыныпта екі сабақ": "two lessons for the class",
   "Қақтығыс жоқ: әр мұғалім мен кабинет бір уақытта бір жерде.": "No clashes: every teacher and room is in one place at a time.",
   "Қақтығыс:": "Clash:",
-  "Админге «Кесте редакторы»: бүкіл мектептің сабақ кестесі сыныптар, мұғалімдер және кабинеттер бойынша торда. Бір мұғалім не кабинет бір уақытта екі жерде болса, қызылмен белгіленеді.": "«Timetable editor» for admins: the whole school timetable as a grid by class, teacher and room. A teacher or room in two places at once is marked red."
+  "Админге «Кесте редакторы»: бүкіл мектептің сабақ кестесі сыныптар, мұғалімдер және кабинеттер бойынша торда. Бір мұғалім не кабинет бір уақытта екі жерде болса, қызылмен белгіленеді.": "«Timetable editor» for admins: the whole school timetable as a grid by class, teacher and room. A teacher or room in two places at once is marked red.",
+  "сыныпта бір сабақ екі рет": "the same lesson twice for the class"
 }
