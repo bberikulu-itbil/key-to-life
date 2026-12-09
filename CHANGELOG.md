@@ -1,8 +1,19 @@
 # Changelog
 
+## 1.37.0 — 2026-12-09
+
+- A roll-call suggestion when a staff member opens the app (`components/RollSuggest.tsx`):
+  - during a lesson they teach (by the timetable): «Сабақ түгендеу» for that lesson;
+  - from 19:00 to 21:00, for tutors and tonight's night-duty teacher: «Этюд түгендеу».
+  - It is shown once per lesson or evening on each device. The rule is `rollSuggestion` in `lib/etude.ts`, with a test.
+- «Сабақ түгендеу» (`/lesson/:id`): roll call for a timetable lesson. It uses the same icon rows as the etude screen (`components/RollRows.tsx`, taken out of `Etude.tsx`).
+- Migration 0100_lesson_marks (applied): one row per lesson, day and student. School staff read and write; students cannot.
+
 ## 1.36.0 — 2026-12-09
 
-- «Этюд түгендеу» (`/etude`, for all staff; sidebar link). Built from the design canvas boards Etude, EtudeDorm and EtudeCopy.
+- «Этюд түгендеу» (`/etude`). Built from the design canvas boards Etude, EtudeDorm and EtudeCopy. It has no sidebar link:
+  - tutors (`staff_kind = tutor`) open it from a button under the «Жоспар» header;
+  - the evening duty teacher opens it from «Кезекшіліктер» while on night duty (deputies and admins always see the button there).
   - Pick a class and a date; the default class is the one you are tutor or class teacher of.
   - Tabs: Этюд-1, Этюд-2, Жатақхана.
   - The evening duty tutor is marked «Бар», «Жоқ» or «Орнында басқа» (with who sat in).

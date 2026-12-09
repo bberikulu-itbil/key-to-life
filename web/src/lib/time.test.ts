@@ -279,3 +279,15 @@ console.log('duty ok')
   assert.deepEqual(copyMarks(src, 'e2'), { marks: { a: { status: 'present' }, b: { status: 'present' }, c: { status: 'absent' } }, ask: ['d'] })
   assert.deepEqual(copyMarks(src, 'dorm').marks, { a: { status: 'stays' }, b: { status: 'stays' }, c: { status: 'leaves' } })
 }
+
+// app-open suggestion: the lesson being taught now, else etude roll call 19:00–21:00 for tutors / duty
+{
+  const { rollSuggestion } = await import('./etude')
+  const ls = [{ id: 'a', weekday: 1, start_time: '08:30:00', end_time: '09:15:00', subject: 'Алгебра' }, { id: 'e', weekday: 1, start_time: '19:00:00', end_time: '19:45:00', subject: 'Этюд-1' }]
+  assert.deepEqual(rollSuggestion('08:40', 1, ls, false), { kind: 'lesson', lesson: ls[0] })
+  assert.equal(rollSuggestion('08:40', 2, ls, false), null)
+  assert.equal(rollSuggestion('09:15', 1, ls, false), null)
+  assert.deepEqual(rollSuggestion('19:10', 1, ls, true), { kind: 'etude' })
+  assert.equal(rollSuggestion('19:10', 1, ls, false), null)
+  assert.equal(rollSuggestion('21:00', 1, ls, true), null)
+}

@@ -3632,5 +3632,10 @@
   "Қалады": "Stays",
   "Қалмайды": "Leaves",
   "Қалады → келді, қалмайды → келмеді.": "Stays → present, leaves → absent.",
-  "Этюд түгендеу: тәрбиеші не кезекші Этюд-1, Этюд-2 және жатақханада кім қалатынын иконкалармен белгілейді, кешкі тәрбиешінің бар-жоғын жазады. «Көшіру» бір қойындының белгілерін қалғандарына көшіреді.": "Etude roll call: the tutor or duty teacher marks Etude 1, Etude 2 and who stays in the dorm with icons, and notes whether the evening tutor was there. «Copy» carries one tab's marks to the others."
+  "Этюд түгендеу: тәрбиеші не кезекші Этюд-1, Этюд-2 және жатақханада кім қалатынын иконкалармен белгілейді, кешкі тәрбиешінің бар-жоғын жазады. «Көшіру» бір қойындының белгілерін қалғандарына көшіреді.": "Etude roll call: the tutor or duty teacher marks Etude 1, Etude 2 and who stays in the dorm with icons, and notes whether the evening tutor was there. «Copy» carries one tab's marks to the others.",
+  "Кешкі этюд уақыты. Оқушыларды түгендейсіз бе?": "It's evening etude time. Take the roll call?",
+  "Сабақ табылмады": "Lesson not found",
+  "Сабақ түгендеу": "Lesson roll call",
+  "Қазір сабағыңыз: {0} · {1} ({2}–{3}). Оқушыларды түгендейсіз бе?": "Your lesson now: {0} · {1} ({2}–{3}). Take the roll call?",
+  "Қосымшаны ашқанда ұсыныс шығады: сабақ кезінде мұғалімге «Сабақ түгендеу», кешкі 19:00–21:00 аралығында тәрбиеші мен кезекшіге «Этюд түгендеу».": "When you open the app it suggests a roll call: «Lesson roll call» to a teacher during their lesson, and «Etude roll call» to tutors and the duty teacher from 19:00 to 21:00."
 }

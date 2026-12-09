@@ -3632,5 +3632,10 @@
   "Қалады": "Kalıyor",
   "Қалмайды": "Kalmıyor",
   "Қалады → келді, қалмайды → келмеді.": "Kalıyor → geldi, kalmıyor → gelmedi.",
-  "Этюд түгендеу: тәрбиеші не кезекші Этюд-1, Этюд-2 және жатақханада кім қалатынын иконкалармен белгілейді, кешкі тәрбиешінің бар-жоғын жазады. «Көшіру» бір қойындының белгілерін қалғандарына көшіреді.": "Etüt yoklaması: eğitmen veya nöbetçi Etüt-1, Etüt-2 ve yurtta kimin kaldığını simgelerle işaretler, akşam eğitmeninin olup olmadığını yazar. «Kopyala» bir sekmenin işaretlerini diğerlerine taşır."
+  "Этюд түгендеу: тәрбиеші не кезекші Этюд-1, Этюд-2 және жатақханада кім қалатынын иконкалармен белгілейді, кешкі тәрбиешінің бар-жоғын жазады. «Көшіру» бір қойындының белгілерін қалғандарына көшіреді.": "Etüt yoklaması: eğitmen veya nöbetçi Etüt-1, Etüt-2 ve yurtta kimin kaldığını simgelerle işaretler, akşam eğitmeninin olup olmadığını yazar. «Kopyala» bir sekmenin işaretlerini diğerlerine taşır.",
+  "Кешкі этюд уақыты. Оқушыларды түгендейсіз бе?": "Akşam etüt zamanı. Yoklama alınsın mı?",
+  "Сабақ табылмады": "Ders bulunamadı",
+  "Сабақ түгендеу": "Ders yoklaması",
+  "Қазір сабағыңыз: {0} · {1} ({2}–{3}). Оқушыларды түгендейсіз бе?": "Şu an dersiniz: {0} · {1} ({2}–{3}). Yoklama alınsın mı?",
+  "Қосымшаны ашқанда ұсыныс шығады: сабақ кезінде мұғалімге «Сабақ түгендеу», кешкі 19:00–21:00 аралығында тәрбиеші мен кезекшіге «Этюд түгендеу».": "Uygulamayı açınca yoklama önerilir: ders sırasında öğretmene «Ders yoklaması», 19:00–21:00 arası eğitmen ve nöbetçiye «Etüt yoklaması»."
 }
