@@ -134,7 +134,7 @@ function Places({ resources, reload }: { resources: Resource[]; reload: () => vo
         </section>
       ))}
       {deputy && <Button kind="secondary" onClick={() => setAdding(true)}>{tx('Орын қосу')}</Button>}
-      {edit && <Sheet title={edit.name} onClose={() => setEdit(null)}><Settings r={edit} onDone={() => { setEdit(null); reload() }} /></Sheet>}
+      {edit && <Sheet title={edit.name} onClose={() => setEdit(null)}><RoomSettings r={edit} onDone={() => { setEdit(null); reload() }} /></Sheet>}
       {adding && <Sheet title={tx('Орын қосу')} onClose={() => setAdding(false)}><AddPlace groups={(groups.data ?? []).map((g) => g.name)} onDone={() => { setAdding(false); reload(); groups.reload() }} /></Sheet>}
     </div>
   )
@@ -144,7 +144,7 @@ const MODE: Record<RoomMode, string> = { open: tx('Брондауға ашық')
 const AUDIENCE: Record<RoomAudience, string> = { all: tx('Барлығына'), staff: tx('Тек мұғалімдерге'), listed: tx('Тек таңдалғандарға') }
 
 /** Everything about a room: who sees it, how it is booked, who is responsible. */
-function Settings({ r, onDone }: { r: Resource; onDone: () => void }) {
+export function RoomSettings({ r, onDone }: { r: Resource; onDone: () => void }) {
   const staff = useLoad(listStaff, [])
   const [f, setF] = useState({ title: r.title ?? '', capacity: r.capacity ? String(r.capacity) : '', slot: r.slot_minutes, from: hm(r.open_from), to: hm(r.open_to),
     active: r.active, mode: r.mode, audience: r.audience, hide_slots: r.hide_slots,
