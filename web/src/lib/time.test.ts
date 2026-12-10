@@ -291,3 +291,13 @@ console.log('duty ok')
   assert.equal(rollSuggestion('19:10', 1, ls, false), null)
   assert.equal(rollSuggestion('21:00', 1, ls, true), null)
 }
+{
+  const { roomFits, addMinutes } = await import('./schedule')
+  const r = { open_from: '08:00:00', open_to: '22:00:00', max_minutes: 90 }
+  const busy = [{ start_time: '14:00:00', end_time: '15:00:00' }]
+  assert.equal(addMinutes('15:00', 120), '17:00')
+  assert.equal(roomFits(r, busy, '15:00', '17:00', true), true)    // touching edge is fine
+  assert.equal(roomFits(r, busy, '15:00', '17:00'), false)         // over max_minutes
+  assert.equal(roomFits(r, busy, '13:30', '14:30', true), false)   // overlaps a lesson
+  assert.equal(roomFits(r, busy, '21:00', '23:00', true), false)   // after closing
+}
