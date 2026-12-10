@@ -166,6 +166,7 @@ export default function Book({ resource }: { resource?: string }) {
   )
 }
 
+const WHO = [['1', tx('Өзіме')], ['2', tx('2 адам')], ['group', tx('Топқа')], ['class', tx('Сыныпқа')]] as const
 const DUR = [[60, tx('1 сағ')], [90, tx('1,5 сағ')], [120, tx('2 сағ')], [180, tx('3 сағ')]] as const
 
 /** Find rooms free for a whole time range and book one right away. */
@@ -175,6 +176,9 @@ function FreeRooms({ rooms, boss, onBooked, onPick }: { rooms: Resource[]; boss:
   const [date, setDate] = useState(today())
   const [start, setStart] = useState('15:00')
   const [dur, setDur] = useState(120)
+  const [who, setWho] = useState('1')
+  const seats = who === '1' || who === '2' ? +who : null   // group or class takes the whole room
+  const [used, setUsed] = useState<Record<string, number>>({})
   const [purpose, setPurpose] = useState('')
   const [found, setFound] = useState<Resource[] | null>(null)
   const [busy, setBusy] = useState(''), [err, setErr] = useState('')
@@ -187,9 +191,15 @@ function FreeRooms({ rooms, boss, onBooked, onPick }: { rooms: Resource[]; boss:
       // shortcut: two queries per room; fine for ~50 rooms, move to one RPC if it gets slow
       const ok = await Promise.all(cand.map(async (r) => {
         const [b, d] = await Promise.all([bookingsFor(r.id, date), roomDay(r.name, date)])
-        return roomFits(r, [...b, ...d], start, end, boss(r)) ? r : null
+        const near = b.filter((x) => x.start_time.slice(0, 5) < end && x.end_time.slice(0, 5) > start)
+        const n = near.reduce((a, x) => a + (x.seats ?? 0), 0)
+        // shared seats may sit beside other shared seats up to capacity; a whole-room booking blocks everyone
+        const blocking = seats ? b.filter((x) => x.seats == null) : b
+        const fits = roomFits(r, [...blocking, ...d], start, end, boss(r)) && (!seats || !r.capacity || n + seats <= r.capacity)
+        return fits ? [r, n] as const : null
       }))
-      setFound(ok.filter((r): r is Resource => !!r))
+      setUsed(Object.fromEntries(ok.filter((x) => !!x).map(([r, n]) => [r.id, n])))
+      setFound(ok.flatMap((x) => (x ? [x[0]] : [])))
     } catch (e) { setErr(errText(e)) } finally { setBusy('') }
   }
   async function book(r: Resource) {
@@ -197,7 +207,7 @@ function FreeRooms({ rooms, boss, onBooked, onPick }: { rooms: Resource[]; boss:
     if (purpose.trim().length < 3) return setErr(tx('Мақсатын жазыңыз'))
     setBusy(r.id); setErr('')
     try {
-      const code = await createBooking(r.id, date, start, end, purpose)
+      const code = await createBooking(r.id, date, start, end, purpose, seats)
       onBooked({ code, pending: r.mode !== 'open' && !boss(r) }); setFound((f) => f?.filter((x) => x.id !== r.id) ?? null)
     } catch (e) { setErr(errText(e)) } finally { setBusy('') }
   }
@@ -211,6 +221,8 @@ function FreeRooms({ rooms, boss, onBooked, onPick }: { rooms: Resource[]; boss:
         <Field label={tx('Басталуы')}>{(id) => <input id={id} type="time" step={300} value={start} onChange={(e) => setStart(e.target.value)} className={inputCls} />}</Field>
       </div>
       <Chips label={tx('Ұзақтығы')} value={String(dur)} onChange={(v) => setDur(+v)} items={DUR.map(([m, l]) => [String(m), l])} />
+      <Chips label={tx('Кімге?')} value={who} onChange={(v) => { setWho(v); setFound(null) }} items={WHO.map(([k, l]) => [k, l])} />
+      <p className="text-xs text-muted">{seats ? tx('1–2 адам: кабинетте басқалар отырса да орын алуға болады.') : tx('Топ пен сынып: кабинет толық бос болуы керек.')}</p>
       <Button loading={busy === 'search'} onClick={search}>{tx('Іздеу · {0}–{1}', start, end)}</Button>
       {found && (!found.length ? <p className="text-sm text-muted">{tx('Бұл уақытта бос кабинет жоқ.')}</p> : <>
         <Field label={tx('Мақсаты')}>{(id) => <input id={id} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} className={inputCls} placeholder={tx('Волейбол жаттығуы, жоба кездесуі…')} />}</Field>
@@ -219,7 +231,7 @@ function FreeRooms({ rooms, boss, onBooked, onPick }: { rooms: Resource[]; boss:
             <li key={r.id} className="flex items-center gap-3 rounded-md border border-line p-3">
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{r.name}{r.title && <span className="font-normal"> · {r.title}</span>}</span>
-                <span className="block text-xs text-muted">{[r.capacity && tx('{0} орын', r.capacity), r.mode === 'request' && !boss(r) && tx('Өтінішпен'), r.rules && !boss(r) && tx('Ережесі бар')].filter(Boolean).join(' · ')}</span>
+                <span className="block text-xs text-muted">{[used[r.id] ? tx('Қазір {0} адам отыр', used[r.id]) : tx('Толық бос'), r.capacity && tx('{0} орын', r.capacity), r.mode === 'request' && !boss(r) && tx('Өтінішпен'), r.rules && !boss(r) && tx('Ережесі бар')].filter(Boolean).join(' · ')}</span>
               </span>
               <Button kind="secondary" loading={busy === r.id} onClick={() => book(r)}>{tx('Брондау')}</Button>
             </li>

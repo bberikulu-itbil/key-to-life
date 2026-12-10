@@ -216,13 +216,13 @@ export const managesRoom = (me: Me, r: Resource) => me.role === 'deputy' || me.r
 export type Group = { id: string; name: string; sort: number }
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 export type Booking = { id: string; code: string; resource_id: string; user_id: string; on_date: string; start_time: string; end_time: string
-  purpose: string; status: BookingStatus; note: string | null; created_at: string
+  purpose: string; status: BookingStatus; seats: number | null; note: string | null; created_at: string
   user: { full_name: string }; resource: { name: string; manager_id: string; group: { name: string } } }
 
 export const listGroups = () => ok(supabase.from('resource_groups').select('id, name, sort').order('sort').order('name')) as Promise<Group[]>
 export const listResources = () =>
   ok(supabase.from('resources').select('id, group_id, name, capacity, manager_id, slot_minutes, open_from, open_to, active, title, mode, audience, hide_slots, managers, viewers, rules, max_per_day, max_minutes, manager:profiles!manager_id(full_name)').order('name')) as unknown as Promise<Resource[]>
-const BOOK = 'id, code, resource_id, user_id, on_date, start_time, end_time, purpose, status, note, created_at, user:profiles!user_id(full_name), resource:resources(name, manager_id, group:resource_groups(name))'
+const BOOK = 'id, code, resource_id, user_id, on_date, start_time, end_time, purpose, status, seats, note, created_at, user:profiles!user_id(full_name), resource:resources(name, manager_id, group:resource_groups(name))'
 export const bookingsFor = (resource: string, date: string) =>
   ok(supabase.from('bookings').select(BOOK).eq('resource_id', resource).eq('on_date', date).in('status', ['pending', 'approved'])) as unknown as Promise<Booking[]>
 export const listBookings = (filter: { user?: string; from?: string }) => {
@@ -231,8 +231,9 @@ export const listBookings = (filter: { user?: string; from?: string }) => {
   if (filter.from) q = q.gte('on_date', filter.from)
   return ok(q) as unknown as Promise<Booking[]>
 }
-export const createBooking = (resource: string, date: string, start: string, end: string, purpose: string) =>
-  rpc<string>('create_booking', { p_resource: resource, p_date: date, p_start: start, p_end: end, p_purpose: purpose })
+/** seats 1–2: a shared seat in a room others may use; null: the whole room (group, class). */
+export const createBooking = (resource: string, date: string, start: string, end: string, purpose: string, seats: number | null = null) =>
+  rpc<string>('create_booking', { p_resource: resource, p_date: date, p_start: start, p_end: end, p_purpose: purpose, p_seats: seats })
 export const decideBooking = (id: string, approve: boolean, note?: string) => rpc('decide_booking', { p_id: id, p_approve: approve, p_note: note ?? null })
 export const cancelBooking = (id: string) => rpc('cancel_booking', { p_id: id })
 export const updateRoom = (id: string, p: { title: string; capacity: string; slot: number; from: string; to: string; active: boolean
