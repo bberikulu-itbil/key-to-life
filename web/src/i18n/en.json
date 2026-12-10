@@ -3637,5 +3637,14 @@
   "Сабақ табылмады": "Lesson not found",
   "Сабақ түгендеу": "Lesson roll call",
   "Қазір сабағыңыз: {0} · {1} ({2}–{3}). Оқушыларды түгендейсіз бе?": "Your lesson now: {0} · {1} ({2}–{3}). Take the roll call?",
-  "Қосымшаны ашқанда ұсыныс шығады: сабақ кезінде мұғалімге «Сабақ түгендеу», кешкі 19:00–21:00 аралығында тәрбиеші мен кезекшіге «Этюд түгендеу».": "When you open the app it suggests a roll call: «Lesson roll call» to a teacher during their lesson, and «Etude roll call» to tutors and the duty teacher from 19:00 to 21:00."
+  "Қосымшаны ашқанда ұсыныс шығады: сабақ кезінде мұғалімге «Сабақ түгендеу», кешкі 19:00–21:00 аралығында тәрбиеші мен кезекшіге «Этюд түгендеу».": "When you open the app it suggests a roll call: «Lesson roll call» to a teacher during their lesson, and «Etude roll call» to tutors and the duty teacher from 19:00 to 21:00.",
+  "Бос кабинет табу": "Find a free room",
+  "1 сағ": "1 h",
+  "1,5 сағ": "1.5 h",
+  "2 сағ": "2 h",
+  "3 сағ": "3 h",
+  "Іздеу · {0}–{1}": "Search · {0}–{1}",
+  "Бұл уақытта бос кабинет жоқ.": "No free rooms at this time.",
+  "Ережесі бар": "Has rules",
+  "Брондау бетінде «Бос кабинет табу»: күнін, басталуын, ұзақтығын таңдасаңыз, сол уақытта бос кабинеттер шығады, бірден брондауға болады.": "On the booking screen, «Find a free room»: choose the day, start and duration to see the rooms free at that time and book one right away."
 }

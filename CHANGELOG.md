@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.38.0 — 2026-12-10
+
+- «Бос кабинет табу» on the booking screen: pick a day, start time and duration (1, 1.5, 2 or 3 h); it lists rooms with no lesson, etude, olympiad prep or booking in that whole range, inside opening hours and `max_minutes`. Each room has «Брондау», which books at once (`request` rooms send a request). Rooms with rules open the normal form for the agreement step; rooms with hidden slots are not suggested. Rule: `roomFits` in `lib/schedule.ts`, with a test.
+
 ## 1.37.0 — 2026-12-09
 
 - A roll-call suggestion when a staff member opens the app (`components/RollSuggest.tsx`):

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { bookingsFor, createBooking, errText, listGroups, listResources, managesRoom, roomDay, type Booking } from '../lib/api'
+import { bookingsFor, createBooking, errText, listGroups, listResources, managesRoom, roomDay, type Booking, type Resource } from '../lib/api'
 import { WD_SHORT, addDays, daySlots, fmtDate, hm, isoDow, parse, pickRange, today } from '../lib/time'
 import Qr from '../components/Qr'
 import { Button, Card, Chips, Empty, ErrorBox, Field, PageHead, Sheet, Skeleton, go, inputCls, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
+import { addMinutes, roomFits } from '../lib/schedule'
 import { useMe } from '../App'
 
 const LEGEND = [['bg-surface border border-input', tx('Бос')], ['bg-warning-soft', tx('Растау күтуде')], ['bg-surface-2 text-muted line-through', tx('Бос емес')]] as const
@@ -63,6 +64,9 @@ export default function Book({ resource }: { resource?: string }) {
   return (
     <div className="grid gap-3 pb-6">
       <PageHead title={tx('Броньдау')} back right={<Button kind="ghost" onClick={() => go('/bookings')}>{tx('Менің броньдарым')}</Button>} />
+
+      <FreeRooms rooms={(resources.data ?? []).filter((x) => x.active && !x.hide_slots && (x.mode !== 'closed' || managesRoom(me, x)))} boss={(x) => managesRoom(me, x)}
+        onBooked={setDone} onPick={(x, d) => { setGroup(x.group_id); setResId(x.id); setDate(d) }} />
 
       <h2 className="text-sm font-semibold">{tx('Аймақ')}</h2>
       <Chips label={tx('Аймақ')} value={g} onChange={(v) => { setGroup(v); setResId('') }} items={groups.data.map((x) => [x.id, tx(x.name)])} />
@@ -159,5 +163,70 @@ export default function Book({ resource }: { resource?: string }) {
         </Sheet>
       )}
     </div>
+  )
+}
+
+const DUR = [[60, tx('1 сағ')], [90, tx('1,5 сағ')], [120, tx('2 сағ')], [180, tx('3 сағ')]] as const
+
+/** Find rooms free for a whole time range and book one right away. */
+function FreeRooms({ rooms, boss, onBooked, onPick }: { rooms: Resource[]; boss: (r: Resource) => boolean
+  onBooked: (x: { code: string; pending: boolean }) => void; onPick: (r: Resource, date: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [date, setDate] = useState(today())
+  const [start, setStart] = useState('15:00')
+  const [dur, setDur] = useState(120)
+  const [purpose, setPurpose] = useState('')
+  const [found, setFound] = useState<Resource[] | null>(null)
+  const [busy, setBusy] = useState(''), [err, setErr] = useState('')
+  const end = addMinutes(start, dur)
+
+  async function search() {
+    setFound(null); setErr(''); setBusy('search')
+    try {
+      const cand = rooms.filter((r) => roomFits(r, [], start, end, boss(r)))
+      // shortcut: two queries per room; fine for ~50 rooms, move to one RPC if it gets slow
+      const ok = await Promise.all(cand.map(async (r) => {
+        const [b, d] = await Promise.all([bookingsFor(r.id, date), roomDay(r.name, date)])
+        return roomFits(r, [...b, ...d], start, end, boss(r)) ? r : null
+      }))
+      setFound(ok.filter((r): r is Resource => !!r))
+    } catch (e) { setErr(errText(e)) } finally { setBusy('') }
+  }
+  async function book(r: Resource) {
+    if (r.rules && !boss(r)) return onPick(r, date)   // rules need the agreement step in the normal form
+    if (purpose.trim().length < 3) return setErr(tx('Мақсатын жазыңыз'))
+    setBusy(r.id); setErr('')
+    try {
+      const code = await createBooking(r.id, date, start, end, purpose)
+      onBooked({ code, pending: r.mode !== 'open' && !boss(r) }); setFound((f) => f?.filter((x) => x.id !== r.id) ?? null)
+    } catch (e) { setErr(errText(e)) } finally { setBusy('') }
+  }
+
+  if (!open) return <Button kind="secondary" onClick={() => setOpen(true)}>{tx('Бос кабинет табу')}</Button>
+  return (
+    <Card className="grid gap-3">
+      <h2 className="font-semibold">{tx('Бос кабинет табу')}</h2>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label={tx('Күні')}>{(id) => <input id={id} type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />}</Field>
+        <Field label={tx('Басталуы')}>{(id) => <input id={id} type="time" step={300} value={start} onChange={(e) => setStart(e.target.value)} className={inputCls} />}</Field>
+      </div>
+      <Chips label={tx('Ұзақтығы')} value={String(dur)} onChange={(v) => setDur(+v)} items={DUR.map(([m, l]) => [String(m), l])} />
+      <Button loading={busy === 'search'} onClick={search}>{tx('Іздеу · {0}–{1}', start, end)}</Button>
+      {found && (!found.length ? <p className="text-sm text-muted">{tx('Бұл уақытта бос кабинет жоқ.')}</p> : <>
+        <Field label={tx('Мақсаты')}>{(id) => <input id={id} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} className={inputCls} placeholder={tx('Волейбол жаттығуы, жоба кездесуі…')} />}</Field>
+        <ul className="grid gap-2">
+          {found.map((r) => (
+            <li key={r.id} className="flex items-center gap-3 rounded-md border border-line p-3">
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{r.name}{r.title && <span className="font-normal"> · {r.title}</span>}</span>
+                <span className="block text-xs text-muted">{[r.capacity && tx('{0} орын', r.capacity), r.mode === 'request' && !boss(r) && tx('Өтінішпен'), r.rules && !boss(r) && tx('Ережесі бар')].filter(Boolean).join(' · ')}</span>
+              </span>
+              <Button kind="secondary" loading={busy === r.id} onClick={() => book(r)}>{tx('Брондау')}</Button>
+            </li>
+          ))}
+        </ul>
+      </>)}
+      {err && <p role="alert" className="text-sm text-danger">{err}</p>}
+    </Card>
   )
 }

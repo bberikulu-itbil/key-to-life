@@ -3637,5 +3637,14 @@
   "Сабақ табылмады": "Ders bulunamadı",
   "Сабақ түгендеу": "Ders yoklaması",
   "Қазір сабағыңыз: {0} · {1} ({2}–{3}). Оқушыларды түгендейсіз бе?": "Şu an dersiniz: {0} · {1} ({2}–{3}). Yoklama alınsın mı?",
-  "Қосымшаны ашқанда ұсыныс шығады: сабақ кезінде мұғалімге «Сабақ түгендеу», кешкі 19:00–21:00 аралығында тәрбиеші мен кезекшіге «Этюд түгендеу».": "Uygulamayı açınca yoklama önerilir: ders sırasında öğretmene «Ders yoklaması», 19:00–21:00 arası eğitmen ve nöbetçiye «Etüt yoklaması»."
+  "Қосымшаны ашқанда ұсыныс шығады: сабақ кезінде мұғалімге «Сабақ түгендеу», кешкі 19:00–21:00 аралығында тәрбиеші мен кезекшіге «Этюд түгендеу».": "Uygulamayı açınca yoklama önerilir: ders sırasında öğretmene «Ders yoklaması», 19:00–21:00 arası eğitmen ve nöbetçiye «Etüt yoklaması».",
+  "Бос кабинет табу": "Boş sınıf bul",
+  "1 сағ": "1 sa",
+  "1,5 сағ": "1,5 sa",
+  "2 сағ": "2 sa",
+  "3 сағ": "3 sa",
+  "Іздеу · {0}–{1}": "Ara · {0}–{1}",
+  "Бұл уақытта бос кабинет жоқ.": "Bu saatte boş sınıf yok.",
+  "Ережесі бар": "Kuralları var",
+  "Брондау бетінде «Бос кабинет табу»: күнін, басталуын, ұзақтығын таңдасаңыз, сол уақытта бос кабинеттер шығады, бірден брондауға болады.": "Rezervasyon ekranında «Boş sınıf bul»: gün, başlangıç ve süreyi seçin; o saatte boş sınıflar listelenir, hemen rezerve edebilirsiniz."
 }

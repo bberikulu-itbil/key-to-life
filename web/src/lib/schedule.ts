@@ -33,3 +33,12 @@ export function withinHour<T extends { start_time: string; end_time: string }>(l
   const later = `${String(Math.min(h + 1, 23)).padStart(2, '0')}:${String(m).padStart(2, '0')}`
   return ls.filter((l) => l.start_time.slice(0, 5) < later && l.end_time.slice(0, 5) > now).sort((a, b) => a.start_time.localeCompare(b.start_time))
 }
+
+/** Room is free for [start, end) (HH:MM): inside its opening hours, within max_minutes, nothing overlapping. */
+export function roomFits(r: { open_from: string; open_to: string; max_minutes?: number | null }, busy: { start_time: string; end_time: string }[], start: string, end: string, boss = false) {
+  const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5)
+  if (start < r.open_from.slice(0, 5) || end > r.open_to.slice(0, 5) || end <= start) return false
+  if (!boss && r.max_minutes && mins(end) - mins(start) > r.max_minutes) return false
+  return !busy.some((b) => b.start_time.slice(0, 5) < end && b.end_time.slice(0, 5) > start)
+}
+export const addMinutes = (t: string, m: number) => { const x = +t.slice(0, 2) * 60 + +t.slice(3, 5) + m; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}` }
