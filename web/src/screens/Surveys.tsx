@@ -4,17 +4,18 @@ import { chatTime, fmtDate } from '../lib/time'
 import { useMe } from '../App'
 import { Badge, Button, Card, Chips, Empty, ErrorBox, Field, Icon, PageHead, Skeleton, go, inputCls, toast, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
-import { HOLLAND_INTRO, HollandResults, MI_INTRO, MbtiAnswer, MbtiLangSwitch, MbtiResults, MiResults, useMbtiLang, type MbtiLang } from '../components/Mbti'
+import { HOLLAND_INTRO, HollandResults, MI_INTRO, TalentResults, MbtiAnswer, MbtiLangSwitch, MbtiResults, MiResults, useMbtiLang, type MbtiLang } from '../components/Mbti'
 import { MBTI } from '../lib/mbti'
 import { PeersAnswer, PeersResultNote } from '../components/Peers'
 import type { PeerPick } from '../lib/api'
 import { MI } from '../lib/mi'
 import { HOLLAND } from '../lib/holland'
+import { TALENT, TALENT_INTRO } from '../lib/talentmap'
 
 // ready-made tests: one survey question that holds all their items
-const TESTS: Record<string, typeof MBTI | undefined> = { mbti: MBTI, mi: MI, holland: HOLLAND }
+const TESTS: Record<string, typeof MBTI | undefined> = { mbti: MBTI, mi: MI, holland: HOLLAND, talent: TALENT }
 const testOf = (q: { type: string }) => TESTS[q.type]
-const TEMPLATES: { type: 'mbti' | 'mi' | 'holland'; button: string; hint: string; title: string; description: string; q: string; result: string }[] = [
+const TEMPLATES: { type: 'mbti' | 'mi' | 'holland' | 'talent'; button: string; hint: string; title: string; description: string; q: string; result: string }[] = [
   { type: 'mbti', button: tx('Дайын үлгі: MBTI мінез тесті'), hint: tx('70 сұрақ, қазақша және орысша, балаға түсінікті тілмен'), title: tx('Мінез типі тесті (MBTI)'),
     description: tx('70 қысқа сұрақ, шамамен 15 минут. Дұрыс не бұрыс жауап жоқ.'), q: tx('Мінез типі тесті · 70 сұрақ'),
     result: tx('Оқушы әр сұраққа 7 шеңбердің бірін таңдайды; нәтижеде типі мен 70 жауабы көрінеді') },
@@ -24,6 +25,9 @@ const TEMPLATES: { type: 'mbti' | 'mi' | 'holland'; button: string; hint: string
   { type: 'holland', button: tx('Дайын үлгі: Холланд мамандық тесті'), hint: tx('42 жұп мамандық, қазақша және орысша: ұнағанын таңдайды'), title: tx('Холланд мамандық тесті'),
     description: tx('42 жұп мамандық, шамамен 10 минут. Әр жұптан ұнағанын таңда.'), q: tx('Холланд мамандық тесті · 42 сұрақ'),
     result: tx('Оқушы әр жұптан бір мамандықты таңдайды; нәтижеде Холланд коды (мысалы, IAS) мен 42 жауабы көрінеді') },
+  { type: 'talent', button: tx('Дайын үлгі: TalentMap таланттар тесті'), hint: tx('136 сөйлем, 34 қасиет, қазақша және орысша (пилот)'), title: tx('TalentMap: таланттар картасы'),
+    description: tx('136 қысқа сөйлем, шамамен 25 минут. Дұрыс не бұрыс жауап жоқ. Пилоттық нұсқа.'), q: tx('TalentMap · 136 сұрақ'),
+    result: tx('Әр сөйлемге 7 шеңбердің бірі таңдалады; нәтижеде Top 5 қасиет, 4 домен және 34 қасиеттің бәрі көрінеді') },
 ]
 
 const AUD: Record<Survey['audience'], string> = { all: tx('Бүкіл мектеп'), students: tx('Барлық оқушылар'), staff: tx('Мұғалімдер'), class: tx('Сынып'), activity: tx('Бастама') }
@@ -58,7 +62,7 @@ export default function Surveys() {
           <p className="font-semibold">{tx('Дайын тесттер')}</p>
           <p className="text-sm text-muted">{tx('Өзіңіз тапсырып көріңіз: жауап сақталмайды, нәтиже бірден шығады. Оқушыларға жіберу үшін — «Жасау».')}</p>
           <div className="grid grid-cols-3 gap-2">
-            {TEMPLATES.map((t) => <Button key={t.type} kind="secondary" onClick={() => go(`/surveys/try-${t.type}`)}>{t.type === 'mbti' ? 'MBTI' : t.type === 'mi' ? tx('Интеллект') : tx('Холланд')}</Button>)}
+            {TEMPLATES.map((t) => <Button key={t.type} kind="secondary" onClick={() => go(`/surveys/try-${t.type}`)}>{t.type === 'mbti' ? 'MBTI' : t.type === 'mi' ? tx('Интеллект') : t.type === 'talent' ? 'TalentMap' : tx('Холланд')}</Button>)}
           </div>
         </Card>
       )}
@@ -136,7 +140,7 @@ function Answer({ s, onDone, tl }: { s: Survey; onDone: () => void; tl: MbtiLang
   return (
     <div className="grid gap-3">
       {prev.length > 0 && <p className="text-sm rounded-md bg-success-soft text-success p-3">{tx('Жауап бердіңіз.{0}', open ? tx(' Сауалнама жабылғанша өзгертуге болады.') : '')}</p>}
-      {s.questions.map((q, i) => q.type === 'peers' ? <PeersAnswer key={i} q={q} n={i + 1} classId={s.class_id ?? ''} value={a[i] as PeerPick[]} onChange={(v) => put(i, v)} disabled={!open} /> : testOf(q) ? <MbtiAnswer key={i} value={a[i] as (number | null)[]} onChange={(v) => put(i, v)} disabled={!open} lang={tl} items={testOf(q)} intro={q.type === 'mi' ? MI_INTRO : q.type === 'holland' ? HOLLAND_INTRO : undefined} pairs={q.type === 'holland'} /> : (
+      {s.questions.map((q, i) => q.type === 'peers' ? <PeersAnswer key={i} q={q} n={i + 1} classId={s.class_id ?? ''} value={a[i] as PeerPick[]} onChange={(v) => put(i, v)} disabled={!open} /> : testOf(q) ? <MbtiAnswer key={i} value={a[i] as (number | null)[]} onChange={(v) => put(i, v)} disabled={!open} lang={tl} items={testOf(q)} intro={q.type === 'mi' ? MI_INTRO : q.type === 'holland' ? HOLLAND_INTRO : q.type === 'talent' ? TALENT_INTRO : undefined} pairs={q.type === 'holland'} /> : (
         <Card key={i} className="grid gap-2">
           <p className="font-semibold">{i + 1}. {tx(q.q)}</p>
           {q.type === 'text' ? (
@@ -168,7 +172,7 @@ function Results({ s, onChange, canClose }: { s: Survey; onChange: () => void; c
         <div className="flex-1"><p className="text-2xl font-bold tabular-nums">{rows.length}</p><p className="text-xs text-muted">{tx('жауап')}</p></div>
         {canClose && <Button kind="secondary" onClick={toggle}>{isOpen(s) ? tx('Жабу') : tx('Қайта ашу')}</Button>}
       </Card>
-      {r.loading && !r.data ? <Skeleton /> : r.error ? <ErrorBox text={r.error} /> : s.questions.map((q, i) => q.type === 'peers' ? <PeersResultNote key={i} q={q} n={i + 1} /> : q.type === 'mbti' ? <MbtiResults key={i} rows={rows} at={i} /> : q.type === 'mi' ? <MiResults key={i} rows={rows} at={i} /> : q.type === 'holland' ? <HollandResults key={i} rows={rows} at={i} /> : (
+      {r.loading && !r.data ? <Skeleton /> : r.error ? <ErrorBox text={r.error} /> : s.questions.map((q, i) => q.type === 'peers' ? <PeersResultNote key={i} q={q} n={i + 1} /> : q.type === 'mbti' ? <MbtiResults key={i} rows={rows} at={i} /> : q.type === 'mi' ? <MiResults key={i} rows={rows} at={i} /> : q.type === 'holland' ? <HollandResults key={i} rows={rows} at={i} /> : q.type === 'talent' ? <TalentResults key={i} rows={rows} at={i} /> : (
         <Card key={i} className="grid gap-2">
           <p className="font-semibold">{i + 1}. {tx(q.q)}</p>
           {q.type === 'text' ? (
@@ -300,8 +304,8 @@ export function SurveyTry({ type }: { type: string }) {
         <p className="text-sm">{t.description}</p>
         <p className="text-xs text-muted">{tx('Алдын ала көру: жауаптар сақталмайды.')}</p>
       </Card>
-      <MbtiAnswer value={a} onChange={setA} lang={tl} items={items} intro={type === 'mi' ? MI_INTRO : type === 'holland' ? HOLLAND_INTRO : undefined} pairs={type === 'holland'} />
-      {done ? (type === 'mbti' ? <MbtiResults rows={rows} at={0} /> : type === 'mi' ? <MiResults rows={rows} at={0} /> : <HollandResults rows={rows} at={0} />)
+      <MbtiAnswer value={a} onChange={setA} lang={tl} items={items} intro={type === 'mi' ? MI_INTRO : type === 'holland' ? HOLLAND_INTRO : type === 'talent' ? TALENT_INTRO : undefined} pairs={type === 'holland'} />
+      {done ? (type === 'mbti' ? <MbtiResults rows={rows} at={0} /> : type === 'mi' ? <MiResults rows={rows} at={0} /> : type === 'talent' ? <TalentResults rows={rows} at={0} /> : <HollandResults rows={rows} at={0} />)
         : <p className="text-sm text-muted text-center">{tx('Барлық сұраққа жауап берсеңіз, нәтиже осында шығады.')}</p>}
     </div>
   )

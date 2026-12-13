@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.40.0 — 2026-12-13
+
+- TalentMap v0.1 (pilot) as a ready-made survey test, type `talent`: 136 statements (34 traits × 4, the 4th reverse-keyed), Kazakh and Russian, answered on the same 7-circle scale as the MI test. Wording and scoring in `lib/talentmap.ts` (`talentScore`, `talentRank`, `talentDomains`, with a test); results (`TalentResults` in `components/Mbti.tsx`) show each person's Top 5, the 4 domains and all 34 on demand.
+- Migration 0102_survey_talentmap (applied): `create_survey` and `answer_survey` accept `talent` (136 answers, each -3…3). A school-wide survey still sends no notification.
+
 ## 1.39.0 — 2026-12-10
 
 - «Кімге?» in «Бос кабинет табу»: Өзіме / 2 адам book shared seats (a room others are using is suggested while seats are left, «Қазір N адам отыр»); Топқа / Сыныпқа need the room completely free and take it whole.
