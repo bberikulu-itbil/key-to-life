@@ -301,3 +301,17 @@ console.log('duty ok')
   assert.equal(roomFits(r, busy, '13:30', '14:30', true), false)   // overlaps a lesson
   assert.equal(roomFits(r, busy, '21:00', '23:00', true), false)   // after closing
 }
+{
+  const { TALENT, TALENT_N, talentScore, talentRank, talentDomains } = await import('./talentmap')
+  assert.equal(TALENT_N, 34)
+  assert.equal(TALENT.length, 136)
+  // agreeing with everything: agree-keyed 6+6+6, reverse-keyed 0 → 75% for every trait
+  assert.ok(talentScore(Array(136).fill(3)).every((v) => v === 75))
+  // trait 5 all the way up (incl. its reverse item at 3*34+5 = disagree), the rest neutral
+  const a = Array(136).fill(0); [5, 39, 73].forEach((i) => (a[i] = 3)); a[107] = -3
+  const s = talentScore(a)
+  assert.equal(s[5], 100); assert.equal(s[0], 50)
+  assert.equal(talentRank(s)[0], 5)
+  assert.equal(talentDomains(s).influencing, 50)
+  console.log('talent ok')
+}

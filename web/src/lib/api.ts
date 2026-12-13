@@ -670,7 +670,7 @@ export const createProposal = (to: 'parliament' | 'admin' | 'teacher', teacher: 
 
 /* ---------- surveys ---------- */
 /** `peers`: the student picks classmates (sociometry); `max` picks, `sign` pos/neg, `scale` 1–5, `optional`. */
-export type Question = { q: string; type: 'single' | 'multi' | 'text' | 'mbti' | 'mi' | 'holland' | 'peers'; options?: string[]
+export type Question = { q: string; type: 'single' | 'multi' | 'text' | 'mbti' | 'mi' | 'holland' | 'talent' | 'peers'; options?: string[]
   max?: number; sign?: 'pos' | 'neg'; scale?: boolean; optional?: boolean }
 export type PeerPick = { id: string; w: number }
 export type Survey = { id: string; author_id: string; title: string; description: string | null; questions: Question[]; audience: 'all' | 'students' | 'staff' | 'class' | 'activity'
