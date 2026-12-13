@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.0 — 2026-12-13
+
+- TalentMap card: a «Қазақша / English / Русский» switch for trait and domain names (`TALENT_EN`, `talentName` in `lib/talentmap.ts`; our own English names, not Gallup's). Starts in the app's language.
+
 ## 1.41.0 — 2026-12-13
 
 - TalentMap result card (`components/TalentCard.tsx`): the 34 traits in 4 domain columns, ranks 1–10 filled in the domain color; a short summary (`talentSummary`: leading domains, top 5, a text for the two leading domains, the top trait); «ЖИ-ға арналған мәтінді көшіру» copies `talentPrompt` — all 34 ranked with descriptions and the report outline — to paste into any AI chat for a personal report file.

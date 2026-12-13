@@ -250,11 +250,11 @@ export const TALENT_DESC: string[] = [
   'Бірнеше жолды тез салыстырып, мақсатқа ең жақсысын таңдайды.',
 ]
 
-export const TALENT_DOMAINS: { key: TalentDomain; kk: string; ru: string; color: string; soft: string }[] = [
-  { key: 'executing', kk: 'Орындау', ru: 'Исполнение', color: '#7b2287', soft: '#ece0ee' },
-  { key: 'influencing', kk: 'Ықпал ету', ru: 'Влияние', color: '#e26b0a', soft: '#fbe6d4' },
-  { key: 'relationship', kk: 'Қарым-қатынас', ru: 'Отношения', color: '#0b6fc9', soft: '#dde8f6' },
-  { key: 'strategic', kk: 'Стратегиялық ойлау', ru: 'Стратегическое мышление', color: '#0b8f5c', soft: '#dbefe5' },
+export const TALENT_DOMAINS: { key: TalentDomain; kk: string; ru: string; en: string; color: string; soft: string }[] = [
+  { key: 'executing', kk: 'Орындау', ru: 'Исполнение', en: 'Executing', color: '#7b2287', soft: '#ece0ee' },
+  { key: 'influencing', kk: 'Ықпал ету', ru: 'Влияние', en: 'Influencing', color: '#e26b0a', soft: '#fbe6d4' },
+  { key: 'relationship', kk: 'Қарым-қатынас', ru: 'Отношения', en: 'Relationship Building', color: '#0b6fc9', soft: '#dde8f6' },
+  { key: 'strategic', kk: 'Стратегиялық ойлау', ru: 'Стратегическое мышление', en: 'Strategic Thinking', color: '#0b8f5c', soft: '#dbefe5' },
 ]
 
 // what a pair of leading domains tends to look like (a hypothesis, for conversation)
@@ -306,3 +306,11 @@ export function talentPrompt(name: string, who: string, s: number[]) {
 34 қасиет (күштіден әлсізге):
 ${lines.join('\n')}`
 }
+
+/** Our own English names (not Gallup's), same order as TALENT_TRAITS. */
+export const TALENT_EN = ['Result Driver', 'Focused', 'Fixer', 'Orderly', 'Coordinator', 'Careful Decider', 'Responsible', 'Value-Driven', 'Fair',
+  'Starter', 'Bold Leader', 'Self-Confident', 'Storyteller', 'People Charmer', 'Competitor', 'Excellence Seeker', 'Impact Seeker',
+  'Empathetic', 'Grower of Others', 'Individual Spotter', 'Close Friend', 'Inviter', 'Peacemaker', 'Positive', 'Adaptable', 'Connector',
+  'Lifelong Learner', 'Collector', 'Deep Thinker', 'Analyst', 'History Learner', 'Idea Maker', 'Future Seer', 'Path Finder']
+export type TalentLang = 'kk' | 'ru' | 'en'
+export const talentName = (k: number, l: TalentLang) => (l === 'en' ? TALENT_EN[k] : TALENT_TRAITS[k][l])
