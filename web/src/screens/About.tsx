@@ -3,6 +3,9 @@ import { tx } from '../lib/i18n'
 
 // What changed, newest first. Keep it short: what a teacher or student notices.
 const NEWS: [string, string[]][] = [
+  ['1.43.0', [
+    tx('TalentMap картасында «Gallup аналогы» батырмасы: қасиеттердің Gallup-тағы мағыналас атауларын салыстыру үшін көрсетеді.'),
+  ]],
   ['1.42.0', [
     tx('TalentMap картасындағы атауларды қазақша, ағылшынша не орысша көрсетуге болады.'),
   ]],

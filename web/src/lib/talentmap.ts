@@ -312,5 +312,10 @@ export const TALENT_EN = ['Result Driver', 'Focused', 'Fixer', 'Orderly', 'Coord
   'Starter', 'Bold Leader', 'Self-Confident', 'Storyteller', 'People Charmer', 'Competitor', 'Excellence Seeker', 'Impact Seeker',
   'Empathetic', 'Grower of Others', 'Individual Spotter', 'Close Friend', 'Inviter', 'Peacemaker', 'Positive', 'Adaptable', 'Connector',
   'Lifelong Learner', 'Collector', 'Deep Thinker', 'Analyst', 'History Learner', 'Idea Maker', 'Future Seer', 'Path Finder']
-export type TalentLang = 'kk' | 'ru' | 'en'
-export const talentName = (k: number, l: TalentLang) => (l === 'en' ? TALENT_EN[k] : TALENT_TRAITS[k][l])
+/** The Gallup CliftonStrengths theme each trait is closest to, same order (for comparison only: this test is not Gallup's). */
+export const TALENT_GALLUP = ['Achiever', 'Focus', 'Restorative', 'Discipline', 'Arranger', 'Deliberative', 'Responsibility', 'Belief', 'Consistency',
+  'Activator', 'Command', 'Self-Assurance', 'Communication', 'Woo', 'Competition', 'Maximizer', 'Significance',
+  'Empathy', 'Developer', 'Individualization', 'Relator', 'Includer', 'Harmony', 'Positivity', 'Adaptability', 'Connectedness',
+  'Learner', 'Input', 'Intellection', 'Analytical', 'Context', 'Ideation', 'Futuristic', 'Strategic']
+export type TalentLang = 'kk' | 'ru' | 'en' | 'gallup'
+export const talentName = (k: number, l: TalentLang) => (l === 'en' ? TALENT_EN[k] : l === 'gallup' ? TALENT_GALLUP[k] : TALENT_TRAITS[k][l])

@@ -3672,5 +3672,8 @@
   "мектеп қызметкері": "school staff member",
   "TalentMap нәтижесі Gallup үлгісіндегі 4 доменді торға шығады, қысқа қорытынды бар, ал «ЖИ-ға арналған мәтін» арқылы жеке есеп файлын жасатуға болады.": "TalentMap results now show as a 4-domain grid with a short summary; «Copy the text for AI» lets anyone get a personal report file.",
   "Атаулар тілі": "Names language",
-  "TalentMap картасындағы атауларды қазақша, ағылшынша не орысша көрсетуге болады.": "TalentMap card names can be shown in Kazakh, English or Russian."
+  "TalentMap картасындағы атауларды қазақша, ағылшынша не орысша көрсетуге болады.": "TalentMap card names can be shown in Kazakh, English or Russian.",
+  "Gallup аналогы": "Gallup analog",
+  "Бұл — Gallup CliftonStrengths-тегі мағынасы жақын тақырыптардың атауы, салыстыру үшін ғана. TalentMap Gallup тесті емес, нәтижесі Gallup нәтижесімен сәйкес келмеуі мүмкін.": "These are the names of the closest Gallup CliftonStrengths themes, for comparison only. TalentMap is not the Gallup test, and its result may differ from a Gallup result.",
+  "TalentMap картасында «Gallup аналогы» батырмасы: қасиеттердің Gallup-тағы мағыналас атауларын салыстыру үшін көрсетеді.": "«Gallup analog» on the TalentMap card shows the closest Gallup theme names, for comparison."
 }

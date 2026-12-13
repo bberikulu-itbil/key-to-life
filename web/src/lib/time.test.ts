@@ -333,3 +333,9 @@ console.log('duty ok')
   assert.equal(talentName(26, 'en'), 'Lifelong Learner'); assert.equal(talentName(26, 'ru'), 'Ученик')
   console.log('talent names ok')
 }
+{
+  const { TALENT_GALLUP, TALENT_N, talentName } = await import('./talentmap')
+  assert.equal(TALENT_GALLUP.length, TALENT_N)
+  assert.equal(talentName(13, 'gallup'), 'Woo'); assert.equal(talentName(33, 'gallup'), 'Strategic')
+  console.log('talent gallup ok')
+}

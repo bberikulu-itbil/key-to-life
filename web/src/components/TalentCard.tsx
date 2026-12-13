@@ -16,11 +16,12 @@ export function TalentCard({ name, sub, who, ans }: { name: string; sub?: string
   return (
     <Card className="grid gap-3">
       <span className="min-w-0"><span className="block font-semibold truncate">{name}</span>{sub && <span className="block text-xs text-muted">{sub}</span>}</span>
-      <Chips label={tx('Атаулар тілі')} value={l} onChange={setL} items={[['kk', 'Қазақша'], ['en', 'English'], ['ru', 'Русский']]} />
+      <Chips label={tx('Атаулар тілі')} value={l} onChange={setL} items={[['kk', 'Қазақша'], ['en', 'English'], ['ru', 'Русский'], ['gallup', tx('Gallup аналогы')]]} />
+      {l === 'gallup' && <p className="text-xs rounded-md bg-warning-soft text-warning px-3 py-2">{tx('Бұл — Gallup CliftonStrengths-тегі мағынасы жақын тақырыптардың атауы, салыстыру үшін ғана. TalentMap Gallup тесті емес, нәтижесі Gallup нәтижесімен сәйкес келмеуі мүмкін.')}</p>}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {TALENT_DOMAINS.map((d) => (
-          <section key={d.key} aria-label={d[l]} className="grid gap-1 content-start">
-            <h3 className="text-[11px] font-bold tracking-wide uppercase text-center truncate">{d[l]}</h3>
+          <section key={d.key} aria-label={d[l === 'gallup' ? 'en' : l]} className="grid gap-1 content-start">
+            <h3 className="text-[11px] font-bold tracking-wide uppercase text-center truncate">{d[l === 'gallup' ? 'en' : l]}</h3>
             <div className="h-1 rounded-full" style={{ background: d.color }} />
             <div className="grid grid-cols-2 gap-1">
               {TALENT_TRAITS.map((t, k) => t.domain !== d.key ? null : (
