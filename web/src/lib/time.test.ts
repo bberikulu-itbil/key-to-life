@@ -327,3 +327,9 @@ console.log('duty ok')
   assert.ok(p.includes('34. ') && p.includes('Демо, 7B сынып оқушысы'))
   console.log('talent text ok')
 }
+{
+  const { TALENT_EN, TALENT_N, talentName } = await import('./talentmap')
+  assert.equal(TALENT_EN.length, TALENT_N)
+  assert.equal(talentName(26, 'en'), 'Lifelong Learner'); assert.equal(talentName(26, 'ru'), 'Ученик')
+  console.log('talent names ok')
+}

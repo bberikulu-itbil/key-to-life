@@ -3670,5 +3670,7 @@
   "Мәтінді кез келген ЖИ чатына (Claude, ChatGPT, Gemini) қойсаңыз, ол сізге жеке қорытынды есеп файлын жасап береді.": "Metni herhangi bir yapay zekâ sohbetine (Claude, ChatGPT, Gemini) yapıştırın, size kişisel bir rapor dosyası hazırlar.",
   "Көшірілді: енді ЖИ чатына қойыңыз": "Kopyalandı: şimdi yapay zekâ sohbetine yapıştırın",
   "мектеп қызметкері": "okul çalışanı",
-  "TalentMap нәтижесі Gallup үлгісіндегі 4 доменді торға шығады, қысқа қорытынды бар, ал «ЖИ-ға арналған мәтін» арқылы жеке есеп файлын жасатуға болады.": "TalentMap sonuçları 4 alanlı tabloda, kısa bir özetle gösterilir; «Yapay zekâ için metin» ile kişisel rapor dosyası alınabilir."
+  "TalentMap нәтижесі Gallup үлгісіндегі 4 доменді торға шығады, қысқа қорытынды бар, ал «ЖИ-ға арналған мәтін» арқылы жеке есеп файлын жасатуға болады.": "TalentMap sonuçları 4 alanlı tabloda, kısa bir özetle gösterilir; «Yapay zekâ için metin» ile kişisel rapor dosyası alınabilir.",
+  "Атаулар тілі": "İsimlerin dili",
+  "TalentMap картасындағы атауларды қазақша, ағылшынша не орысша көрсетуге болады.": "TalentMap kartındaki isimler Kazakça, İngilizce veya Rusça gösterilebilir."
 }
