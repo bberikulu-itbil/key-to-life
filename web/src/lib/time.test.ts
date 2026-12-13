@@ -339,3 +339,8 @@ console.log('duty ok')
   assert.equal(talentName(13, 'gallup'), 'Woo'); assert.equal(talentName(33, 'gallup'), 'Strategic')
   console.log('talent gallup ok')
 }
+{
+  const { talentLayout, TALENT_GALLUP } = await import('./talentmap')
+  assert.deepEqual(talentLayout('executing').map((k) => TALENT_GALLUP[k]), ['Achiever', 'Arranger', 'Belief', 'Consistency', 'Deliberative', 'Discipline', 'Focus', 'Responsibility', 'Restorative'])
+  console.log('talent layout ok')
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TALENT_DOMAINS, TALENT_TRAITS, talentName, talentPrompt, type TalentLang, talentRank, talentScore, talentSummary } from '../lib/talentmap'
+import { TALENT_DOMAINS, TALENT_TRAITS, talentLayout, talentName, talentPrompt, type TalentLang, talentRank, talentScore, talentSummary } from '../lib/talentmap'
 import { Button, Card, Chips, toast } from './ui'
 import { lang as appLang, tx } from '../lib/i18n'
 
@@ -23,8 +23,8 @@ export function TalentCard({ name, sub, who, ans }: { name: string; sub?: string
           <section key={d.key} aria-label={d[l === 'gallup' ? 'en' : l]} className="grid gap-1 content-start">
             <h3 className="text-[11px] font-bold tracking-wide uppercase text-center truncate">{d[l === 'gallup' ? 'en' : l]}</h3>
             <div className="h-1 rounded-full" style={{ background: d.color }} />
-            <div className="grid grid-cols-2 gap-1">
-              {TALENT_TRAITS.map((t, k) => t.domain !== d.key ? null : (
+            <div className="grid grid-cols-2 grid-flow-col gap-1" style={{ gridTemplateRows: `repeat(${Math.ceil(talentLayout(d.key).length / 2)}, auto)` }}>
+              {talentLayout(d.key).map((k) => (
                 <div key={k} title={`${pos[k]}. ${talentName(k, l)} · ${s[k]}%`}
                   className="min-h-16 rounded-sm px-1 py-1.5 grid content-center justify-items-center text-center gap-0.5"
                   style={pos[k] <= 10 ? { background: d.color, color: '#fff' } : { background: d.soft, color: '#1f2937' }}>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.43.1 — 2026-12-13
+
+- TalentMap card: each domain's tiles follow the Gallup chart's order (alphabetical by theme, filled column by column; `talentLayout`, with a test), so the two grids line up.
+
 ## 1.43.0 — 2026-12-13
 
 - TalentMap card: a fourth name option, «Gallup аналогы», shows the closest Gallup CliftonStrengths theme for each trait (`TALENT_GALLUP`, with a test), with a note that TalentMap is not the Gallup test.

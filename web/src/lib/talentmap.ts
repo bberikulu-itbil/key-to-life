@@ -319,3 +319,5 @@ export const TALENT_GALLUP = ['Achiever', 'Focus', 'Restorative', 'Discipline', 
   'Learner', 'Input', 'Intellection', 'Analytical', 'Context', 'Ideation', 'Futuristic', 'Strategic']
 export type TalentLang = 'kk' | 'ru' | 'en' | 'gallup'
 export const talentName = (k: number, l: TalentLang) => (l === 'en' ? TALENT_EN[k] : l === 'gallup' ? TALENT_GALLUP[k] : TALENT_TRAITS[k][l])
+/** A domain's traits in the order the Gallup chart shows them (alphabetical by theme, filled column by column), so the grids can be compared. */
+export const talentLayout = (d: TalentDomain) => TALENT_TRAITS.flatMap((x, k) => (x.domain === d ? [k] : [])).sort((a, b) => TALENT_GALLUP[a].localeCompare(TALENT_GALLUP[b]))
