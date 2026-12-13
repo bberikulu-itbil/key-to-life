@@ -3,6 +3,9 @@ import { tx } from '../lib/i18n'
 
 // What changed, newest first. Keep it short: what a teacher or student notices.
 const NEWS: [string, string[]][] = [
+  ['1.41.0', [
+    tx('TalentMap нәтижесі Gallup үлгісіндегі 4 доменді торға шығады, қысқа қорытынды бар, ал «ЖИ-ға арналған мәтін» арқылы жеке есеп файлын жасатуға болады.'),
+  ]],
   ['1.40.0', [
     tx('Сауалнамаларға TalentMap дайын үлгісі қосылды: 136 сөйлем, 34 қасиет, нәтижеде Top 5 пен 4 домен (пилот).'),
   ]],

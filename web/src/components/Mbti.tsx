@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { MBTI, MBTI_AXES, mbtiScore, type MbtiItem } from '../lib/mbti'
 import { MI_KINDS, miScore } from '../lib/mi'
 import { RIASEC, hollandScore } from '../lib/holland'
-import { TALENT_TRAITS, talentDomains, talentRank, talentScore } from '../lib/talentmap'
-import { GALLUP_DOMAINS } from '../lib/gallup'
 import { Button, Card, toast } from './ui'
 import { lang as appLang, tx } from '../lib/i18n'
 
@@ -238,50 +236,3 @@ export function HollandResults({ rows, at }: { rows: { respondent: string | null
   )
 }
 
-/** TalentMap: each person's top 5 of 34 traits and the 4 domains; the full list on demand. */
-export function TalentResults({ rows, at }: { rows: { respondent: string | null; class_name: string | null; answers: unknown[] }[]; at: number }) {
-  const [open, setOpen] = useState<number | null>(null)
-  const ru = appLang === 'ru'
-  const list = rows.map((r) => ({ ...r, ans: (r.answers[at] ?? []) as number[] })).map((r) => ({ ...r, s: talentScore(r.ans) }))
-  const name = (k: number) => (ru ? TALENT_TRAITS[k].ru : TALENT_TRAITS[k].kk)
-  // how many people have each trait in their top 5
-  const inTop = Array(TALENT_TRAITS.length).fill(0)
-  for (const r of list) for (const k of talentRank(r.s).slice(0, 5)) inTop[k]++
-  const common = talentRank(inTop).filter((k) => inTop[k]).slice(0, 10)
-  return (
-    <div className="grid grid-cols-1 gap-3">
-      <Card className="grid gap-2">
-        <p className="font-semibold">{tx('Жиі кездесетін Top 5 қасиеттер')}</p>
-        <div className="flex flex-wrap gap-2">{common.map((k) => (
-          <span key={k} className="h-8 px-3 rounded-full bg-accent-soft text-accent font-semibold text-sm grid place-items-center tabular-nums">{name(k)} · {inTop[k]}</span>
-        ))}</div>
-        <p className="text-xs text-muted">{tx('TalentMap — пилоттық нұсқа, ғылыми тексерілмеген. Нәтижені адаммен әңгімелесу үшін қолданыңыз, белгі ретінде емес.')}</p>
-      </Card>
-      {list.map((r, k) => {
-        const rank = talentRank(r.s), dom = talentDomains(r.s)
-        return (
-          <Card key={k} className="grid gap-2.5">
-            <span className="min-w-0"><span className="block font-semibold truncate">{r.respondent ?? tx('Аноним')}</span>{r.class_name && <span className="block text-xs text-muted">{r.class_name}</span>}</span>
-            <ol className="grid gap-1 text-sm">{rank.slice(0, 5).map((x, j) => (
-              <li key={x} className="flex gap-2"><span className="w-4 text-muted tabular-nums">{j + 1}</span><span className={`flex-1 font-semibold ${GALLUP_DOMAINS[TALENT_TRAITS[x].domain].text}`}>{name(x)}</span><span className="tabular-nums text-muted">{r.s[x]}%</span></li>
-            ))}</ol>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">{(Object.keys(dom) as (keyof typeof dom)[]).map((d) => (
-              <span key={d} className={`flex justify-between gap-2 ${GALLUP_DOMAINS[d].text}`}><span className="truncate">{GALLUP_DOMAINS[d].label}</span><span className="tabular-nums">{dom[d]}%</span></span>
-            ))}</div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button kind="ghost" onClick={() => setOpen(open === k ? null : k)}>{open === k ? tx('Жасыру') : tx('34 қасиеттің бәрі')}</Button>
-              <Button kind="secondary" onClick={() => copy(r.ans)}>{tx('Көшіру')}</Button>
-            </div>
-            {open === k && rank.map((x, j) => (
-              <div key={x} className="grid grid-cols-[9rem_1fr_2.5rem] items-center gap-2 text-sm">
-                <span className={`truncate ${j < 5 ? 'font-semibold' : 'text-muted'}`}>{name(x)}</span>
-                <div className="h-2.5 rounded-full bg-surface-2 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${r.s[x]}%`, background: j < 5 ? RIGHT : '#94a3b8' }} /></div>
-                <span className="text-right tabular-nums text-muted">{r.s[x]}%</span>
-              </div>
-            ))}
-          </Card>
-        )
-      })}
-    </div>
-  )
-}

@@ -1493,7 +1493,7 @@
   "Код қате немесе сертификат басқа мектепке тиесілі.": "Wrong code, or the certificate belongs to another school.",
   "СЕРТИФИКАТ": "CERTIFICATE",
   "Беріледі": "Awarded to",
-  "{0} сынып оқушысы": "Student of class {0}",
+  "{0} сынып оқушысы": "student of class {0}",
   "«{0}» ({1}) бастамасында": "in the initiative «{0}» ({1})",
   "Жетекші": "Leader",
   "Тексеру QR коды": "Verification QR code",
@@ -3664,5 +3664,11 @@
   "136 қысқа сөйлем, шамамен 25 минут. Дұрыс не бұрыс жауап жоқ. Пилоттық нұсқа.": "136 short statements, about 25 minutes. No right or wrong answers. Pilot version.",
   "TalentMap · 136 сұрақ": "TalentMap · 136 questions",
   "Әр сөйлемге 7 шеңбердің бірі таңдалады; нәтижеде Top 5 қасиет, 4 домен және 34 қасиеттің бәрі көрінеді": "One of 7 circles is picked for each statement; results show the Top 5 traits, 4 domains and all 34 traits",
-  "Сауалнамаларға TalentMap дайын үлгісі қосылды: 136 сөйлем, 34 қасиет, нәтижеде Top 5 пен 4 домен (пилот).": "TalentMap template added to surveys: 136 statements, 34 traits, results show the Top 5 and 4 domains (pilot)."
+  "Сауалнамаларға TalentMap дайын үлгісі қосылды: 136 сөйлем, 34 қасиет, нәтижеде Top 5 пен 4 домен (пилот).": "TalentMap template added to surveys: 136 statements, 34 traits, results show the Top 5 and 4 domains (pilot).",
+  "Қорытынды": "Summary",
+  "ЖИ-ға арналған мәтінді көшіру": "Copy the text for AI",
+  "Мәтінді кез келген ЖИ чатына (Claude, ChatGPT, Gemini) қойсаңыз, ол сізге жеке қорытынды есеп файлын жасап береді.": "Paste the text into any AI chat (Claude, ChatGPT, Gemini) and it will make you a personal report file.",
+  "Көшірілді: енді ЖИ чатына қойыңыз": "Copied: now paste it into an AI chat",
+  "мектеп қызметкері": "school staff member",
+  "TalentMap нәтижесі Gallup үлгісіндегі 4 доменді торға шығады, қысқа қорытынды бар, ал «ЖИ-ға арналған мәтін» арқылы жеке есеп файлын жасатуға болады.": "TalentMap results now show as a 4-domain grid with a short summary; «Copy the text for AI» lets anyone get a personal report file."
 }

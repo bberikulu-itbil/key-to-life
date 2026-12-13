@@ -315,3 +315,15 @@ console.log('duty ok')
   assert.equal(talentDomains(s).influencing, 50)
   console.log('talent ok')
 }
+{
+  const { TALENT_DESC, TALENT_N, talentScore, talentSummary, talentPrompt } = await import('./talentmap')
+  assert.equal(TALENT_DESC.length, TALENT_N)
+  // strategic traits (26–33) high, the rest neutral → strategic leads, its pair text is there
+  const a = Array(136).fill(0); for (let k = 26; k < 34; k++) [k, k + 34, k + 68].forEach((i) => (a[i] = 3))
+  const sum = talentSummary(talentScore(a))
+  assert.ok(sum[0].startsWith('Ең күшті доменіңіз — Стратегиялық ойлау'))
+  assert.ok(sum.every(Boolean))
+  const p = talentPrompt('Демо', '7B сынып оқушысы', talentScore(a))
+  assert.ok(p.includes('34. ') && p.includes('Демо, 7B сынып оқушысы'))
+  console.log('talent text ok')
+}
