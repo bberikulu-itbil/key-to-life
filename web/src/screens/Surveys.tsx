@@ -4,13 +4,14 @@ import { chatTime, fmtDate } from '../lib/time'
 import { useMe } from '../App'
 import { Badge, Button, Card, Chips, Empty, ErrorBox, Field, Icon, PageHead, Skeleton, go, inputCls, toast, useLoad } from '../components/ui'
 import { tx } from '../lib/i18n'
-import { HOLLAND_INTRO, HollandResults, MI_INTRO, TalentResults, MbtiAnswer, MbtiLangSwitch, MbtiResults, MiResults, useMbtiLang, type MbtiLang } from '../components/Mbti'
+import { HOLLAND_INTRO, HollandResults, MI_INTRO, MbtiAnswer, MbtiLangSwitch, MbtiResults, MiResults, useMbtiLang, type MbtiLang } from '../components/Mbti'
 import { MBTI } from '../lib/mbti'
 import { PeersAnswer, PeersResultNote } from '../components/Peers'
 import type { PeerPick } from '../lib/api'
 import { MI } from '../lib/mi'
 import { HOLLAND } from '../lib/holland'
 import { TALENT, TALENT_INTRO } from '../lib/talentmap'
+import { TalentCard, TalentResults } from '../components/TalentCard'
 
 // ready-made tests: one survey question that holds all their items
 const TESTS: Record<string, typeof MBTI | undefined> = { mbti: MBTI, mi: MI, holland: HOLLAND, talent: TALENT }
@@ -114,6 +115,7 @@ export function SurveyView({ id }: { id: string }) {
 }
 
 function Answer({ s, onDone, tl }: { s: Survey; onDone: () => void; tl: MbtiLang }) {
+  const { me } = useMe()
   const prev = (s.mine[0]?.answers ?? []) as unknown[]
   const draftKey = `survey-draft-${s.id}`
   const [a, setA] = useState<unknown[]>(() => {
@@ -140,6 +142,9 @@ function Answer({ s, onDone, tl }: { s: Survey; onDone: () => void; tl: MbtiLang
   return (
     <div className="grid gap-3">
       {prev.length > 0 && <p className="text-sm rounded-md bg-success-soft text-success p-3">{tx('Жауап бердіңіз.{0}', open ? tx(' Сауалнама жабылғанша өзгертуге болады.') : '')}</p>}
+      {prev.length > 0 && s.questions.map((q, i) => q.type === 'talent' && Array.isArray(prev[i]) ? (
+        <TalentCard key={`r${i}`} name={me.full_name} sub={me.class?.name} who={me.role === 'student' ? tx('{0} сынып оқушысы', me.class?.name ?? '') : tx('мектеп қызметкері')} ans={prev[i] as number[]} />
+      ) : null)}
       {s.questions.map((q, i) => q.type === 'peers' ? <PeersAnswer key={i} q={q} n={i + 1} classId={s.class_id ?? ''} value={a[i] as PeerPick[]} onChange={(v) => put(i, v)} disabled={!open} /> : testOf(q) ? <MbtiAnswer key={i} value={a[i] as (number | null)[]} onChange={(v) => put(i, v)} disabled={!open} lang={tl} items={testOf(q)} intro={q.type === 'mi' ? MI_INTRO : q.type === 'holland' ? HOLLAND_INTRO : q.type === 'talent' ? TALENT_INTRO : undefined} pairs={q.type === 'holland'} /> : (
         <Card key={i} className="grid gap-2">
           <p className="font-semibold">{i + 1}. {tx(q.q)}</p>
