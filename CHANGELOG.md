@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.43.0 — 2026-12-13
+
+- TalentMap card: a fourth name option, «Gallup аналогы», shows the closest Gallup CliftonStrengths theme for each trait (`TALENT_GALLUP`, with a test), with a note that TalentMap is not the Gallup test.
+
 ## 1.42.0 — 2026-12-13
 
 - TalentMap card: a «Қазақша / English / Русский» switch for trait and domain names (`TALENT_EN`, `talentName` in `lib/talentmap.ts`; our own English names, not Gallup's). Starts in the app's language.
