@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.45.0 — 2026-12-15
+
+- New design, stage 2: the «Бүгін» page (`screens/Today.tsx`) is the new home. It shows the date, QR and «Мен» buttons, a «Қазір / Келесі» card from today's agenda (with minutes left and a progress bar), «Сізден күтеді» (proposals, permission and booking requests waiting for a decision, plus your own requests under review), canteen and today's booking cards, a row of five services and a link to the school news.
+- The news feed moved to `#/feed`; old `#/?…` links still open it. The decision alerts moved from «Жоспар» to «Бүгін».
+
 ## 1.44.0 — 2026-12-15
 
 - New design, stage 1: the bottom tabs are Бүгін, Жоспар, Шолу, Чаттар, Мен (the centre «+» button is gone; the desktop sidebar has the same five).

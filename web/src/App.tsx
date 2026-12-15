@@ -51,6 +51,7 @@ import { TILE, Tile } from './components/MenuArt'
 import { tx } from './lib/i18n'
 import Contests from './screens/Contests'
 import Explore from './screens/Explore'
+import Today from './screens/Today'
 import ContestDetail from './screens/ContestDetail'
 import ContestForm from './screens/ContestForm'
 
@@ -128,7 +129,7 @@ function Shell({ me }: { me: Me }) {
     setBadge(n + c.reduce((s, x) => s + (quiet.has(x.id) ? 0 : x.unread), 0))
   }) }
   useEffect(refreshBadge, [path])
-  useEffect(() => syncBackButton(['/', '/plan', '/explore', '/chats', '/profile'].includes(path) || path.startsWith('/?')), [path])
+  useEffect(() => syncBackButton(['/', '/plan', '/explore', '/chats', '/profile'].includes(path) ), [path])
   // signed in with ЖСН inside Telegram → remember this Telegram account
   useEffect(() => { if (inTelegram && tg) tgLink(tg.initData).catch(() => {}) }, [me.id])
 
@@ -190,11 +191,13 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'certs') screen = <MyCertificates />
   else if (seg === 'cert' && id) screen = <Certificate key={id} code={id} />
   else if (seg === 'about') screen = <About tab={id === 'tips' ? 'tips' : 'news'} />
-  else screen = <Feed query={path.split('?')[1] ?? ''} />
+  // old links (/?t=…) still open the feed
+  else if (seg === 'feed' || path.startsWith('/?')) screen = <Feed query={path.split('?')[1] ?? ''} />
+  else screen = <Today />
 
   const tabs = [['/', 'sun', tx('Бүгін')], ['/plan', 'calendar', tx('Жоспар')], ['/explore', 'compass', tx('Шолу')], ['/chats', 'chat', tx('Чаттар')], ['/profile', 'user', tx('Мен')]] as const
   // the sections opened from Шолу keep the Шолу tab lit
-  const active = (p: string) => (p === '/profile' ? ['profile', 'adduser', 'about', 'feedback', 'certs', 'cert', 'dorm'].includes(seg) : p === '/' ? path === '/' || path.startsWith('/?') || seg === 'p' || seg === 'menu'
+  const active = (p: string) => (p === '/profile' ? ['profile', 'adduser', 'about', 'feedback', 'certs', 'cert', 'dorm'].includes(seg) : p === '/' ? path === '/' || path.startsWith('/?') || ['p', 'menu', 'feed'].includes(seg)
     : p === '/explore' ? ['explore', 'a', 'activities', 'lost', 'events', 'proposals', 'surveys', 'book', 'bookings', 'search', 'contests', 'contest', 'leave', 'leaves'].includes(seg)
     : p === '/chats' ? seg === 'chats' || seg === 'c' || seg === 'notifications' : path.startsWith(p))
 
@@ -222,7 +225,7 @@ function Shell({ me }: { me: Me }) {
             <Tile art="qr" size="big" className={`col-span-6 h-32 ${TILE.qr}`} title={tx('QR тексеру')} text={tx('Рұқсат, бронь, сертификат, жатақхана заты')} onClick={() => { setSheet(null); go('/v/') }} />
             <Tile art="pass" className={`col-span-3 h-36 ${TILE.pass}`} title={tx('Рұқсат сұрау')} text={me.role === 'student' ? tx('Сыртқа шығу, сабақтан') : tx('Өтініштер, бүгінгілер')} onClick={() => { setSheet(null); go(me.role === 'student' ? '/leave/new' : '/leaves') }} />
             <Tile art="book" className={`col-span-3 h-36 ${TILE.book}`} title={tx('Броньдау')} text={tx('Кабинет, спортзал, шай бөлмесі')} onClick={() => { setSheet(null); go('/book') }} />
-            {voice.data && <Tile art="feed" className={`col-span-3 h-36 ${TILE.feed}`} title={tx('Лента жазу')} text={tx('Жаңалық, хабарландыру')} onClick={() => { setSheet(null); go('/?new=1') }} />}
+            {voice.data && <Tile art="feed" className={`col-span-3 h-36 ${TILE.feed}`} title={tx('Лента жазу')} text={tx('Жаңалық, хабарландыру')} onClick={() => { setSheet(null); go('/feed?new=1') }} />}
             <Tile art="idea" className={`${voice.data ? 'col-span-3 h-36' : 'col-span-6 h-28'} ${TILE.idea}`} title={tx('Бастама ұсыну')} text={tx('Үйірме, клуб, команда')} onClick={() => { setSheet(null); go('/a/new') }} />
             {me.role !== 'student' && <Tile art="cert" className={`col-span-6 h-28 ${TILE.cert}`} title={tx('Жарыс қосу')} text={tx('Бар жарыс не өз жарысыңыз: мұқаба, кезеңдер, ереже')} onClick={() => { setSheet(null); go('/contest/new') }} />}
             {(() => {

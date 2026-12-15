@@ -3685,5 +3685,18 @@
   "Кабинет, спортзал": "Classroom, gym",
   "Сауалнама, тест": "Survey, test",
   "Bil Coin балансы, аударым": "Bil Coin balance, transfers",
-  "ЖУЫРДА": "SOON"
+  "ЖУЫРДА": "SOON",
+  "{0} рұқсат сұрауыңыз қаралып жатыр": "{0} of your permission requests are being reviewed",
+  "Жоғалған зат": "Lost item",
+  "Қазір және келесі": "Now and next",
+  "Қазір бос уақыт": "Free time now",
+  "Бүгін басқа жоспар жоқ": "Nothing else planned today",
+  "Сізден күтеді": "Waiting for you",
+  "АСХАНА": "CANTEEN",
+  "Бүгінгі мәзір": "Today's menu",
+  "БРОНЬ · {0}": "BOOKING · {0}",
+  "Сервистер": "Services",
+  "Мектеп жаңалықтары": "School news",
+  "ҚАЗІР": "NOW",
+  "{0} мин қалды": "{0} min left"
 }

@@ -45,7 +45,7 @@ export default function Feed({ query, page }: { query: string; page?: Page }) {
   const contests = useLoad(() => loadContests().catch(() => null), [])
   const [open, setOpen] = useState<Open>(null)
   // «+» → «Лента жазу» lands here with ?new=1: open the writer, keep the plain feed address
-  useEffect(() => { if (new URLSearchParams(query).get('new')) { setOpen({ kind: 'new', what: null }); location.replace('#/') } }, [query])
+  useEffect(() => { if (new URLSearchParams(query).get('new')) { setOpen({ kind: 'new', what: null }); location.replace('#/feed') } }, [query])
   const reload = () => { posts.reload(); setOpen(null) }
   const led = ledActivities(me, acts.data ?? [])
   const rolesQ = useLoad(() => myRoles(me.id), [me.id])
@@ -56,7 +56,7 @@ export default function Feed({ query, page }: { query: string; page?: Page }) {
   const of = (k: PostKind[]) => all.filter((p) => k.includes(p.kind))
   const feed = of(tab === 'all' ? SOCIAL : [tab])
 
-  const setTab = (t: Tab) => go(t === 'all' ? '/' : `/?t=${t}`)
+  const setTab = (t: Tab) => go(t === 'all' ? '/feed' : `/feed?t=${t}`)
 
   const sheets = (
     <>

@@ -23,7 +23,7 @@ const PREFIX: [string[], keyof typeof G][] = [
   [['/bookings', '/book'], 'book'],
   [['/contest'], 'contest'],
   [['/conduct'], 'conduct'],
-  [['/p/', '/proposals', '/?'], 'feed'],
+  [['/p/', '/proposals', '/feed', '/?'], 'feed'],
   [['/a/', '/activities', '/events'], 'act'],
   [['/surveys'], 'survey'],
   [['/dorm'], 'dorm'],
