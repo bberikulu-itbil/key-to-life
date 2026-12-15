@@ -192,21 +192,21 @@ export function Tile({ art, title, text, className, size, beta, badge, ...to }: 
   return to.href ? <a href={to.href} className={cls}>{body}</a> : <button type="button" onClick={to.onClick} className={cls}>{body}</button>
 }
 
-/** The tiles' colours: one per section, the same wherever that section appears. */
+/** The tiles' colours: one per section, the same wherever that section appears. White text needs ≥4.5:1 on the lighter stop. */
 export const TILE = {
   qr: 'bg-[linear-gradient(135deg,#22386e,#16264f)] text-white',
-  pass: 'bg-[linear-gradient(135deg,#4a7be3,#2f58b8)] text-white',
-  book: 'bg-[linear-gradient(135deg,#7a68e0,#5443bd)] text-white',
+  pass: 'bg-[linear-gradient(135deg,#2f58b8,#1f3f8a)] text-white',
+  book: 'bg-[linear-gradient(135deg,#5443bd,#382a8f)] text-white',
   feed: 'bg-[linear-gradient(135deg,#ecc35c,#cf9d2e)] text-[#16264f]',
-  idea: 'bg-[linear-gradient(135deg,#ef8f57,#d2652c)] text-white',
-  plan: 'bg-[linear-gradient(135deg,#3fb6a0,#23897a)] text-white',
-  habit: 'bg-[linear-gradient(135deg,#5cb876,#2f8a4c)] text-white',
-  user: 'bg-[linear-gradient(135deg,#76839c,#55627b)] text-white',
-  lost: 'bg-[linear-gradient(135deg,#38b2c9,#1d8aa1)] text-white',
-  food: 'bg-[linear-gradient(135deg,#ee7d6e,#cc4f42)] text-white',
-  poll: 'bg-[linear-gradient(135deg,#df6f9c,#b8467a)] text-white',
-  bed: 'bg-[linear-gradient(135deg,#5b8fd6,#3a64a8)] text-white',
-  cert: 'bg-[linear-gradient(135deg,#d8b04a,#a8801f)] text-white',
-  duty: 'bg-[linear-gradient(135deg,#5cb876,#2f8a4c)] text-white',
-  clock: 'bg-[linear-gradient(135deg,#3fb6a0,#23897a)] text-white',
+  idea: 'bg-[linear-gradient(135deg,#c2552a,#8f3a14)] text-white',
+  plan: 'bg-[linear-gradient(135deg,#1f7a6c,#135a4f)] text-white',
+  habit: 'bg-[linear-gradient(135deg,#2a7d45,#1c5c31)] text-white',
+  user: 'bg-[linear-gradient(135deg,#55627b,#3d475c)] text-white',
+  lost: 'bg-[linear-gradient(135deg,#13788d,#0c5566)] text-white',
+  food: 'bg-[linear-gradient(135deg,#b8392d,#8f2a20)] text-white',
+  poll: 'bg-[linear-gradient(135deg,#a63d6d,#7a2a4f)] text-white',
+  bed: 'bg-[linear-gradient(135deg,#3a64a8,#28487e)] text-white',
+  cert: 'bg-[linear-gradient(135deg,#8f6c12,#5f480b)] text-white',
+  duty: 'bg-[linear-gradient(135deg,#2a7d45,#1c5c31)] text-white',
+  clock: 'bg-[linear-gradient(135deg,#1f7a6c,#135a4f)] text-white',
 } as const
