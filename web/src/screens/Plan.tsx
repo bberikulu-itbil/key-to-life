@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ensureCalendars, listBookings, listLeaves, listResources } from '../lib/api'
+import { ensureCalendars } from '../lib/api'
 import { loadAgenda, onDay } from '../lib/agenda'
 import { WD_SHORT, addDays, fmtDate, parse, today, weekOf } from '../lib/time'
-import { useMe, isApprover } from '../App'
-import { needsMyDecision } from './Activities'
-import { waitsForMe } from './Leaves'
+import { useMe } from '../App'
 import { Button, Card, Empty, ErrorBox, Icon, Skeleton, TypeBadge, go, useLoad } from '../components/ui'
 import Tasks from '../components/Tasks'
 import { Goals, Habits } from '../components/Goals'
@@ -20,19 +18,7 @@ export default function Plan() {
   const week = weekOf(anchor)
   useEffect(() => { ensureCalendars().catch(() => {}) }, [])
   const ag = useLoad(() => loadAgenda(me, week[0], week[6]), [me.id, week[0]])
-  const staff = me.role !== 'student'
-  const leaves = useLoad(() => (staff ? listLeaves({ pending: true }) : Promise.resolve([])), [staff])
-  const books = useLoad(async () => {
-    if (!staff) return 0
-    const [res, bs] = await Promise.all([listResources(), listBookings({ from: t })])
-    const mine = new Set(res.filter((r) => r.manager_id === me.id || me.role === 'deputy' || me.role === 'admin').map((r) => r.id))
-    return bs.filter((b) => b.status === 'pending' && mine.has(b.resource_id)).length
-  }, [staff, t])
 
-  const acts = ag.data?.activities ?? []
-  const pending = acts.filter((a) => needsMyDecision(me, a)).length
-  const myPending = acts.filter((a) => a.author_id === me.id && a.status.startsWith('pending')).length
-  const leaveCount = (leaves.data ?? []).filter((l) => waitsForMe(me, l)).length
   const ofDay = (ag.data?.items ?? []).filter((i) => onDay(i, day))
   const now = new Date()
 
@@ -48,10 +34,6 @@ export default function Plan() {
         <a href="#/calendars" className="size-11 grid place-items-center rounded-md text-accent" aria-label={tx('Күнтізбелерім')}><Icon n="clock" /></a>
       </header>
 
-      {isApprover(me) && pending > 0 && <Alert href="#/activities/review" tone="bg-warning-soft text-warning" icon="file" text={tx('{0} ұсыныс сіздің шешіміңізді күтуде', pending)} />}
-      {leaveCount > 0 && <Alert href="#/leaves" tone="bg-danger-soft text-danger" icon="clock" text={tx('{0} рұқсат сұрауы шешіміңізді күтуде', leaveCount)} />}
-      {(books.data ?? 0) > 0 && <Alert href="#/bookings/review" tone="bg-warning-soft text-warning" icon="grid" text={tx('{0} бронь сұрауы растауды күтуде', books.data)} />}
-      {myPending > 0 && <Alert href="#/activities/mine" tone="bg-accent-soft text-accent" icon="clock" text={tx('{0} ұсынысыңыз қаралып жатыр', myPending)} />}
 
       <Card className="p-2.5">
         <div className="flex items-center justify-between px-1.5 pb-1">
@@ -119,7 +101,3 @@ export default function Plan() {
     </div>
   )
 }
-
-const Alert = ({ href, tone, icon, text }: { href: string; tone: string; icon: string; text: string }) => (
-  <a href={href} className={`flex items-center gap-3 rounded-lg p-4 ${tone}`}><Icon n={icon} /><span className="flex-1 font-semibold">{text}</span><Icon n="chev" /></a>
-)
