@@ -50,6 +50,7 @@ import { GoalForm, HabitForm } from './components/Goals'
 import { TILE, Tile } from './components/MenuArt'
 import { tx } from './lib/i18n'
 import Contests from './screens/Contests'
+import Explore from './screens/Explore'
 import ContestDetail from './screens/ContestDetail'
 import ContestForm from './screens/ContestForm'
 
@@ -127,7 +128,7 @@ function Shell({ me }: { me: Me }) {
     setBadge(n + c.reduce((s, x) => s + (quiet.has(x.id) ? 0 : x.unread), 0))
   }) }
   useEffect(refreshBadge, [path])
-  useEffect(() => syncBackButton(['/', '/plan', '/chats', '/profile'].includes(path) || path.startsWith('/?')), [path])
+  useEffect(() => syncBackButton(['/', '/plan', '/explore', '/chats', '/profile'].includes(path) || path.startsWith('/?')), [path])
   // signed in with ЖСН inside Telegram → remember this Telegram account
   useEffect(() => { if (inTelegram && tg) tgLink(tg.initData).catch(() => {}) }, [me.id])
 
@@ -167,6 +168,7 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'c' && id) screen = <ChatRoom key={id} id={id} />
   else if (seg === 'notifications') screen = <Notifications />
   else if (seg === 'plan') screen = <Plan key={planKey} />
+  else if (seg === 'explore') screen = <Explore onPlus={() => setSheet('menu')} />
   else if (seg === 'lost') screen = <Feed key="lost" query="" page="lost" />
   else if (seg === 'events') screen = <Feed key="events" query="" page="events" />
   else if (seg === 'proposals') screen = <Feed key="proposals" query="" page="proposals" />
@@ -190,8 +192,11 @@ function Shell({ me }: { me: Me }) {
   else if (seg === 'about') screen = <About tab={id === 'tips' ? 'tips' : 'news'} />
   else screen = <Feed query={path.split('?')[1] ?? ''} />
 
-  const tabs = [['/', 'home', tx('Home')], ['/plan', 'clock', tx('Жоспар')], ['+', 'plus', tx('Әрекет')], ['/chats', 'chat', tx('Чаттар')], ['/profile', 'user', tx('Профиль')]] as const
-  const active = (p: string) => (p === '/profile' ? ['profile', 'adduser', 'about', 'feedback', 'certs', 'cert', 'dorm'].includes(seg) : p === '/' ? path === '/' || path.startsWith('/?') || ['a', 'p', 'activities', 'lost', 'events', 'proposals', 'surveys', 'book', 'bookings', 'search', 'menu'].includes(seg) : p === '/chats' ? seg === 'chats' || seg === 'c' || seg === 'notifications' : path.startsWith(p))
+  const tabs = [['/', 'sun', tx('Бүгін')], ['/plan', 'calendar', tx('Жоспар')], ['/explore', 'compass', tx('Шолу')], ['/chats', 'chat', tx('Чаттар')], ['/profile', 'user', tx('Мен')]] as const
+  // the sections opened from Шолу keep the Шолу tab lit
+  const active = (p: string) => (p === '/profile' ? ['profile', 'adduser', 'about', 'feedback', 'certs', 'cert', 'dorm'].includes(seg) : p === '/' ? path === '/' || path.startsWith('/?') || seg === 'p' || seg === 'menu'
+    : p === '/explore' ? ['explore', 'a', 'activities', 'lost', 'events', 'proposals', 'surveys', 'book', 'bookings', 'search', 'contests', 'contest', 'leave', 'leaves'].includes(seg)
+    : p === '/chats' ? seg === 'chats' || seg === 'c' || seg === 'notifications' : path.startsWith(p))
 
   return (
     <Ctx.Provider value={{ me, refreshBadge }}>
@@ -201,18 +206,13 @@ function Shell({ me }: { me: Me }) {
       </div>
       <nav aria-label={tx('Негізгі мәзір')} className="print:hidden lg:hidden fixed inset-x-0 bottom-0 z-30 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto max-w-[640px] grid grid-cols-5 h-16 items-center">
-          {tabs.map(([p, icon, label]) =>
-            p === '+' ? (
-              <button key={p} type="button" onClick={() => setSheet('menu')} aria-label={tx('Әрекеттер мәзірі')}
-                className="justify-self-center -mt-7 size-14 rounded-full bg-hero text-gold grid place-items-center shadow-pop ring-4 ring-surface"><Icon n="plus" size={26} /></button>
-            ) : (
+          {tabs.map(([p, icon, label]) => (
               <a key={p} href={`#${p}`} aria-current={active(p) ? 'page' : undefined}
                 className={`relative grid justify-items-center gap-0.5 text-[11px] h-14 content-center ${active(p) ? 'text-accent font-semibold' : 'text-muted'}`}>
                 <span className={`h-7 w-12 rounded-full grid place-items-center ${active(p) ? 'bg-accent-soft' : ''}`}><Icon n={icon} size={21} /></span>{label}
                 {p === '/chats' && badge > 0 && <span className="absolute top-1.5 left-1/2 ml-1.5 min-w-5 h-5 px-1 rounded-full bg-danger text-white text-xs font-semibold grid place-items-center" aria-label={tx('{0} оқылмаған', badge)}>{badge > 9 ? '9+' : badge}</span>}
               </a>
-            ),
-          )}
+          ))}
         </div>
       </nav>
 
@@ -370,10 +370,11 @@ function SideNav({
         </>
       )}
 
-      {link('/', 'home', tx('Home'), active('/'))}
-      {link('/plan', 'clock', tx('Жоспар'), active('/plan'))}
+      {link('/', 'sun', tx('Бүгін'), active('/'))}
+      {link('/plan', 'calendar', tx('Жоспар'), active('/plan'))}
+      {link('/explore', 'compass', tx('Шолу'), active('/explore'))}
       {link('/chats', 'chat', tx('Чаттар'), active('/chats'), chatBadge)}
-      {link('/profile', 'user', tx('Профиль'), active('/profile') && seg !== 'dorm')}
+      {link('/profile', 'user', tx('Мен'), active('/profile') && seg !== 'dorm')}
       {me.role === 'admin' && link('/schedule', 'clock', tx('Кесте редакторы'), seg === 'schedule')}
       {me.role === 'student' && me.class && link('/resources', 'book', tx('Сынып ресурстары'), seg === 'resources')}
       {me.role === 'student' && me.class && link('/journal', 'calendar', tx('Сынып күнтізбесі'), seg === 'journal')}

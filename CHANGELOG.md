@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.44.0 — 2026-12-15
+
+- New design, stage 1: the bottom tabs are Бүгін, Жоспар, Шолу, Чаттар, Мен (the centre «+» button is gone; the desktop sidebar has the same five).
+- New «Шолу» page (`screens/Explore.tsx`, `#/explore`): search, the stories row, six main service cards (Бастамалар, Жарыстар, Жоғалған заттар, Орындар, Рұқсаттар, Сауалнамалар) and «Әмиян · жуырда». The «+» create sheet opens from its header. Sections opened from it keep the Шолу tab lit.
+- Tile colours darkened so white text reaches at least 4.5:1 contrast (orange, gold, teal, green and others were 2–3:1).
+
 ## 1.43.1 — 2026-12-13
 
 - TalentMap card: each domain's tiles follow the Gallup chart's order (alphabetical by theme, filled column by column; `talentLayout`, with a test), so the two grids line up.
