@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.1 — 2026-12-19
+
+- iPhone: the app can be added to the Home Screen (Safari → Бөлісу → «Басты экранға»). It opens full-screen with its own icon and name, without the address bar (`public/manifest.webmanifest`, Apple meta tags in `index.html`).
+
 ## 1.44.0 — 2026-12-15
 
 - New design, stage 1: the bottom tabs are Бүгін, Жоспар, Шолу, Чаттар, Мен (the centre «+» button is gone; the desktop sidebar has the same five).
