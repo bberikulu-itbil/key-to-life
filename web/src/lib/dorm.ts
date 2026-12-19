@@ -1,3 +1,4 @@
+import { appBase } from './appUrl'
 // Dormitory: term keys and the random room placement that avoids last terms' pairs and rooms.
 
 /** «2026-2027-2»: school year and quarter (I Sep–Oct, II Nov–Dec, III Jan–Mar, IV Apr–Aug). */
@@ -78,7 +79,7 @@ export function nextTerm(term: string) {
   return q < 4 ? `${a}-${a + 1}-${q + 1}` : `${a + 1}-${a + 2}-1`
 }
 /** The link printed on a bed, wardrobe or nightstand; a phone camera opens it straight in the app. */
-export const itemUrl = (code: string) => `${location.origin}${location.pathname}#/dorm/item/${code}`
+export const itemUrl = (code: string) => `${appBase()}#/dorm/item/${code}`
 export function dormCodeFrom(text: string) {
   const m = text.trim().match(/#\/dorm\/item\/(D-[A-Za-z0-9]+)/) ?? text.trim().match(/^(D-[A-Za-z0-9]+)$/i)
   return m ? m[1].toUpperCase() : null

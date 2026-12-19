@@ -1,0 +1,6 @@
+{
+  "appId": "kz.bil.keytolife",
+  "appName": "Key To Life",
+  "webDir": "dist",
+  "ios": { "contentInset": "never" }
+}
