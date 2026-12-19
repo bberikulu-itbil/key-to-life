@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.2 — 2026-12-19
+
+- iPhone → TestFlight without a Mac: the hand-run workflow `.github/workflows/testflight.yml` builds the app on a GitHub macOS runner, signs it with an App Store Connect API key and uploads it. Setup steps (Apple account, app record, four repo secrets) are in `web/ios/README.md`.
+- `Info.plist`: `ITSAppUsesNonExemptEncryption = false`, so TestFlight does not stop each build for the export question.
+
 ## 1.44.1 — 2026-12-19
 
 - iPhone: the app can be added to the Home Screen (Safari → Бөлісу → «Басты экранға»). It opens full-screen with its own icon and name, without the address bar (`public/manifest.webmanifest`, Apple meta tags in `index.html`).
