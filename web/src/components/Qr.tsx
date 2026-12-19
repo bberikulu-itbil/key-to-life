@@ -1,9 +1,10 @@
+import { appBase } from '../lib/appUrl'
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { tx } from '../lib/i18n'
 
 /** Link that any teacher's phone camera opens straight into the check page. */
-export const verifyUrl = (code: string) => `${location.origin}${location.pathname}#/v/${code}`
+export const verifyUrl = (code: string) => `${appBase()}#/v/${code}`
 
 export default function Qr({ code, label }: { code: string; label: string }) {
   const [svg, setSvg] = useState('')

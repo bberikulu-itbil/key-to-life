@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { getCertificate, listCertificates } from '../lib/api'
+import { appBase } from '../lib/appUrl'
 import { useMe } from '../App'
 import { TYPE_LABEL, fmtDate } from '../lib/time'
 import { printPage } from '../lib/telegram'
@@ -11,7 +12,7 @@ import { tx } from '../lib/i18n'
 export default function Certificate({ code }: { code: string }) {
   const c = useLoad(() => getCertificate(code), [code])
   const [qr, setQr] = useState('')
-  const url = `${location.origin}${location.pathname}#/cert/${code}`
+  const url = `${appBase()}#/cert/${code}`
   useEffect(() => { QRCode.toString(url, { type: 'svg', margin: 0, color: { dark: '#16264f', light: '#ffffff' } }).then(setQr) }, [url])
   const d = c.data
   return (

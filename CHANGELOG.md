@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.44.1 — 2026-12-19
+
+- iPhone: the app can be added to the Home Screen (Safari → Бөлісу → «Басты экранға»). It opens full-screen with its own icon and name, without the address bar (`public/manifest.webmanifest`, Apple meta tags in `index.html`).
+- iPhone app as an Xcode project (`web/ios/`, Capacitor 9): `npm run ios` builds the web part and opens Xcode on a Mac. App icon and splash use the school logo; camera and photo permission texts are in Kazakh. How to sign and share it (Ad Hoc `.ipa`, TestFlight) is in `web/ios/README.md`.
+- QR links (check, certificate, dorm items) use the public site address inside the app, not `capacitor://localhost` (`lib/appUrl.ts`).
+
 ## 1.44.0 — 2026-12-15
 
 - New design, stage 1: the bottom tabs are Бүгін, Жоспар, Шолу, Чаттар, Мен (the centre «+» button is gone; the desktop sidebar has the same five).
